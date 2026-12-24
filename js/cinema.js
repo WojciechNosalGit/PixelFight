@@ -4,7 +4,7 @@ const SKY = -12;
 const Cine = {
   cam(x, y, z, roll = 0, spd = .12, free) { if (!free) { z = min(z, 1.78); y = max(y, GROUND + 7 - (H / 2 - 16) / z); } Cam.tgt = { x, y, z, roll, spd }; },
   // klatka uderzeniowa: same kontury na czerni, jak na referencji
-  ink(a, v, ang, x, y) { Game.ink = { a, v, ang, x: x === undefined ? v.x : x, y: y === undefined ? v.gx - 32 : y, t: 0, seed: irnd(1, 9999) }; Snd.play('slice'); Snd.play('heavy'); Game.shake(9); },
+  ink(a, v, ang, x, y) { Game.ink = { a, v, ang, x: x === undefined ? v.x : x, y: y === undefined ? v.gx - 32 : y, t: 0, seed: irnd(1, 9999) }; Snd.play('slice'); Snd.play('heavy', a.char); Game.shake(9); if (Game.phase === 'cine' && a.char !== 'kage') v.scream(); }, // finishery Kage: cisza aż do końca
   end(f) { f.mcT = f.gcT = f.bladeT = f.aura = 0; f.fix = false; },
   tipBolt(a, big) { const t = a.wp(a.J.tip); Fx.bolt(t[0] + rnd(-50, 50), SKY, t[0], t[1], a.S.en, 13, 2); Fx.sparks(...t, a.S.en, 22, 6); Fx.star(...t, a.S.en, 24); Game.flash('#bff4ff', big ? .7 : .4); Game.shake(big ? 9 : 5); Snd.play('thunder'); },
   jets(a, n = 14) { for (let i = 0; i < n; i++) Fx.flame(a.x + rnd(-30, 30), GROUND, 2, 1.2, a.S.en, 7); Game.shake(5); Snd.play(a.snd); if (a.soul) Fx.souls(a.x, GROUND - 30, n / 2, a.S.en); if (a.petal) Fx.petals(a.x, GROUND - 40, n * 3, a.S.en); },

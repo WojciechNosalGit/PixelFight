@@ -13,7 +13,7 @@ class Fighter {
     this.hp = this.hpLag = 100; this.guard = 100; this.st = 'move'; this.t = 0; this.pose = { ...POSE.intro }; this.J = solve(this.pose);
     this.mv = null; this.mn = ''; this.inv = 0; this.combo = 0; this.comboT = 0; this.juggle = 0; this.walk = 0; this.flash = 0; this.blockT = 99;
     this.held = {}; this.prev = {}; this.press = {}; this.trail = []; this.vis = true; this.tint = null; this.tintK = 0; this.slice = null; this.airDash = 0; this.grav = 1;
-    this.mc = 0; this.mcT = 0; this.gc = 0; this.gcT = 0; this.blade = 0; this.bladeT = 0; this.aura = 0; this.hot = false; this.lock = false; this.doomed = false; this.dead = this.freeze = this.fix = this.noSword = false; this.rushT = 0; this.bounced = 0; this.lowT = 0; this.flashC = null; this.sink = false; this.ghost = 0; this.ghosts.length = 0; this.shakeX = 0; this.tapT = 0;
+    this.mc = 0; this.mcT = 0; this.gc = 0; this.gcT = 0; this.blade = 0; this.bladeT = 0; this.aura = 0; this.hot = false; this.lock = false; this.doomed = false; this.cried = this.dead = this.freeze = this.fix = this.noSword = false; this.rushT = 0; this.bounced = 0; this.lowT = 0; this.flashC = null; this.sink = false; this.ghost = 0; this.ghosts.length = 0; this.shakeX = 0; this.tapT = 0;
     const mk = (n, p) => Array.from({ length: n }, (_, i) => ({ x: this.x - this.face * (6 + i * p), y: GROUND - 38 + i, vx: 0, vy: 0 }));
     this.cape = mk(8, 5.4); this.plume = this.char === 'azur' ? mk(7, 4) : null;
   }
@@ -52,7 +52,7 @@ class Fighter {
     const o = this.opp; if (this.grounded && this.st !== 'script') this.face = o.x >= this.x ? 1 : -1;
     this.set_('attack'); this.mn = n; this.mv = MOVES[this.char + n] || MOVES[n]; this.from = { ...this.pose }; this.done = []; this.fired = 0; this.pushed = 0; this.landedHit = false; this.hot = !!this.mv.sp;
     if (!this.mv.push) this.vx *= .4;
-    Snd.play(this.mv.heavy || this.mv.sp ? 'swing2' : 'swing'); if (this.mv.sp) { Snd.play(this.snd); this.gc = 0; this.gcT = this.grounded ? 1 : 0; }
+    if (n !== 'land') { const b = this.mv.heavy || this.mv.sp; Snd.play(b ? 'swing2' : 'swing', this.char); if (n === this.char + 'U') Voice.cry(this, 'ult'); else if (b || chance(.3)) Voice.cry(this, 'atk'); } if (this.mv.sp) { Snd.play(this.snd); this.gc = 0; this.gcT = this.grounded ? 1 : 0; }
   }
   get petal() { return this.char === 'kage'; }
   get soul() { return this.char === 'nekros'; }
@@ -68,7 +68,7 @@ class Fighter {
     this.t += dt; this.inv -= dt; this.flash -= dt; this.ghost -= dt; if (this.lowT > 0) this.lowT--;
     const h = this.held, o = this.opp, g = this.grounded; let tgt = null, sp = .72;
     if (this.comboT > 0 && (this.comboT -= dt) <= 0) this.combo = 0;
-    if (Game.phase === 'fight') this.power = min(100, this.power + .045 * dt);
+    if (Game.phase === 'fight') this.power = min(100, this.power + .045 * dt); const full = this.power >= 100; if (full && !this.full) Snd.play('ready', this.char); this.full = full;
     if (this.st !== 'block' && this.st !== 'stun') this.guard = min(100, this.guard + .28 * dt);
     this.blockT += dt;
     if (FREE[this.st] && g) this.face = o.x >= this.x ? 1 : -1;
@@ -82,7 +82,7 @@ class Fighter {
         this.st = 'move'; const d = (h.r ? 1 : 0) - (h.l ? 1 : 0), v = d * (d === this.face ? 2.15 : 1.75) * this.info.spd;
         this.vx = lerp(this.vx, v, 1 - pow(.72, dt));
         if (d) {
-          this.walk += this.vx * this.face * dt * .155; const a = this.walk, s = sin(a), c = cos(a);
+          const w0 = floor(this.walk / PI); this.walk += this.vx * this.face * dt * .155; if (floor(this.walk / PI) !== w0) Snd.play('step', this.char); const a = this.walk, s = sin(a), c = cos(a);
           tgt = P({ hx: 1, hy: -22 + abs(c) * 1.4, ln: .12 + d * this.face * .1, fx: 1 + c * 11, fy: min(0, s * 5.5), fa: s < 0 ? .25 : 0, bx: 1 - c * 11, by: min(0, -s * 5.5), ba: s > 0 ? .25 : 0, wx: 10 - c * 1.5, wy: 8, ox: 7 + c * 3 }); sp = .5;
         } else { const b = sin(Game.time * .065 + this.side * 2); tgt = P({ hy: -21.5 + b * .9, wy: 8.5 - b * .8, oy: 9 - b * .7, sw: -.5 + b * .04, hd: b * .03 }); sp = .78; }
         break;
@@ -149,7 +149,7 @@ class Fighter {
       if (!this.done[0]) Game.area(this, { x: x - 40, y: GROUND - 26, w: 80, h: 30 }, this.mv.hits[0]);
       this.vx = 0; this.start('land'); return;
     }
-    Snd.play('land'); Fx.dust(this.x, GROUND, 5);
+    Snd.play('land'); Snd.play('step', this.char); Fx.dust(this.x, GROUND, 5);
     if (this.st === 'air' || this.st === 'attack' || this.st === 'dash') this.set_('move');
     if (this.st === 'hit' && this.doomed) this.set_('dizzy');
   }
@@ -235,7 +235,9 @@ class Fighter {
     this.eachPx((x, y, k) => { const d = -x * sa + (y - s.cy) * ca, up = d < 0; if (up ? s.hideU : s.hideL) return; if (abs(d) < 1.3) k = s.c[abs(d) < .7 ? 0 : 1]; L.set(this.x + x * this.face + (up ? s.dx : 0), this.gx + y + (up ? s.dy : 0), k); });
   }
   // rozpad na piksele
+  scream() { if (!this.cried) { this.cried = true; Voice.cry(this, 'ko'); } }
   shatter(o = {}) {
+    this.scream();
     const s = this.slice, up = o.up; let n = 0;
     this.eachPx((x, y, k) => {
       if (s) { const u = -x * sin(s.a) + (y - s.cy) * cos(s.a) < 0; if (u ? s.hideU : s.hideL) return; if (up !== undefined && u !== up) return; if (u) { x += s.dx * this.face; y += s.dy; } }

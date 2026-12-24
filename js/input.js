@@ -16,6 +16,7 @@ addEventListener('keydown', e => {
   e.preventDefault();
   if (!e.repeat) { Keys.down.add(e.code); Keys.hit.add(e.code); }
 });
+addEventListener('pointerdown', () => Snd.init());
 addEventListener('keyup', e => Keys.down.delete(e.code));
 addEventListener('blur', () => { Keys.down.clear(); if (Game.mode === 'fight') Game.pause(); });
 
@@ -30,6 +31,7 @@ const Pads = {
   get(n) { const s = this.slots[n]; return s === undefined ? undefined : this.raw().find(p => p.index === s); },
   count() { return [0, 1].filter(n => this.get(n)).length; },
   on(b) { return !!b && (b.pressed || b.value > .4); },
+  any() { return this.raw().some(p => p.buttons.some(b => this.on(b))); },
   hat(p) { // krzyżak zgłaszany jako oś (układ niestandardowy): 8 kierunków od -1 co 2/7
     const v = p.axes[9]; if (p.mapping === 'standard' || v === undefined || v < -1.05 || v > 1.05 || (v === 0 && !p.timestamp)) return -1; return round((v + 1) * 3.5);
   },
