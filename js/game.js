@@ -19,14 +19,14 @@ const Game = {
   // ── przebieg meczu ──
   newMatch(demo) {
     const c = this.cfg, ch = demo ? ROSTER.slice().sort(() => random() - .5).slice(0, 2) : c.ch, dv = demo ? ['cpu', 'cpu'] : c.dev;
-    this.demo = demo; this.f = [new Fighter(0, ch[0], 0, dv[0]), new Fighter(1, ch[1], ch[0] === ch[1] ? 1 : 0, dv[1])]; this.round = 1; this.need = demo ? 1 : c.need; Stage.theme = demo ? irnd(0, 2) : 0; this.startRound(); this.mode = demo ? 'menu' : 'fight'; Snd.intensity = demo ? 0 : 1;
+    this.demo = demo; this.f = [new Fighter(0, ch[0], 0, dv[0]), new Fighter(1, ch[1], ch[0] === ch[1] ? 1 : 0, dv[1])]; this.round = 1; this.need = demo ? 1 : c.need; Stage.theme = demo ? irnd(0, 2) : 0; this.startRound(); this.mode = !demo ? 'fight' : this.mode === 'help' || this.mode === 'settings' ? this.mode : 'menu'; /* nowa walka w tle nie zamyka otwartego okna */ Snd.intensity = demo ? 0 : 1;
   },
   startRound() {
     for (const f of this.f) { f.reset(); f.lock = true; f.build(); } Object.assign(this, { shots: [], zones: [], tweens: [], cine: null, hook: null, paint: null, ink: null, phase: 'intro', pt: 0, clock: 90, ts: 1, tsT: 0, stop: 0, dimT: 0, dim: 0, bars: 0, hudT: 1, msg: null, sub: '', phaseBack: null });
     Fx.clear(); Cam.tgt = null; Cam.ext = 0; Cam.x = SW / 2; this.flash('#000000', 1);
     if (this.demo) { this.phase = 'fight'; for (const f of this.f) { f.lock = false; f.power = 90; } }
   },
-  endMatch(w) { this.phase = 'over'; this.pt = 0; if (!this.demo) this.hudT = 0; this.winner = w; this.sel = 0; w.lock = true; if (w.st !== 'win') w.set_('win'); if (!this.demo) this.mode = 'over'; Snd.intensity = 0; this.msg = null; Snd.fanfare(); Voice.cry(w, 'win'); Cam.tgt = { x: w.x, y: GROUND - 56, z: 1.3, roll: 0, spd: .07 }; },
+  endMatch(w) { this.phase = 'over'; this.pt = 0; if (!this.demo) this.hudT = 0; this.winner = w; if (!this.demo) this.sel = 0; w.lock = true; if (w.st !== 'win') w.set_('win'); if (!this.demo) this.mode = 'over'; Snd.intensity = 0; this.msg = null; Snd.fanfare(); Voice.cry(w, 'win'); Cam.tgt = { x: w.x, y: GROUND - 56, z: 1.3, roll: 0, spd: .07 }; },
   pause() { if (this.mode === 'fight') { this.mode = 'pause'; this.sel = 0; Snd.play('ok'); } },
 
   phaseTick() {
@@ -309,7 +309,7 @@ const Game = {
     text(L, 'MOC ZUŻYWA 1 POLE PASKA, SUPERATAK 5', 192, 198, GREY, 1, .5); text(L, 'ESC / B = WRÓĆ', 192, 208, col('#6f6a90'), 1, .5);
   },
   menuTick(I) {
-    const it = this.items(), n = it.length; if (this.mode === 'help') { if (I.ok || I.back) { this.mode = this.back; Snd.play('ok'); } return; } if (!n) return; this.sel = min(this.sel, n - 1);
+    const it = this.items(), n = it.length; if (this.mode === 'help') { if (I.back) { this.mode = this.back; Snd.play('ok'); } return; } if (!n) return; this.sel = min(this.sel, n - 1);
     const mute = this.demo; this.demo = false; if (I.u || I.d) { this.sel = (this.sel + (I.d ? 1 : -1) + n) % n; Snd.play('move'); } this.demo = mute;
     const q = it[this.sel]; if (q.ch && (I.l || I.r || I.ok)) { q.ch(I.l ? -1 : 1); } else if (q.go && I.ok) { q.go(I.src); Snd.play('ok', '', 1); } else if (I.back && this.mode === 'settings') this.leave(); else if (I.back && this.mode === 'pause') this.mode = 'fight';
   },
@@ -330,7 +330,7 @@ function fullscreen() { document.fullscreenElement ? document.exitFullscreen() :
 // Mysz w menu
 const mrow = e => { const r = screen_.getBoundingClientRect(), y = (e.clientY - r.top) / r.height * H; return (Game.rows || []).findIndex(q => y >= q[0] && y < q[1]); };
 screen_.addEventListener('mousemove', e => { if (Game.mode === 'select') return Sel.hover(e); if (Game.mode !== 'fight' && Game.mode !== 'help') { const i = mrow(e); if (i >= 0) Game.sel = i; } });
-screen_.addEventListener('click', e => { Snd.init(); if (Game.mode === 'fight') return; if (Game.mode === 'select') return Sel.click(e); const r = screen_.getBoundingClientRect(), left = (e.clientX - r.left) / r.width < .5; if (Game.mode === 'help') return Game.menuTick({ ok: 1 }); const i = mrow(e); if (i >= 0) { Game.sel = i; const q = Game.items()[i]; Game.menuTick(q && q.ch && left ? { l: 1 } : { ok: 1 }); } });
+screen_.addEventListener('click', e => { Snd.init(); if (Game.mode === 'fight') return; if (Game.mode === 'select') return Sel.click(e); const r = screen_.getBoundingClientRect(), left = (e.clientX - r.left) / r.width < .5; if (Game.mode === 'help') return Game.menuTick({ back: 1 }); const i = mrow(e); if (i >= 0) { Game.sel = i; const q = Game.items()[i]; Game.menuTick(q && q.ch && left ? { l: 1 } : { ok: 1 }); } });
 
 try { const n = JSON.parse(localStorage.getItem('pixelfight-nazwy')); if (Array.isArray(n)) n.slice(0, 2).forEach((s, i) => { if (typeof s === 'string' && s.trim()) Game.cfg.names[i] = s.slice(0, 10); }); } catch (e) { }
 Snd.load(); Game.newMatch(true); Snd.init(); // zagra od razu, jeśli przeglądarka pozwala
