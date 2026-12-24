@@ -15,18 +15,19 @@ const THEMES = [
   }
 ];
 const ECL = { x: 192, y: 74, r: 35 };
-const TORCH = [70, 250, 390, 570];
+const TORCH = [-110, 70, 250, 390, 570, 750];
 
 function buildStage(T) {
   let seed = 77; const R = (a = 1, b) => { seed = (seed * 16807) % 2147483647; const v = seed / 2147483647; return b === undefined ? v * a : a + v * (b - a); };
-  const mk = p => { const c = mkCanvas(ceil(W + (SW - W) * p), H), x = c.getContext('2d'); return { cv: c, x, p, w: c.width, r(a, b, w, h, k) { x.fillStyle = k; x.fillRect(floor(a), floor(b), max(1, floor(w)), max(1, floor(h))); } }; };
+  const mk = p => { const o = ceil(EDGE * p), w = ceil(W + (SW - W) * p) + o, c = mkCanvas(w + o, H), x = c.getContext('2d'); x.translate(o, 0); return { cv: c, x, p, o, w, // rysujemy od -o do w
+    r(a, b, w, h, k) { x.fillStyle = k; x.fillRect(floor(a), floor(b), max(1, floor(w)), max(1, floor(h))); } }; };
   const ceil = Math.ceil;
 
   // Niebo z ditherowanymi pasmami
   const sky = mk(.06), hs = [0, 30, 58, 84, 108, 132];
   T.sky.forEach((c, i) => {
-    sky.r(0, hs[i], sky.w, H, c);
-    if (i) for (let d = 1; d <= 6; d++) for (let x = 0; x < sky.w; x++) if (BAYER[(d & 3) << 2 | (x & 3)] < 14 - d * 2.3) sky.r(x, hs[i] - d, 1, 1, c);
+    sky.r(-sky.o, hs[i], sky.w + sky.o, H, c);
+    if (i) for (let d = 1; d <= 6; d++) for (let x = -sky.o; x < sky.w; x++) if (BAYER[(d & 3) << 2 | (x & 3)] < 14 - d * 2.3) sky.r(x, hs[i] - d, 1, 1, c);
   });
   for (let i = 0; i < 70; i++) { const y = R(4, 120), x = R(sky.w); sky.r(x, y, R(8, 60), 1, T.sky[clamp(floor(y / 24) + (R() < .5 ? 1 : 0), 0, 5)]); }
   for (let i = 0; i < 26; i++) { const x = R(sky.w), y = R(100); sky.r(x, y, 1, 1, T.star); if (R() < .4) { sky.r(x - 1, y, 3, 1, T.star); sky.r(x, y - 2, 1, 5, T.star); } }
@@ -51,13 +52,13 @@ function buildStage(T) {
     if (lit) for (let i = 0; i < h / 13; i++) if (R() < .5) g.r(x + R(-w / 3, w / 4), base - h + 5 + i * 12, 1, 3, lit);
   };
   const far = mk(.2);
-  for (let x = -5; x < far.w; x += R(5, 13)) spire(far, x, 150, R(4, 10), R(4, 32), T.far);
-  for (let x = 0; x < far.w; x += R(9, 24)) spire(far, x, 152, R(6, 13), R(5, 28), T.far2, T.far);
+  for (let x = -5 - far.o; x < far.w; x += R(5, 13)) spire(far, x, 150, R(4, 10), R(4, 32), T.far);
+  for (let x = -far.o; x < far.w; x += R(9, 24)) spire(far, x, 152, R(6, 13), R(5, 28), T.far2, T.far);
   const mid = mk(.42);
-  for (const [x, h] of [[24, 60], [40, 34], [108, 22], [310, 26], [350, 74], [374, 40], [455, 52]]) spire(mid, x, 150, R(15, 24), h, T.mid, T.win);
-  for (let x = 0; x < mid.w; x += R(7, 18)) spire(mid, x, 153, R(5, 10), R(1, 13), T.mid);
-  mid.r(0, 149, mid.w, 60, T.mid);
-  for (let x = 0; x < mid.w; x++) if (R() < .5) mid.r(x, 149 - R(5), 1, 6, T.mid); // zarośla
+  for (const [x, h] of [[-52, 40], [510, 44], [24, 60], [40, 34], [108, 22], [310, 26], [350, 74], [374, 40], [455, 52]]) spire(mid, x, 150, R(15, 24), h, T.mid, T.win);
+  for (let x = -mid.o; x < mid.w; x += R(7, 18)) spire(mid, x, 153, R(5, 10), R(1, 13), T.mid);
+  mid.r(-mid.o, 149, mid.w + mid.o, 60, T.mid);
+  for (let x = -mid.o; x < mid.w; x++) if (R() < .5) mid.r(x, 149 - R(5), 1, 6, T.mid); // zarośla
 
   // Plan gry: balustrada, filary, posadzka
   const fl = mk(1), F = T.floor;
@@ -71,33 +72,33 @@ function buildStage(T) {
   const banner = (x, y, c1, c2) => { for (let i = 0; i < 44; i++) { const w = i > 36 ? 10 - (i - 36) : 10; fl.r(x - w / 2, y + i, w, 1, i % 11 === 10 ? c2 : c1); } fl.r(x - 6, y - 1, 12, 2, T.edge); fl.r(x - 1, y + 10, 2, 14, c2); fl.r(x - 3, y + 14, 6, 2, c2); };
   const chain = (x0, y0, x1, y1, sag) => { for (let i = 0; i <= 46; i++) { const t = i / 46, x = lerp(x0, x1, t), y = lerp(y0, y1, t) + sin(t * PI) * sag; fl.r(x, y, i % 2 ? 3 : 2, i % 2 ? 1 : 2, T.near); } };
   chain(70, 20, 250, 58, 34); chain(390, 58, 570, 20, 34);
-  pillar(70, 24, 14); pillar(250, 20, 92); pillar(390, 20, 84); pillar(570, 24, 14); pillar(4, 26, 0); pillar(636, 26, 0);
+  pillar(70, 24, 14); pillar(250, 20, 92); pillar(390, 20, 84); pillar(570, 24, 14); pillar(4, 26, 0); pillar(636, 26, 0); pillar(-110, 24, 14); pillar(750, 24, 14); banner(-110, 40, '#4a1c38', '#8a3048'); banner(750, 40, '#1c2c58', '#2f5c98');
   banner(70, 40, '#4a1c38', '#8a3048'); banner(570, 40, '#1c2c58', '#2f5c98');
-  for (let x = 10; x < SW; x += 16) { fl.r(x, 143, 4, 13, T.near); fl.r(x - 1, 147, 6, 3, T.near); }
-  fl.r(0, 140, SW, 3, T.near); fl.r(0, 139, SW, 1, T.edge);
-  fl.r(0, 156, SW, 60, F[0]); fl.r(0, 155, SW, 1, T.edge); fl.r(0, 157, SW, 4, T.near); fl.r(0, 164, SW, 1, T.edge);
-  for (let i = 0; i < 40; i++) fl.r(R(SW), R() < .5 ? 155 : 164, R(3, 8), 1, T.pink);
+  for (let x = 10 - 208; x < SW + EDGE; x += 16) { fl.r(x, 143, 4, 13, T.near); fl.r(x - 1, 147, 6, 3, T.near); }
+  fl.r(-EDGE, 140, SW + 2 * EDGE, 3, T.near); fl.r(-EDGE, 139, SW + 2 * EDGE, 1, T.edge);
+  fl.r(-EDGE, 156, SW + 2 * EDGE, 60, F[0]); fl.r(-EDGE, 155, SW + 2 * EDGE, 1, T.edge); fl.r(-EDGE, 157, SW + 2 * EDGE, 4, T.near); fl.r(-EDGE, 164, SW + 2 * EDGE, 1, T.edge);
+  for (let i = 0; i < 64; i++) fl.r(R(-EDGE, SW + EDGE), R() < .5 ? 155 : 164, R(3, 8), 1, T.pink);
   const rows = [165, 173, 183, 195, 208, 222];
   for (let k = 0; k < 5; k++) {
-    const y = rows[k], h = rows[k + 1] - y; fl.r(0, y, SW, h, F[min(3, k)]);
-    for (let x = -R(30); x < SW;) { const w = R(24, 60) * (1 + k * .14); fl.r(x, y, 1, h, T.near); fl.r(x + 1, y + 1, w - 2, 1, F[max(0, k - 1)]); if (R() < .3) fl.r(x + R(w), y + R(h), R(3, 14), 1, T.near); if (R() < .16) fl.r(x + 3, y + 1, R(4, 9), 1, T.edge); x += w; }
-    fl.r(0, y, SW, 1, T.near);
+    const y = rows[k], h = rows[k + 1] - y; fl.r(-EDGE, y, SW + 2 * EDGE, h, F[min(3, k)]);
+    for (let x = -EDGE - R(30); x < SW + EDGE;) { const w = R(24, 60) * (1 + k * .14); fl.r(x, y, 1, h, T.near); fl.r(x + 1, y + 1, w - 2, 1, F[max(0, k - 1)]); if (R() < .3) fl.r(x + R(w), y + R(h), R(3, 14), 1, T.near); if (R() < .16) fl.r(x + 3, y + 1, R(4, 9), 1, T.edge); x += w; }
+    fl.r(-EDGE, y, SW + 2 * EDGE, 1, T.near);
   }
-  for (let i = 0; i < 160; i++) fl.r(R(SW), R(168, 216), R(1, 5), 1, R() < .5 ? F[3] : F[0]);
+  for (let i = 0; i < 260; i++) fl.r(R(-EDGE, SW + EDGE), R(168, 216), R(1, 5), 1, R() < .5 ? F[3] : F[0]);
 
   // Ciemny pierwszy plan
   const fg = mk(1.35);
-  fg.r(0, 0, 9, H, '#08070f'); fg.r(fg.w - 9, 0, 9, H, '#08070f');
+  fg.r(-fg.o, 0, 9, H, '#08070f'); fg.r(fg.w - 9, 0, 9, H, '#08070f');
   return { T, layers: [sky, ec, far, mid, fl], fg };
 }
 const Stage = {
   cache: [], theme: 0, drops: [],
   get() { return this.cache[this.theme] || (this.cache[this.theme] = buildStage(THEMES[this.theme])); },
-  draw(ctx, camx) { for (const l of this.get().layers) ctx.drawImage(l.cv, -floor(camx * l.p), 0); },
-  drawFg(ctx, camx) { const f = this.get().fg; ctx.drawImage(f.cv, -floor(camx * f.p), 0); },
+  draw(ctx, camx) { for (const l of this.get().layers) ctx.drawImage(l.cv, -floor(camx * l.p) - l.o, 0); },
+  drawFg(ctx, camx) { const f = this.get().fg; ctx.drawImage(f.cv, -floor(camx * f.p) - f.o, 0); },
   tick(dt) {
     const T = THEMES[this.theme];
-    for (const x of TORCH) if (chance(.5 * dt)) Fx.add({ k: 'fire', back: 1, x: x + rnd(-3, 3), y: (x === 70 || x === 570 ? 128 : x === 250 ? 90 : 82) + rnd(-1, 2), vx: rnd(-.15, .15), vy: rnd(-.9, -.4), life: rnd(14, 28), s: rnd(1.5, 3.4), c: EN.fire });
+    for (const x of TORCH) if (chance(.5 * dt)) Fx.add({ k: 'fire', back: 1, x: x + rnd(-3, 3), y: (x === 70 || x === 570 || x < 0 || x > SW ? 128 : x === 250 ? 90 : 82) + rnd(-1, 2), vx: rnd(-.15, .15), vy: rnd(-.9, -.4), life: rnd(14, 28), s: rnd(1.5, 3.4), c: EN.fire });
     if (chance((T.embers ? .5 : .16) * dt)) Fx.add({ k: 'ember', back: chance(.6), x: Cam.ox + rnd(-20, W + 20), y: rnd(120, 215), vx: rnd(-.5, .3), vy: rnd(-.7, -.2), life: rnd(100, 240), c: EN.fire });
     if (T.rain) for (let i = 0; i < 2; i++) if (chance(.8 * dt)) Fx.add({ k: 'rain', x: Cam.ox + rnd(0, W + 60), y: -10, vx: -2.2, vy: 8, life: 40, gy: rnd(172, 214) });
     if (T.rain && chance(.0022 * dt)) { Game.flash('#5a78c8', .35); Snd.play('thunder'); const x = Cam.ox + rnd(W); Fx.bolt(x, -5, x + rnd(-40, 40), 145, EN.blue, 12, 1, true); }

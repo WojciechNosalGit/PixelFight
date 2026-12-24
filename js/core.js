@@ -1,6 +1,7 @@
 'use strict';
 // ───────── Rdzeń: matematyka, programowy rasteryzator pikseli, czcionka ─────────
 const W = 384, H = 216, SCALE = 5;      // rozdzielczość gry (x5 = 1920x1080)
+const EDGE = 200;                       // dorysowany pas za krawędzią areny (kamera w scenkach)
 const SW = 640, GROUND = 188;           // szerokość areny, linia ziemi
 const PI = Math.PI, TAU = PI * 2;
 const { sin, cos, abs, min, max, floor, round, sqrt, atan2, hypot, pow, random } = Math;

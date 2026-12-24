@@ -54,8 +54,9 @@ class Fighter {
     if (!this.mv.push) this.vx *= .4;
     Snd.play(this.mv.heavy || this.mv.sp ? 'swing2' : 'swing'); if (this.mv.sp) { Snd.play(this.snd); this.gc = 0; this.gcT = this.grounded ? 1 : 0; }
   }
+  get petal() { return this.char === 'kage'; }
   get soul() { return this.char === 'nekros'; }
-  get snd() { return { bolt: 'zap', fire: 'fire', soul: 'soul' }[this.info.el]; }
+  get snd() { return { bolt: 'zap', fire: 'fire', soul: 'soul', petal: 'slice' }[this.info.el]; }
   get elec() { return this.char === 'azur'; }
   dash() {
     const h = this.held, d = h.l ? -1 : h.r ? 1 : this.face; this.set_('dash'); this.dd = d; this.vx = d * 6.6; if (!this.grounded) this.vy = -1; this.inv = max(this.inv, 9);
@@ -111,7 +112,7 @@ class Fighter {
       }
     }
     if (this.rushT > 0 && (this.rushT -= dt) <= 0) this.vx *= .15;
-    if (!this.fix) this.x = clamp(this.x, 24, SW - 24);
+    const wide = Game.phase === 'cine' || Game.phase === 'over' ? 90 : 0; if (!this.fix) this.x = clamp(this.x, 24 - wide, SW - 24 + wide);
     this.J = solve(this.pose);
     for (const q of this.ghosts) q.a -= .035 * dt; while (this.ghosts.length && this.ghosts[0].a <= 0) this.pool.push(this.ghosts.shift().cv);
     if (this.ghost > 0) { this.gt = (this.gt || 0) + dt; if (this.gt > 2.4) { this.gt = 0; this.addGhost(); } }
@@ -156,7 +157,7 @@ class Fighter {
   play(keys, tr) { this.st = 'script'; this.t = 0; this.an = { from: { ...this.pose }, keys, t: 0, tr }; return this; }
   smolder(n) { for (let i = 0; i < n; i++) Fx.add({ k: 'smoke', x: this.x + rnd(-10, 10), y: this.gx - rnd(10, 50), vx: rnd(-.2, .2), vy: rnd(-.7, -.3), life: rnd(25, 45), s: rnd(2, 4), c: EN.smoke }); }
   emit(dt) {
-    if (!this.vis) return; if (this.soul && chance(.09 * dt)) Fx.souls(...this.wp(this.J.tip), 1, this.S.en);
+    if (!this.vis) return; if (this.petal && chance(.35 * dt)) Fx.petals(this.x, this.gx - 30, 1, this.S.en); if (this.soul && chance(.09 * dt)) Fx.souls(...this.wp(this.J.tip), 1, this.S.en);
     const t = this.wp(this.J.tip), b = this.wp(this.J.base), en = this.S.en, k = rnd(), x = lerp(b[0], t[0], k), y = lerp(b[1], t[1], k);
     if (this.elec) { if (chance(.7 * dt)) Fx.sparks(x, y, en, 1, 2.5); if (chance(.3 * dt)) Fx.bolt(x, y, x + rnd(-18, 18), y + rnd(-18, 18), en, 4, .5); }
     else { if (chance(dt)) Fx.flame(x, y, 1, .5, en, 3.6); if (chance(.3 * dt)) Fx.add({ k: 'ember', x, y, vx: rnd(-.6, .6), vy: rnd(-1.4, -.5), life: 40, c: en }); }

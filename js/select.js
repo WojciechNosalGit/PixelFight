@@ -10,7 +10,7 @@ const Sel = {
     const c = Game.cfg, pads = Pads.count(); this.foc = {}; this.last = {}; this.edit = null;
     if (!c.touched && pads === 1 && src) c.dev = [src, 'kbB']; // menu obsłużone padem = pad jest graczem 1
     c.dev.forEach((d, i) => { if (d.startsWith('pad') && !Pads.get(+d[3])) c.dev[i] = c.dev[1 - i] === 'kbA' ? 'kbB' : 'kbA'; });
-    this.row = [0, 0]; this.ready = [false, false]; this.go = 0; this.prev = {}; for (let i = 0; i < pads; i++) this.prev['pad' + i] = this.pad(i);
+    this.row = [0, 0]; this.ready = [false, false]; this.go = 0; this.prev = {}; for (let i = 0; i < 2; i++) this.prev['pad' + i] = this.pad(i);
     Game.demo = false; Stage.theme = irnd(0, 2); Game.f = [0, 1].map(i => this.make(i)); Game.startRound(); Game.phase = 'select'; Game.mode = 'select'; Snd.intensity = 0;
     for (const f of Game.f) this.place(f); Cam.x = SW / 2; Cam.y = 167; Cam.z = 1.5; Cam.roll = 0;
   },
@@ -34,13 +34,14 @@ const Sel = {
       const free = q => q && q !== c.dev[1 - i] && (!q.startsWith('pad') || Pads.get(+q[3]));
       c.dev[i] = c.dev[i] === 'cpu' ? [src, 'pad0', 'pad1', 'kbA', 'kbB'].find(free) : 'cpu'; c.touched = 1; this.foc = {}; for (const j of [0, 1]) { if (this.ready[j]) this.unready(j); this.row[j] = min(this.row[j], this.rows(j).length - 1); }
     } else if (r === 'dev') {
-      const o = 1 - i, L = DEVICES.filter(q => q !== 'cpu' && (!q.startsWith('pad') || Pads.get(+q[3])) && !(this.ready[o] && q === c.dev[o])), n = L[(L.indexOf(c.dev[i]) + d + L.length) % L.length];
+      // niepodłączonych padów nie ma na liście; z odłączonego pada schodzi się na wolne sterowanie (bez zamiany)
+      const o = 1 - i, ms = this.missing(i), L = DEVICES.filter(q => q === c.dev[i] || (q !== 'cpu' && !((this.ready[o] || ms) && q === c.dev[o]) && (!q.startsWith('pad') || Pads.get(+q[3])))), n = L[(L.indexOf(c.dev[i]) + d + L.length) % L.length];
       if (n === c.dev[o]) c.dev[o] = c.dev[i]; c.dev[i] = n; c.touched = 1; this.foc = {}; // zajęte sterowanie = zamiana
     } else return;
     Snd.play('move');
   },
   confirm(i, d) {
-    if (this.ready[i]) return; const R = this.rows(i), v = Game.cfg.dev; if (R[this.row[i]] === 'name') return this.rename(i, d);
+    if (this.ready[i]) return; const R = this.rows(i), v = Game.cfg.dev; if (R[this.row[i]] === 'name') return this.rename(i, d); if (R[this.row[i]] === 'go' && [i, 1 - i].some(j => this.missing(j) && (j === i))) { Snd.play('block'); return; }
     if (R[this.row[i]] !== 'go') { if (this.row[i] < R.length - 1) { this.row[i]++; Snd.play('move'); } return; }
     for (const j of v[1 - i] === 'cpu' ? [i, 1 - i] : [i]) { this.ready[j] = true; const f = Game.f[j]; this.cheer(f); f.elec ? Cine.tipBolt(f) : Cine.jets(f, 12); } Snd.play('ok'); this.go = 0;
   },
@@ -59,17 +60,19 @@ const Sel = {
   back(i) { if (this.go > 40) return; if (this.ready[i]) { this.unready(i); if (Game.cfg.dev[1 - i] === 'cpu' && this.ready[1 - i]) this.unready(1 - i); Snd.play('move'); } else this.quit(); },
   quit() { Game.sel = 0; Game.newMatch(true); },
 
-  pad(n) { const p = Pads.read(n), g = Pads.get(n); if (!g) return {}; p.u = p.u && !(g.buttons[0] && g.buttons[0].pressed); return p; },
+  pad(n) { const p = Pads.read(n); p.u = p.nu; return p; },
+  missing(i) { const d = Game.cfg.dev[i]; return d.startsWith('pad') && !Pads.get(+d[3]); },
   // które miejsce obsługuje dane urządzenie; foc = gracz zszedł kursorem do ustawień bota
   sideOf(d) {
     const v = Game.cfg.dev, s = v.indexOf(d), kb = d.startsWith('kb'); if (s >= 0) return this.foc[d] && v[1 - s] === 'cpu' ? 1 - s : s;
-    if (kb) { if (v[0] === 'cpu' && v[1] === 'cpu') return d === 'kbA' ? 0 : 1; if (v.includes('cpu')) return v.indexOf('cpu'); return v.indexOf(d === 'kbA' ? 'kbB' : 'kbA'); }
+    if (kb) { if (v[0] === 'cpu' && v[1] === 'cpu') return d === 'kbA' ? 0 : 1; const ms = this.missing(0) ? 0 : this.missing(1) ? 1 : -1, bt = v.indexOf('cpu'), w = d === 'kbA' ? [ms, bt] : [bt, ms]; for (const q of w) if (q >= 0) return q; // panel z niewykrytym padem obsługuje klawiatura
+      return v.indexOf(d === 'kbA' ? 'kbB' : 'kbA'); }
     return v[this.last[d]] === 'cpu' ? this.last[d] : -1;
   },
   apply(d, I) {
     let s = this.sideOf(d); const v = Game.cfg.dev;
-    if (s < 0) { // wolny pad dołącza do gry
-      if (!d.startsWith('pad') || !I.ok) return; const t = [1, 0].find(j => v[j].startsWith('kb') && !this.ready[j]); if (t === undefined) return; v[t] = d; Game.cfg.touched = 1; Snd.play('ok'); return;
+    if (s < 0) { // wolny pad dołącza do gry (najpierw na swoje poprzednie miejsce)
+      if (!d.startsWith('pad') || !I.any) return; const t = [this.last[d], ...[1, 0].filter(j => this.missing(j)), 1, 0].find(j => j !== undefined && (v[j].startsWith('kb') || this.missing(j)) && !this.ready[j]); if (t === undefined) return; v[t] = d; Game.cfg.touched = 1; Snd.play('ok'); return;
     }
     const n = this.rows(s).length, own = v.indexOf(d), bot = own >= 0 && v[1 - own] === 'cpu'; this.last[d] = s;
     if (I.back) { if (own >= 0 && s !== own) { this.foc[d] = 0; Snd.play('move'); return; } return this.back(s); }
@@ -82,7 +85,7 @@ const Sel = {
     if (I.ok) { if (bot && s !== own && this.row[s] === n - 1) { this.foc[d] = 0; this.row[own] = this.rows(own).length - 1; Snd.play('move'); } else this.confirm(s, d); }
   },
   tick() {
-    if (this.edit) { this.anim(); for (let n = 0; n < min(2, Pads.count()); n++) { const now = this.pad(n), was = this.prev['pad' + n] || {}, I = {}; for (const k of ['u', 'd', 'l', 'r', 'ok', 'back']) I[k] = now[k] && !was[k]; this.prev['pad' + n] = now; if (this.edit && this.edit.d === 'pad' + n) this.padEdit(I); } return; }
+    if (this.edit) { this.anim(); for (let n = 0; n < 2; n++) { const now = this.pad(n), was = this.prev['pad' + n] || {}, I = {}; for (const k of ['u', 'd', 'l', 'r', 'ok', 'back', 'any']) I[k] = now[k] && !was[k]; this.prev['pad' + n] = now; if (this.edit && this.edit.d === 'pad' + n) this.padEdit(I); } return; }
     const K = Keys.hit, v = Game.cfg.dev, enterB = v.includes('kbB') || (!v.includes('kbA') && v.some(d => d !== 'cpu')); // do kogo należy Enter
     this.anim();
     if (this.ready[0] && this.ready[1]) { if (++this.go > 62) { Game.newMatch(false); return; } } if (this.go > 40) return;
@@ -90,7 +93,7 @@ const Sel = {
     const kb = (m, ok, bk) => ({ u: m.u.some(k => K.has(k)), d: m.d.some(k => K.has(k)), l: m.l.some(k => K.has(k)), r: m.r.some(k => K.has(k)), ok: ok.some(k => K.has(k)), back: bk.some(k => K.has(k)) });
     this.apply('kbA', kb(KB.kbA, enterB ? ['KeyF', 'Space'] : ['KeyF', 'Space', 'Enter', 'NumpadEnter'], ['KeyG'])); if (Game.mode !== 'select') return;
     this.apply('kbB', kb(KB.kbB, enterB ? ['KeyJ', 'Numpad1', 'Enter', 'NumpadEnter'] : ['KeyJ', 'Numpad1'], ['KeyK', 'Numpad2', 'Backspace'])); if (Game.mode !== 'select') return;
-    for (let n = 0; n < min(2, Pads.count()); n++) { const now = this.pad(n), was = this.prev['pad' + n] || {}, I = {}; for (const k of ['u', 'd', 'l', 'r', 'ok', 'back']) I[k] = now[k] && !was[k]; this.prev['pad' + n] = now; this.apply('pad' + n, I); if (Game.mode !== 'select') return; }
+    for (let n = 0; n < 2; n++) { const now = this.pad(n), was = this.prev['pad' + n] || {}, I = {}; for (const k of ['u', 'd', 'l', 'r', 'ok', 'back', 'any']) I[k] = now[k] && !was[k]; this.prev['pad' + n] = now; this.apply('pad' + n, I); if (Game.mode !== 'select') return; }
   },
   anim() {
     Game.shots.length = Game.zones.length = 0; Cam.tgt = { x: SW / 2, y: 167, z: 1.5, roll: 0, spd: .2 };
@@ -102,7 +105,7 @@ const Sel = {
     text(L, 'WYBIERZ WOJOWNIKA', 192, 5, GOLD.slice(0, 3), 1, .5);
     // portrety wszystkich postaci ze znacznikami graczy
     ROSTER.forEach((k, j) => {
-      const x = 153 + j * 28, y = 17, st = STYLES[k][0], on = [c.ch[0] === k, c.ch[1] === k]; L.rect(x - 1, y - 1, 24, 24, BLACK); L.rect(x, y, 22, 22, on[0] || on[1] ? st.cloth[3] : DARK);
+      const x = 142 + j * 26, y = 17, st = STYLES[k][0], on = [c.ch[0] === k, c.ch[1] === k]; L.rect(x - 1, y - 1, 24, 24, BLACK); L.rect(x, y, 22, 22, on[0] || on[1] ? st.cloth[3] : DARK);
       st.map.map.forEach((r, v) => { for (let u = 0; u < 22; u++) { const p = st.pal[r[u]]; if (p) L.put(x + u, y + 2 + v, p); } });
       [0, 1].forEach(s => { if (!on[s]) return; const q = Game.f[s].S.en[floor(T / 10) & 1 ? 0 : 1], X = s ? x + 11 : x - 1, both = on[0] && on[1]; const x0 = both ? X : x - 1, w = both ? 12 : 24; L.rect(x0, y - 1, w, 1, q); L.rect(x0, y + 22, w, 1, q); if (!both || !s) L.rect(x - 1, y - 1, 1, 24, q); if (!both || s) L.rect(x + 22, y - 1, 1, 24, q); text(L, 'P' + (s + 1), both ? (s ? x + 24 : x - 1) : x + 11, y + 25, q, 1, both ? s : .5); });
     });
@@ -118,10 +121,10 @@ const Sel = {
         if (r === 'go') { const rd = this.ready[s], y2 = py + 5 + 4 * 11 + 1; this.boxes.pop(); box(s, i, px, y2 - 2, pw, 11); L.rect(px + 30, y2 - 2, pw - 60, 11, rd ? S.cloth[3] : on ? col('#5a1c30') : col('#221e40')); text(L, rd ? 'GOTOWY!' : 'GOTOWY?', px + pw / 2, y2, rd ? en[0] : on ? (floor(T / 14) & 1 ? GOLD[0] : GOLD[1]) : GREY, 1, .5); return; }
         if (on) L.rect(px + 3, y - 2, pw - 6, 10, col('#2f2960')); text(L, lab[r], px + 6, y, on ? GOLD[1] : GREY);
         const E = this.edit && this.edit.i === s && r === 'name' ? this.edit : null; if (E) { L.rect(px + 100, y - 2, pw - 104, 10, BLACK); text(L, E.buf + (floor(T / 16) & 1 ? '_' : ' '), px + 104, y, GOLD[1]); return; }
-        const v = r === 'who' ? (bot ? 'BOT' : 'GRACZ') : r === 'name' ? c.names[s] : r === 'ch' ? I.name : r === 'dev' ? SHORT[c.dev[s]] : LEVELS[c.lvl[s]], k = r === 'lvl' ? LVCOL[c.lvl[s]] : on ? WHITE : col('#b8b4d0'); text(L, this.ready[s] ? v : r === 'name' ? v + (on ? ' •' : '') : `← ${v} →`, px + pw - 6, y, k, 1, 1);
+        const v = r === 'who' ? (bot ? 'BOT' : 'GRACZ') : r === 'name' ? c.names[s] : r === 'ch' ? I.name : r === 'dev' ? SHORT[c.dev[s]] + (this.missing(s) ? ' (BRAK)' : '') : LEVELS[c.lvl[s]], k = r === 'lvl' ? LVCOL[c.lvl[s]] : on ? WHITE : col('#b8b4d0'); text(L, this.ready[s] ? v : r === 'name' ? v + (on ? ' •' : '') : `← ${v} →`, px + pw - 6, y, k, 1, 1);
         if (r === 'lvl') for (let q = 0; q < 3; q++) { L.rect(px + 77 + q * 6, y + 1, 5, 6, BLACK); L.rect(px + 78 + q * 6, y + 2, 3, 4, q <= c.lvl[s] ? k : col('#35305a')); }
       });
-      let ov = this.ready[s] ? (this.ready[1 - s] ? '' : 'CZEKA...') : bot && c.dev[1 - s] !== 'cpu' ? (c.dev[1 - s] === 'kbA' ? 'USTAW: STRZAŁKI LUB ↓' : c.dev[1 - s] === 'kbB' ? 'USTAW: WSAD LUB ↓' : 'USTAW: ZEJDŹ NIŻEJ ↓') : KEYHINT[c.dev[s]]; if (bot && !rows.includes('go')) text(L, this.ready[s] ? 'BOT GOTOWY!' : 'STERUJE KOMPUTER', px + pw / 2, py + 48, this.ready[s] ? en[0] : GREY, 1, .5); const nm = act && rows[this.row[s]] === 'name'; if (this.edit && this.edit.i === s) ov = this.edit.pad ? '↑↓ LITERA → DALEJ  A = OK' : 'WPISZ NAZWĘ, ENTER = OK'; else if (nm) ov = 'OK = ZMIEŃ NAZWĘ'; text(L, ov, px + pw / 2, py + 62, col('#8a84b0'), 1, .5);
+      let ov = this.ready[s] ? (this.ready[1 - s] ? '' : 'CZEKA...') : bot && c.dev[1 - s] !== 'cpu' ? (c.dev[1 - s] === 'kbA' ? 'USTAW: STRZAŁKI LUB ↓' : c.dev[1 - s] === 'kbB' ? 'USTAW: WSAD LUB ↓' : 'USTAW: ZEJDŹ NIŻEJ ↓') : KEYHINT[c.dev[s]]; if (bot && !rows.includes('go')) text(L, this.ready[s] ? 'BOT GOTOWY!' : 'STERUJE KOMPUTER', px + pw / 2, py + 48, this.ready[s] ? en[0] : GREY, 1, .5); const nm = act && rows[this.row[s]] === 'name'; if (this.edit && this.edit.i === s) ov = this.edit.pad ? '↑↓ LITERA → DALEJ  A = OK' : 'WPISZ NAZWĘ, ENTER = OK'; else if (nm) ov = 'OK = ZMIEŃ NAZWĘ'; const ms = this.missing(s); if (ms && !this.edit) ov = 'PAD ODŁĄCZONY, ZMIEŃ ← →'; text(L, ov, px + pw / 2, py + 62, ms && floor(T / 20) & 1 ? GOLD[1] : col('#8a84b0'), 1, .5);
     }
     if (this.go) { if (this.go > 8) text(L, 'VS', 194, 84, [EN.fire[0], EN.fire[1], EN.fire[1], EN.fire[2], EN.fire[3]], this.go < 14 ? 8 : 6, .5); } else text(L, 'VS', 193, 92, GREY, 2, .5);
   },

@@ -64,12 +64,26 @@ Object.assign(MOVES, {
   nekrosA: { dur: 40, sp: 1, air: 1, keys: [[6, P({ wx: -5, wy: -13, sw: -2.4 }, AIR)], [28, P({ ln: .4, wx: 15, wy: 2, sw: .3, sp: TAU }, AIR), 'lin'], [40, P({ sp: TAU }, AIR)]], trail: [6, 28], ev: [[6, f => { f.vy = -3.2; f.vx = f.face * 5.2; f.ghost = 20; }]], hits: [{ s: 7, e: 28, x: [-34, 48], y: [-72, 18], dmg: 11, st: 32, kb: 4, vy: -5, kd: 1, big: 1, el: 1, gd: 24 }] },
   nekrosU: { ...MOVES.azurU, trail: [3, 26], ev: [[3, f => f.rush(16, 17)], [6, f => Fx.souls(f.x, GROUND - 30, 12, f.S.en)]], hits: [{ ...MOVES.azurU.hits[0], x: [-24, 72], dmg: 30 }] }
 });
+
+// ── Kage: iaido, shurikeny, kontra ──
+const IAI = P({ hx: -5, hy: -15, ln: .55, hd: -.2, fx: 12, bx: -15, wx: -4, wy: 11, sw: 2.75, sl: .7, ox: 6, oy: 12 }), DRAW = P({ hx: 8, hy: -15, ln: .7, hd: -.35, fx: 20, bx: -17, wx: 19, wy: 0, sw: -.12, ox: -12, oy: 5 });
+Object.assign(MOVES, {
+  kageS: { dur: 34, sp: 1, keys: [[9, P({ hx: -4, ln: -.1, wx: -9, wy: 7, sw: 2.6, ox: -6, oy: -6 })], [13, P({ hx: 3, ln: .35, fx: 14, wx: -9, wy: 9, sw: 2.7, ox: 20, oy: -1 }), 'in'], [22, P({ hx: 3, ln: .3, fx: 14, wx: -9, wy: 9, sw: 2.7, ox: 18, oy: 2 })], [34, STANCE]], ev: [[12, f => Game.stars(f)]] },
+  kageF: { dur: 48, sp: 1, keys: [[9, IAI], [12, DRAW, 'in'], [24, DRAW], [36, IAI], [48, STANCE]], trail: [9, 18], ev: [[9, f => f.rush(21, 9)], [30, f => { // cięcie "dochodzi" dopiero po chwili
+    const o = f.opp; if (!f.landedHit || (o.st !== 'hit' && o.st !== 'launched') || o.dead || !o.vis) return; for (let i = 0; i < 6; i++) Fx.add({ k: 'slash', x: o.x + rnd(-8, 8), y: o.gx - rnd(12, 54), a: rnd(PI), s: rnd(34, 70), w: 3, life: 13 + i, c: f.S.en }); Fx.petals(o.x, o.gx - 32, 26, f.S.en); Snd.play('slice'); Game.hurt(f, o, { dmg: 9, kb: 3, vy: -5.5, kd: 1, big: 1, el: 1 }, o.x >= f.x ? 1 : -1); }]],
+    hits: [{ s: 9, e: 20, x: [-24, 54], y: [-60, 0], dmg: 3, st: 46, kb: .4, el: 1, gd: 20 }] },
+  kageD: { dur: 44, sp: 1, counter: [3, 30], keys: [[4, IAI], [30, { ...IAI, hy: -14 }], [44, STANCE]], ev: [[2, f => { Fx.ring(f.x, GROUND - 28, f.S.en, 34, 20); Fx.petals(f.x, GROUND - 30, 8, f.S.en); }]] },
+  kageC: { dur: 34, sp: 1, keys: [[3, IAI], [7, DRAW, 'in'], [18, DRAW], [34, STANCE]], trail: [3, 12], push: [[4, 4]], hits: [{ s: 4, e: 12, x: [-14, 64], y: [-76, 4], dmg: 13, st: 34, kb: 5, vy: -5.4, kd: 1, big: 1, el: 1, gd: 40 }] },
+  kageA: { dur: 36, sp: 1, air: 1, hover: 20, keys: [[8, P({ ln: -.2, wx: -8, wy: 4, sw: 2.6, ox: -4, oy: -13 }, AIR)], [12, P({ ln: .5, wx: -9, wy: 5, sw: 2.7, ox: 17, oy: 8 }, AIR), 'in'], [36, AIR]], ev: [[11, f => Game.stars(f, 1)]] },
+  kageU: { ...MOVES.azurU, keys: [[3, IAI], [7, DRAW, 'in'], [28, DRAW], [46, STANCE]], ev: [[3, f => { f.rush(21, 16); Fx.petals(f.x, GROUND - 30, 50, f.S.en); }]], hits: [{ ...MOVES.azurU.hits[0], dmg: 30 }] }
+});
 const CHARS = {
   azur: { name: 'VAELIS', title: 'RYCERZ BURZY', el: 'bolt', stat: [3, 5, 4], spd: 1.12, pw: .95, ult: 'GROM OSTATECZNY', fin: ['SĄD BURZY', 'TYSIĄC CIĘĆ'] },
+  kage: { name: 'KAGE', title: 'OSTRZE ZMIERZCHU', el: 'petal', stat: [2, 5, 5], spd: 1.16, pw: .94, ult: 'TANIEC OSTRZY', fin: ['KWIAT WIŚNI', 'KSIĘŻYC CIENI'] },
   nekros: { name: 'NEKROS', title: 'ŻNIWIARZ DUSZ', el: 'soul', stat: [3, 4, 5], spd: 1.04, pw: .98, ult: 'OSTATNIE ŻNIWA', fin: ['WYRWANA DUSZA', 'BRAMA OTCHŁANI'] },
   ignis: { name: 'MORGRATH', title: 'WŁADCA POŻOGI', el: 'fire', stat: [5, 3, 4], spd: .98, pw: 1.08, ult: 'PIEKIELNY WYROK', fin: ['SERCE POŻOGI', 'GNIEW ZAĆMIENIA'] }
 };
-const ROSTER = ['azur', 'nekros', 'ignis'];
+const ROSTER = ['azur', 'nekros', 'kage', 'ignis'];
 function evalKeys(from, keys, t, out) {
   let a = from, ta = 0;
   for (const [tb, p, e] of keys) { if (t < tb) return mixPose(a, p, (EASE[e] || EASE.out)(clamp((t - ta) / (tb - ta), 0, 1)), out); a = p; ta = tb; }

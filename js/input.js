@@ -19,16 +19,33 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => Keys.down.delete(e.code));
 addEventListener('blur', () => { Keys.down.clear(); if (Game.mode === 'fight') Game.pause(); });
 
+// Przeglądarka ujawnia pada dopiero po naciśnięciu przycisku. "PAD 1/2" to kolejne pady,
+// na których ktoś coś nacisnął - urządzenia-widma nie zajmują więc miejsc.
+const PADMAP = { // numery przycisków: A B X Y LB RB LT RT start góra dół lewo prawo
+  standard: [0, 1, 2, 3, 4, 5, 6, 7, 9, 12, 13, 14, 15], xbox: [0, 1, 3, 4, 6, 7, 8, 9, 11, -1, -1, -1, -1], sony: [1, 2, 0, 3, 4, 5, 6, 7, 9, -1, -1, -1, -1]
+};
 const Pads = {
-  // zwraca n-ty podłączony pad
-  get(n) { const l = navigator.getGamepads ? [...navigator.getGamepads()].filter(p => p && p.connected) : []; return l[n]; },
-  count() { return navigator.getGamepads ? [...navigator.getGamepads()].filter(p => p && p.connected).length : 0; },
+  slots: [],
+  raw() { try { return navigator.getGamepads ? [...navigator.getGamepads()].filter(p => p && p.connected) : []; } catch (e) { return []; } },
+  get(n) { const s = this.slots[n]; return s === undefined ? undefined : this.raw().find(p => p.index === s); },
+  count() { return [0, 1].filter(n => this.get(n)).length; },
+  on(b) { return !!b && (b.pressed || b.value > .4); },
+  hat(p) { // krzyżak zgłaszany jako oś (układ niestandardowy): 8 kierunków od -1 co 2/7
+    const v = p.axes[9]; if (p.mapping === 'standard' || v === undefined || v < -1.05 || v > 1.05 || (v === 0 && !p.timestamp)) return -1; return round((v + 1) * 3.5);
+  },
+  scan() {
+    for (const p of this.raw()) {
+      if (this.slots.includes(p.index) || !p.buttons.some(b => this.on(b))) continue;
+      const free = [0, 1].find(n => !this.get(n)); if (free === undefined) continue; this.slots[free] = p.index; Game.padJoined(free);
+    }
+  },
   read(n) {
     const p = this.get(n), o = {}; if (!p) return o;
-    const b = i => p.buttons[i] && (p.buttons[i].pressed || p.buttons[i].value > .4), x = p.axes[0] || 0, y = p.axes[1] || 0;
-    o.l = b(14) || x < -.4; o.r = b(15) || x > .4; o.d = b(13) || y > .55; o.u = b(12) || b(0) || y < -.7;
+    const M = PADMAP[p.mapping === 'standard' ? 'standard' : /054c|sony|dualshock|dualsense/i.test(p.id) ? 'sony' : /045e|xbox/i.test(p.id) && p.buttons.length > 11 ? 'xbox' : 'standard'];
+    const b = i => this.on(p.buttons[M[i]]), x = p.axes[0] || 0, y = p.axes[1] || 0, h = this.hat(p), H = (...a) => a.includes(h);
+    o.l = b(11) || H(5, 6, 7) || x < -.4; o.r = b(12) || H(1, 2, 3) || x > .4; o.d = b(10) || H(3, 4, 5) || y > .55; o.nu = b(9) || H(7, 0, 1) || y < -.7; o.u = o.nu || b(0);
     o.L = b(2); o.H = b(3); o.S = b(1); o.B = b(4) || b(6); o.D = b(5); o.U = b(7);
-    o.start = b(9); o.ok = b(0); o.back = b(1); return o;
+    o.start = b(8); o.ok = b(0); o.back = b(1); o.any = p.buttons.some(q => this.on(q)); return o;
   },
   rumble(dev, s, ms) {
     if (!dev.startsWith('pad')) return; const p = this.get(+dev[3]);
@@ -49,7 +66,7 @@ const MenuIn = {
       ok: K.has('Enter') || K.has('Space') || K.has('NumpadEnter'), back: K.has('Escape') || K.has('Backspace'), start: K.has('Escape')
     };
     const now = {};
-    for (let n = 0; n < Pads.count(); n++) { const p = Pads.read(n), g = Pads.get(n); p.u = p.u && !(g.buttons[0] && g.buttons[0].pressed); for (const k of ['u', 'd', 'l', 'r', 'ok', 'back', 'start']) if (p[k]) now[k] = true; if (p.ok) o.src = 'pad' + n; }
+    for (let n = 0; n < 2; n++) { const p = Pads.read(n); p.u = p.nu; for (const k of ['u', 'd', 'l', 'r', 'ok', 'back', 'start']) if (p[k]) now[k] = true; if (p.ok) o.src = 'pad' + n; }
     for (const k in now) if (!this.prev[k]) o[k] = true;
     this.prev = now; return o;
   }

@@ -5,6 +5,7 @@ const EN = { // rampy energii: biel, jasny, średni, ciemny, głęboki
   fire: ramp('#fffbe0', '#ffe36a', '#ff9a2a', '#e8401f', '#7a1830'),
   green: ramp('#ffffff', '#c8ff9a', '#4fe070', '#1a9a5e', '#124a48'),
   violet: ramp('#ffffff', '#ffb8ff', '#e85af0', '#8a2ad0', '#3c1670'),
+  sakura: ramp('#fff4fc', '#ffb4e8', '#f45cc0', '#a82a9c', '#48186c'),
   soul: ramp('#f6ffe8', '#aaff96', '#3fe08a', '#148a70', '#123c4c'),
   dust: ramp('#d8d4dc', '#a09aa8', '#6c6678', '#443f52', '#2a2636'),
   gold: ramp('#ffffff', '#ffe27a', '#ffb02e', '#c86e1c', '#6b3010'),
@@ -45,6 +46,7 @@ const Fx = {
     this.add({ k: 'crack', back: 1, x, y: 0, seg, life: 260, c });
   },
   say(x, y, s, c = EN.gold, big = 1) { this.add({ k: 'txt', x, y, s, c, vy: -.5, drag: .94, life: 46, big }); },
+  petals(x, y, n, c = EN.sakura, fall = 0) { for (let i = 0; i < n; i++) this.add({ k: 'petal', x: x + rnd(-14, 14), y: y + rnd(-20, 20), vx: fall ? rnd(-.9, .2) : rnd(-3.2, 3.2), vy: fall ? rnd(.6, 1.2) : rnd(-3, .8), drag: fall ? 1 : .955, g: fall ? 0 : .018, life: fall ? rnd(110, 160) : rnd(50, 120), s: irnd(0, 3), c }); },
   souls(x, y, n, c = EN.soul, to) { for (let i = 0; i < n; i++) this.add({ k: 'soul', x: x + rnd(-14, 14), y: y + rnd(-16, 16), vx: rnd(-1.4, 1.4), vy: rnd(-1.8, -.3), drag: .97, life: rnd(40, 80), s: rnd(2.2, 3.8), c, to }); },
   // widmowa ręka wyrastająca z ziemi
   hand(L, x, y, h, c, t, lean = 0) {
@@ -79,6 +81,7 @@ const Fx = {
         case 'rock': L.rect(p.x, p.y, p.s, p.s, col('#6b5a80')); L.rect(p.x, p.y + p.s - 1, p.s, 1, col('#2a2240')); break;
         case 'smoke': L.disc(p.x, p.y, p.s * (.6 + q), c[1 + min(3, floor(q * 4))], 16 - q * 15); break;
         case 'fire': { const r = p.s * (1 - q * .8); L.disc(p.x, p.y, r, c[min(4, floor(q * 5.2))], q > .7 ? 9 : 16); if (q < .55 && r > 2) L.disc(p.x, p.y + r * .25, r * .55, c[max(0, floor(q * 5.2) - 1)]); break; }
+        case 'petal': { const f = floor(p.t / 5 + p.s) & 3, X = p.x + sin(p.t * .09 + p.s * 2) * 4, k = c[p.s ? 1 : 0], m = c[2]; if (q > .85 && f & 1) break; L.set(X, p.y, k); if (f !== 1) L.set(X + 1, p.y, k); if (f !== 3) L.set(X + (f ? 1 : 0), p.y + 1, m); if (f === 2) L.set(X + 2, p.y + 1, m); break; }
         case 'soul': { const r = (p.s || 3) * (q > .7 ? (1 - q) / .3 : 1); L.line(p.x, p.y, p.x - p.vx * 5, p.y - p.vy * 5 + 2, c[3], 3); L.line(p.x, p.y, p.x - p.vx * 3, p.y - p.vy * 3, c[2], 2); L.disc(p.x, p.y, r, c[1]); if (r > 2) { L.set(p.x - 1, p.y - 1, c[4]); L.set(p.x + 1, p.y - 1, c[4]); L.set(p.x, p.y + 1, c[4]); } break; }
         case 'star': { const r = p.s * (1 - q * q), w = max(1, p.s * .16 * (1 - q)); for (let i = 0; i < 4; i++) { const a = p.a + i * PI / 2, l = i & 1 ? r * .55 : r; L.poly([[p.x + cos(a) * l, p.y + sin(a) * l], [p.x + cos(a + PI / 2) * w, p.y + sin(a + PI / 2) * w], [p.x + cos(a - PI / 2) * w, p.y + sin(a - PI / 2) * w]], q < .5 ? c[0] : c[1]); } L.disc(p.x, p.y, w * 2, c[0]); break; }
         case 'ring': { const e = EASE.out(q), r = p.s * e; L.ring(p.x, p.y, r, c[min(3, floor(q * 4))], r * p.ry, 0, 0, q < .4 ? 2 : 1, 16 - q * 9); break; }

@@ -7,7 +7,7 @@ const Cine = {
   ink(a, v, ang, x, y) { Game.ink = { a, v, ang, x: x === undefined ? v.x : x, y: y === undefined ? v.gx - 32 : y, t: 0, seed: irnd(1, 9999) }; Snd.play('slice'); Snd.play('heavy'); Game.shake(9); },
   end(f) { f.mcT = f.gcT = f.bladeT = f.aura = 0; f.fix = false; },
   tipBolt(a, big) { const t = a.wp(a.J.tip); Fx.bolt(t[0] + rnd(-50, 50), SKY, t[0], t[1], a.S.en, 13, 2); Fx.sparks(...t, a.S.en, 22, 6); Fx.star(...t, a.S.en, 24); Game.flash('#bff4ff', big ? .7 : .4); Game.shake(big ? 9 : 5); Snd.play('thunder'); },
-  jets(a, n = 14) { for (let i = 0; i < n; i++) Fx.flame(a.x + rnd(-30, 30), GROUND, 2, 1.2, a.S.en, 7); Game.shake(5); Snd.play(a.snd); if (a.soul) Fx.souls(a.x, GROUND - 30, n / 2, a.S.en); },
+  jets(a, n = 14) { for (let i = 0; i < n; i++) Fx.flame(a.x + rnd(-30, 30), GROUND, 2, 1.2, a.S.en, 7); Game.shake(5); Snd.play(a.snd); if (a.soul) Fx.souls(a.x, GROUND - 30, n / 2, a.S.en); if (a.petal) Fx.petals(a.x, GROUND - 40, n * 3, a.S.en); },
 
   // Wejście w superatak: zatrzymanie czasu, zbliżenie, krąg magiczny
   *ultIn(a) {
@@ -34,10 +34,10 @@ const Cine = {
   // ── AZUR 1: Sąd Burzy — piorun w miecz, cięcie na pół ──
   *azur0(a, v) {
     const d = a.face, y = GROUND - 44;
-    this.cam(a.x + d * 6, y, 2, -d * .03); a.play([[18, POSE.win, 'back']]); a.aura = 1; a.mcT = a.gcT = 1; Snd.play('charge'); yield 44;
+    this.cam((a.x + v.x) / 2, y, 1.6, -d * .03); a.play([[18, POSE.win, 'back']]); a.aura = 1; a.mcT = a.gcT = 1; Snd.play('charge'); yield 44;
     this.tipBolt(a); a.bladeT = .6; yield 16; this.tipBolt(a); a.bladeT = 1; yield 13; this.tipBolt(a, 1); yield 34;
     this.cam((a.x + v.x) / 2, GROUND - 52, 1.3); a.mcT = 0; a.play([[14, MOVES.azurF.keys[0][1]]]); yield 30;
-    Game.ts = .5; this.cam(v.x, y, 1.7, 0, .3); a.play([[4, MOVES.azurF.keys[1][1]]]); a.ghost = 40; const x1 = clamp(v.x + d * 86, 30, SW - 30); Game.tween(a, { x: x1 }, 6, 'in'); Snd.play('dash'); Snd.play('swing2'); yield 5;
+    Game.ts = .5; this.cam(v.x, y, 1.7, 0, .3); a.play([[4, MOVES.azurF.keys[1][1]]]); a.ghost = 40; const x1 = clamp(v.x + d * 86, -60, SW + 60); Game.tween(a, { x: x1 }, 6, 'in'); Snd.play('dash'); Snd.play('swing2'); yield 5;
     Game.ts = 1; for (const [q, n] of [[.3, 13], [-.62, 10], [.3, 24]]) { this.ink(a, v, q * d); yield n; }
     Game.ink = null; Game.flash('#ffffff', 1); a.x = x1; a.ghost = 0; a.bladeT = 0; a.aura = 0; a.gcT = 0; a.trail.length = 0; a.play([[1, MOVES.H.keys[2][1]], [70, POSE.kneel, 'io']]); v.play([[4, POSE.hit]]);
     this.cam(v.x + d * 34, GROUND - 38, 2.1, d * .04, .3); yield 24; Snd.play('heart'); yield 26;
@@ -57,14 +57,14 @@ const Cine = {
       v.pose = { ...(i & 1 ? POSE.hit : POSE.hit2) }; v.play([[20, v.pose]]); v.flash = 2; v.flashC = en[1]; Snd.play(i % 3 ? 'slice' : 'hit'); Game.shake(4); Cam.tgt.roll = s * .035;
       if (i === 8 || i === 14) { a.vis = true; this.ink(a, v, q); yield 8; Game.ink = null; a.vis = false; } yield max(2, 9 - i * .6);
     }
-    v.flashC = null; a.y = 0; a.x = clamp(v.x + d * 74, 30, SW - 30); a.face = d; a.vis = true; a.trail.length = 0; a.pose = { ...MOVES.H.keys[2][1] }; a.play([[50, POSE.kneel, 'io']]); Fx.ring(a.x, GROUND - 30, en, 40);
+    v.flashC = null; a.y = 0; a.x = clamp(v.x + d * 74, -60, SW + 60); a.face = d; a.vis = true; a.trail.length = 0; a.pose = { ...MOVES.H.keys[2][1] }; a.play([[50, POSE.kneel, 'io']]); Fx.ring(a.x, GROUND - 30, en, 40);
     v.tint = EN.ice; v.tintK = 0; v.freezeCape = true; Game.tween(v, { tintK: 1 }, 26); Snd.play('zap'); this.cam(v.x + d * 26, GROUND - 40, 1.75, 0, .08); yield 34; Snd.play('heart'); yield 30;
     Game.ts = .5; Game.flash('#ffffff', .9); Snd.play('shatter'); Snd.play('boom'); Game.shake(12); Fx.ring(v.x, v.gx - 32, EN.ice, 90, 26); Fx.star(v.x, v.gx - 32, EN.ice, 60); v.shatter({ v: 6, vy: -1, c: EN.ice, hot: .2, g: .12 }); yield 36; Snd.play('shatter'); yield 14;
   },
   // ── IGNIS 1: Serce Pożogi — przebicie, uniesienie, spopielenie od środka ──
   *ignis0(a, v) {
     const d = a.face, en = a.S.en; this.cam((a.x + v.x) / 2, GROUND - 48, 1.5); a.play([[14, MOVES.L3.keys[0][1]]]); a.aura = 1; a.gcT = 1; a.bladeT = .4; this.jets(a, 9); yield 36;
-    a.ghost = 24; const x1 = v.x - d * 30; if (x1 < 26 || x1 > SW - 26) { v.x = clamp(v.x, 70, SW - 70); } Game.tween(a, { x: v.x - d * 30 }, 8, 'in'); a.play([[8, MOVES.L3.keys[1][1], 'in']]); Snd.play('dash'); yield 8;
+    a.ghost = 24; const x1 = v.x - d * 30; Game.tween(a, { x: v.x - d * 30 }, 8, 'in'); a.play([[8, MOVES.L3.keys[1][1], 'in']]); Snd.play('dash'); yield 8;
     this.ink(a, v, 0, v.x, GROUND - 34); yield 20; Game.ink = null; a.ghost = 0; Game.flash('#ffb050', .8); Fx.boom(v.x, GROUND - 34, en, .9); Snd.play('heavy'); a.bladeT = 0; a.gcT = 0;
     v.fix = true; v.play([[5, P({ ln: .75, hd: .5, wx: 5, wy: 14, ox: 6, oy: 14, sw: 1.2, hx: -3 })]]); this.cam(v.x - d * 6, GROUND - 44, 2, 0, .2); Game.ts = .6; yield 26; Game.ts = 1;
     const hold = P({ hx: 1, hy: -22, ln: -.08, hd: -.25, fx: 12, bx: -12, wx: 9, wy: -13, sw: -1.0, ox: 6, oy: -10 }); a.play([[44, hold, 'io']]); v.play([[34, P({ ln: -.35, hd: -.55, hy: -22, fx: 5, fy: 3, fa: .7, bx: -5, by: 2, ba: .8, wx: -7, wy: 13, sw: 1.9, ox: -5, oy: 14, sp: -.45 })]]);
@@ -76,7 +76,7 @@ const Cine = {
   },
   // ── IGNIS 2: Gniew Zaćmienia — ostrze spada z nieba ──
   *ignis1(a, v) {
-    const d = a.face, en = a.S.en; this.cam(a.x + d * 8, GROUND - 48, 1.9); a.play([[16, POSE.win, 'back']]); a.aura = 1; a.mcT = a.gcT = 1; a.bladeT = 1; this.jets(a, 16); Snd.play('charge'); yield 50;
+    const d = a.face, en = a.S.en; this.cam((a.x + v.x) / 2, GROUND - 48, 1.6); a.play([[16, POSE.win, 'back']]); a.aura = 1; a.mcT = a.gcT = 1; a.bladeT = 1; this.jets(a, 16); Snd.play('charge'); yield 50;
     const ex = () => ECL.x + Cam.ox - floor(Cam.ox * .1); this.cam(ex(), ECL.y + 8, 1.9, 0, .09, 1); let k = 0, sy = -90, on = 0; const S = { r: 0 };
     Game.paint = (F, B) => {
       const x = ex(), c = en; if (S.r > 0) { for (let i = 0; i < 4; i++) B.ring(x, ECL.y, ECL.r + 2 + i, c[i], ECL.r + 2 + i, 0, 0, 1, 16 * S.r); for (let i = 0; i < 22; i++) { const q = i / 22 * TAU + Game.time * .01, l = (10 + 9 * sin(i * 5 + Game.time * .13)) * S.r; B.poly([[x + cos(q - .07) * (ECL.r + 3), ECL.y + sin(q - .07) * (ECL.r + 3)], [x + cos(q) * (ECL.r + 4 + l), ECL.y + sin(q) * (ECL.r + 4 + l)], [x + cos(q + .07) * (ECL.r + 3), ECL.y + sin(q + .07) * (ECL.r + 3)]], c[2]); } }
@@ -91,7 +91,7 @@ const Cine = {
   },
   // ── NEKROS 1: Wyrwana Dusza ──
   *nekros0(a, v) {
-    const d = a.face, en = a.S.en, G = { up: 0, k: 0, cut: 0 }; if (abs(v.x - a.x) < 60) a.x = clamp(v.x - d * 70, 30, SW - 30);
+    const d = a.face, en = a.S.en, G = { up: 0, k: 0, cut: 0 }; if (abs(v.x - a.x) < 60) a.x = clamp(v.x - d * 70, -60, SW + 60);
     this.cam((a.x + v.x) / 2, GROUND - 52, 1.6); a.play([[16, P({ hx: -3, hy: -20, ln: -.05, fx: 11, bx: -12, wx: -10, wy: 8, sw: 2.2, sl: .8, ox: 19, oy: -4 })]]); a.aura = 1; a.mcT = a.gcT = 1; Snd.play('charge'); yield 40;
     v.fix = true; v.play([[26, P({ ln: -.4, hd: -.6, fx: 4, fy: 3, fa: .6, bx: -4, by: 2, ba: .7, wx: -9, wy: 9, sw: 1.8, ox: -7, oy: 10 })]]); Game.tween(v, { y: -14 }, 50, 'io'); Snd.play('soul'); this.cam(v.x - d * 14, GROUND - 66, 1.3, -d * .03, .07);
     Game.paint = F => { if (G.k <= 0) return; const s = sin(Game.time * .09) * 2; v.eachPx((x, y, p) => { const l = (p & 255) * .35 + (p >> 8 & 255) * .45 + (p >> 16 & 255) * .2, hi = y < -34, X = v.x + x * v.face + s * (1 - y / 60) + (hi ? d : -d) * G.cut * 14; F.set(X, v.gx + y - G.up - (hi ? G.cut * 6 : -G.cut * 4), en[l > 150 ? 0 : l > 80 ? 1 : l > 35 ? 2 : 3], G.k * 13); }); };
@@ -103,8 +103,8 @@ const Cine = {
   },
   // ── NEKROS 2: Brama Otchłani ──
   *nekros1(a, v) {
-    const d = a.face, en = a.S.en, G = { r: 0, h: 0, s: 0, y: 40 }; v.x = clamp(v.x, 80, SW - 80); if (abs(v.x - a.x) < 74) a.x = clamp(v.x - d * 82, 30, SW - 30);
-    this.cam(a.x + d * 10, GROUND - 48, 1.75); a.play([[16, POSE.win, 'back']]); a.aura = 1; a.mcT = a.gcT = 1; a.bladeT = .8; Snd.play('charge'); yield 42; a.play([[8, MOVES.azurD.keys[1][1], 'in']]); yield 8; Snd.play('boom'); Fx.boom(a.x + d * 20, GROUND, en, .8); Game.shake(8); a.mcT = 0; a.bladeT = 0; a.aura = 0;
+    const d = a.face, en = a.S.en, G = { r: 0, h: 0, s: 0, y: 40 }; if (abs(v.x - a.x) < 74) a.x = clamp(v.x - d * 82, -60, SW + 60);
+    this.cam((a.x + v.x) / 2, GROUND - 48, 1.6); a.play([[16, POSE.win, 'back']]); a.aura = 1; a.mcT = a.gcT = 1; a.bladeT = .8; Snd.play('charge'); yield 42; a.play([[8, MOVES.azurD.keys[1][1], 'in']]); yield 8; Snd.play('boom'); Fx.boom(a.x + d * 20, GROUND, en, .8); Game.shake(8); a.mcT = 0; a.bladeT = 0; a.aura = 0;
     Game.paint = (F, B) => {
       const t = Game.time, r = G.r; if (G.s > 0) Fx.skull(B, v.x + sin(t * .05) * 2, GROUND - 70 + G.y, 8.5, en, G.s * 9);
       if (r > 2) { B.disc(v.x, GROUND + 2, r + 3, en[3], 16, (r + 3) * .24); B.disc(v.x, GROUND + 2, r, en[1], 16, r * .24); B.disc(v.x, GROUND + 3, r - 2, BLACK, 16, (r - 2) * .22); B.ring(v.x, GROUND + 3, r * .66, en[3], r * .14, 4, t * .05); B.ring(v.x, GROUND + 3, r * .36, en[2], r * .07, 3, -t * .08); }
@@ -115,9 +115,38 @@ const Cine = {
     for (const [y, n] of [[14, 20], [30, 22], [48, 24], [104, 30]]) { Game.tween(v, { y }, 12, 'io'); Game.shake(6); Snd.play('heavy'); Snd.play('soul'); Fx.souls(v.x, GROUND - 6, 7, en); Fx.debris(v.x, GROUND, 6, 4); yield n; }
     v.vis = false; Game.tween(G, { h: 0 }, 12, 'in'); yield 16; Snd.play('heart'); yield 18; Game.tween(G, { r: 0, s: 0 }, 9, 'in'); yield 9; Game.paint = null; Snd.play('boom'); Snd.play('thunder'); Game.flash('#ffffff', .8); Game.shake(16); Fx.boom(v.x, GROUND - 4, en, 2); Fx.crack(v.x, en, 80); Fx.souls(v.x, GROUND - 20, 30, en); Fx.debris(v.x, GROUND, 26, 7); yield 60;
   },
+  // ── KAGE 1: Kwiat Wiśni — jedno cięcie, cisza, schowanie miecza ──
+  *kage0(a, v) {
+    const d = a.face, en = a.S.en; this.cam((a.x + v.x) / 2, GROUND - 48, 1.6); a.play([[20, MOVES.kageF.keys[0][1], 'io']]); a.gcT = 1; let rain = 1;
+    Game.hook = () => { if (rain && chance(.8)) Fx.petals(v.x + rnd(-150, 150), GROUND - 130, 1, en, 1); }; Snd.play('soul'); yield 62; Snd.play('heart'); yield 26;
+    const x1 = v.x + d * 74; a.ghost = 30; a.play([[4, MOVES.kageF.keys[1][1], 'in']]); Game.tween(a, { x: x1 }, 5, 'in'); Snd.play('dash'); yield 4;
+    this.ink(a, v, -.12 * d, v.x, GROUND - 34); yield 26; Game.ink = null; a.x = x1; a.ghost = 0; a.trail.length = 0; a.gcT = 0; a.play([[1, MOVES.kageF.keys[1][1]], [56, P({ hx: -1, hy: -21, ln: .1, hd: .15, wx: 3, wy: 10, sw: 2.7, sl: .55, ox: 5, oy: 11 }), 'io']]); v.play([[3, v.pose]]);
+    this.cam(v.x + d * 36, GROUND - 44, 1.7, 0, .2); yield 64; Snd.play('parry'); Fx.star(...a.wp(a.J.hF), en, 14); yield 16; // klik pochwy
+    rain = 0; Game.ts = .45; Snd.play('slice'); Snd.play('shatter'); Game.flash(a.S.flash, .8); Game.shake(8); for (let i = 0; i < 9; i++) Fx.add({ k: 'slash', x: v.x + rnd(-6, 6), y: v.gx - rnd(12, 56), a: rnd(PI), s: rnd(50, 100), w: 4, life: 20 + i, c: en });
+    yield 6; v.shatter({ v: 2.6, vy: -1, g: -.02, drag: .96, c: en, hot: .85, life: 1.1 }); Fx.petals(v.x, GROUND - 34, 170, en); Fx.ring(v.x, GROUND - 32, en, 110, 34); yield 44; Game.hook = null;
+  },
+  // ── KAGE 2: Księżyc Cieni — klony i cięcie na cztery części ──
+  *kage1(a, v) {
+    const d = a.face, en = a.S.en, G = { k: 0, m: 0, cut: 0, r: 105 }, seat = [-1, 1, -.55, .55]; this.cam((a.x + v.x) / 2, GROUND - 48, 1.6); a.play([[16, POSE.win, 'back']]); a.aura = 1; a.mcT = a.gcT = 1; Snd.play('charge'); yield 40;
+    a.vis = false; a.mcT = a.gcT = 0; a.aura = 0; Fx.petals(a.x, GROUND - 34, 60, en); Fx.ring(a.x, GROUND - 32, en, 50); Snd.play('soul'); this.cam(v.x, GROUND - 62, 1.25);
+    a.pose = { ...MOVES.kageF.keys[0][1] }; a.play([[1, a.pose]]);
+    Game.paint = (F, B) => {
+      if (G.m > 0) { const X = v.x, Y = GROUND - 92; B.disc(X, Y, 46 * G.m, en[3]); B.disc(X, Y, 43 * G.m, en[1]); B.disc(X - 9, Y - 7, 9 * G.m, en[2], 8); B.disc(X + 14, Y + 12, 6 * G.m, en[2], 8); }
+      if (G.k > 0) seat.forEach((s, i) => { const f = s < 0 ? 1 : -1, x = v.x + s * G.r, y = GROUND - (i > 1 ? 46 : 0); a.eachPx((px, py, p) => { const l = (p & 255) + (p >> 8 & 255) + (p >> 16 & 255); F.set(x + px * f, y + py, en[l > 420 ? 1 : l > 170 ? 2 : l > 90 ? 3 : 4], 15 * G.k); }); });
+      if (G.cut > 0) v.eachPx((x, y, p) => { const q = y + 32, h = abs(x) > abs(q), e = abs(abs(x) - abs(q)), c = G.cut; F.set(v.x + x * v.face + (h ? sign(x) * v.face * c * 17 : 0), v.gx + y + (h ? c * c * 8 : q < 0 ? -c * 15 : c * 2), e < 1.3 ? en[0] : p); });
+    };
+    Game.tween(G, { m: 1 }, 40, 'back'); yield 26; Game.tween(G, { k: 1 }, 24); Snd.play('gong'); for (const s of seat) Fx.ring(v.x + s * G.r, GROUND - 32, en, 40); v.play([[14, POSE.hit]]); yield 50;
+    a.build(); Game.tween(G, { r: 8 }, 9, 'in'); Snd.play('dash'); Snd.play('swing2'); yield 9; G.k = 0;
+    for (const q of [.785, -.785]) { this.ink(a, v, q, v.x, GROUND - 32); yield 13; } this.ink(a, v, .785, v.x, GROUND - 32); yield 8; Game.ink = null; Game.flash('#ffffff', 1); Game.shake(12); Snd.play('boom');
+    v.build(); v.vis = false; G.cut = .01; a.x = v.x - d * 78; a.trail.length = 0; a.vis = true; a.play([[1, MOVES.H.keys[2][1]], [50, POSE.kneel, 'io']]); this.cam(v.x - d * 16, GROUND - 50, 1.5); yield 28; Snd.play('heart'); Game.ts = .6; Snd.play('slice'); Game.tween(G, { cut: 1 }, 44, 'io'); yield 48;
+    Game.paint = null; Snd.play('shatter'); Fx.star(v.x, GROUND - 32, en, 60); Fx.ring(v.x, GROUND - 32, en, 100, 30); v.shatter({ v: 4.5, vy: -1.4, c: en, hot: .5 }); Fx.petals(v.x, GROUND - 32, 130, en); Game.shake(9); yield 42;
+  },
   *finisher(a, v, n) {
     a.face = v.x >= a.x ? 1 : -1; v.face = -a.face; v.vx = a.vx = 0; Game.phase = 'cine'; Game.banner('', 1); Game.bars = 1; Game.dimT = .72; Game.hudT = 0;
-    Fx.ring(a.x, GROUND - 32, a.S.en, 60); Snd.play('gong'); yield* this[a.char + n](a, v);
+    Fx.ring(a.x, GROUND - 32, a.S.en, 60); Snd.play('gong');
+    // obaj muszą zmieścić się w kadrze: z daleka zwycięzca najpierw doskakuje
+    if (abs(v.x - a.x) > 105) { this.cam(v.x - a.face * 45, GROUND - 48, 1.4, 0, .16); a.play([[6, POSE.dash]]); a.ghost = 16; Snd.play('dash'); Game.tween(a, { x: v.x - a.face * 90 }, 14, 'io'); yield 16; }
+    yield* this[a.char + n](a, v);
     Game.ts = 1; this.end(a); a.trail.length = 0; a.y = 0; a.vis = true; a.set_('win'); v.vis = false; v.dead = true; Game.dimT = .35; this.cam(a.x, GROUND - 52, 1.6, 0, .07); Game.banner(CHARS[a.char].fin[n], 150, a.S.en, 3, 158); Game.sub = 'FINISHER!'; Snd.play('gong');
     yield 50; if (a.elec) this.tipBolt(a, 1); else this.jets(a, 20); yield 95;
     Cam.tgt = null; Game.bars = 0; Game.dimT = 0; Game.hudT = 1; a.wins++; Game.endMatch(a);

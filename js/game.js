@@ -1,6 +1,6 @@
 'use strict';
 // ───────── Gra: pętla, walka, kamera, HUD, menu ─────────
-const Cam = { x: SW / 2, y: H / 2, z: 1.1, roll: 0, ox: 128, tgt: null };
+const Cam = { x: SW / 2, y: H / 2, z: 1.1, roll: 0, ox: 128, ext: 0, tgt: null };
 const screen_ = document.getElementById('screen'), sctx = screen_.getContext('2d');
 const view = mkCanvas(W, H), vctx = view.getContext('2d'), hud = new Layer(W, H), glow = mkCanvas(96, 54), gctx = glow.getContext('2d');
 vctx.imageSmoothingEnabled = false;
@@ -23,10 +23,10 @@ const Game = {
   },
   startRound() {
     for (const f of this.f) { f.reset(); f.lock = true; f.build(); } Object.assign(this, { shots: [], zones: [], tweens: [], cine: null, hook: null, paint: null, ink: null, phase: 'intro', pt: 0, clock: 90, ts: 1, tsT: 0, stop: 0, dimT: 0, dim: 0, bars: 0, hudT: 1, msg: null, sub: '', phaseBack: null });
-    Fx.clear(); Cam.tgt = null; Cam.x = SW / 2; this.flash('#000000', 1);
+    Fx.clear(); Cam.tgt = null; Cam.ext = 0; Cam.x = SW / 2; this.flash('#000000', 1);
     if (this.demo) { this.phase = 'fight'; for (const f of this.f) { f.lock = false; f.power = 90; } }
   },
-  endMatch(w) { this.phase = 'over'; this.pt = 0; if (!this.demo) this.hudT = 0; this.winner = w; this.sel = 0; w.lock = true; if (w.st !== 'win') w.set_('win'); if (!this.demo) this.mode = 'over'; Snd.intensity = 0; this.msg = null; },
+  endMatch(w) { this.phase = 'over'; this.pt = 0; if (!this.demo) this.hudT = 0; this.winner = w; this.sel = 0; w.lock = true; if (w.st !== 'win') w.set_('win'); if (!this.demo) this.mode = 'over'; Snd.intensity = 0; this.msg = null; Cam.tgt = { x: w.x, y: GROUND - 56, z: 1.3, roll: 0, spd: .07 }; },
   pause() { if (this.mode === 'fight') { this.mode = 'pause'; this.sel = 0; Snd.play('ok'); } },
 
   phaseTick() {
@@ -61,6 +61,8 @@ const Game = {
     Fx.star(...p, f.S.en, 20); Fx.ring(...p, f.S.en, 26, 12); Snd.play(b ? 'zap' : 'fire'); this.shake(3);
   },
   nova(f) { const x = f.x, en = f.S.en; for (let i = 0; i < 7; i++) { const a = PI + i / 6 * PI; Fx.bolt(x, GROUND - 6, x + cos(a) * 74, GROUND - 6 + sin(a) * 66, en, 13, 1); } Fx.bolt(x, Cine ? SKY : 0, x, GROUND, en, 14, 2); Fx.ring(x, GROUND - 20, en, 78, 18); Fx.ring(x, GROUND, en, 100, 22, .25); Fx.crack(x, en, 50); Fx.debris(x, GROUND, 14, 5); this.shake(8); this.flash('#9fe8ff', .35); Snd.play('thunder'); },
+  // wachlarz shurikenów; w powietrzu lecą skośnie w dół
+  stars(f, air) { Snd.play('swing2'); Snd.play('slice'); for (let i = -1; i <= 1; i++) this.shots.push({ own: f, x: f.x + f.face * 22, y: f.gx - 36 + i * 4, vx: f.face * (air ? 5.4 + i * 1.3 : 7), vy: air ? 4.6 : i * .85, t: 0, star: 1, r: 7, hit: { dmg: 4, st: 22, kb: 2.2, el: 1, gd: 8 } }); Fx.petals(f.x + f.face * 22, f.gx - 36, 8, f.S.en); },
   hands(f) { const x = clamp(f.opp.x + f.opp.vx * 6, 30, SW - 30); Snd.play('soul'); this.shake(4); Fx.crack(f.x + f.face * 14, f.S.en, 26); this.zones.push({ k: 'hands', own: f, x, w: 46, hh: 46, t: 0, delay: 20, dur: 18, hit: { dmg: 10, st: 34, kb: 1.4, vy: -6, kd: 1, big: 1, el: 1, gd: 20, drain: 1 } }); },
   skyBolt(f) { const x = clamp(f.opp.x + f.opp.vx * 6, 30, SW - 30); this.zones.push({ k: 'bolt', own: f, x, w: 30, t: 0, delay: 15, dur: 8, hit: { dmg: 11, st: 32, kb: 2, vy: -5, kd: 1, big: 1, el: 1, gd: 20 } }); },
   pillars(f) { const x = f.x + f.face * 24; Fx.crack(x, f.S.en, 30); Fx.debris(x, GROUND, 8); this.shake(5); Snd.play('boom'); for (let i = 0; i < 4; i++) this.zones.push({ k: 'pillar', own: f, x: x + f.face * (22 + i * 36), w: 28, t: 0, delay: 3 + i * 7, dur: 16, hit: { dmg: 11, st: 32, kb: 2.4, vy: -6.6, kd: 1, big: 1, el: 1, gd: 18 } }); },
@@ -69,6 +71,10 @@ const Game = {
   strike(a, v, h, pt, dir, shot) {
     if (a.doomed || a.dead || this.phase === 'ko' || this.phase === 'over') return false; // pokonany już nie rani
     if (v.inv > 0 || v.st === 'down' || v.st === 'getup' || v.dead || !v.vis || v.lock) return false;
+    const ct = v.mv && v.mv.counter; if (ct && v.t >= ct[0] && v.t < ct[1] && !h.ult) { // kontra: zniknięcie i cięcie zza pleców
+      Fx.petals(v.x, v.gx - 30, 34, v.S.en); Fx.ring(v.x, v.gx - 30, v.S.en, 50); Fx.star(...pt, v.S.en, 30); Fx.say(v.x, v.gx - 78, 'KONTRA!', v.S.en); Snd.play('parry'); this.stop = 9; this.slow(.4, 22); this.flash(v.S.flash, .35); v.addGhost();
+      let x = a.x - a.face * 38; if (x < 26 || x > SW - 26) x = a.x + a.face * 38; v.x = x; v.vx = 0; if (a.grounded) { a.set_('stun'); a.dur = 32; a.vx = 0; } v.start('C'); Fx.petals(x, GROUND - 30, 20, v.S.en); return 'parry';
+    }
     const front = v.face === -dir || a.x === v.x;
     if ((v.st === 'block' || v.st === 'guard') && front) {
       if (v.st === 'block' && v.blockT < 8 && !h.ult) { // parada
@@ -94,7 +100,7 @@ const Game = {
     // jatka wizualna
     const [x, y] = pt; Fx.star(x, y, en, h.big ? 30 : 18); Fx.sparks(x, y, en, h.big ? 26 : 12, h.big ? 7 : 5, dir > 0 ? -.3 : PI + .3, 2.2); Fx.add({ k: 'slash', x, y, a: rnd(-.9, .9), s: h.big ? 46 : 28, w: 3, life: 10, c: a.S.en });
     if (h.big) { Fx.ring(x, y, en, 40, 15); Fx.debris(x, GROUND, 5, 3); this.flash(a.S.flash, .16); }
-    if (h.el) { if (a.elec) for (let i = 0; i < 3; i++) Fx.bolt(x, y, x + rnd(-45, 45), y + rnd(-45, 40), a.S.en, 10, .8); else Fx.flame(x, y, 14, 2.4, a.S.en, 7); Snd.play(a.snd); if (a.soul) Fx.souls(x, y, 5, a.S.en); if (h.drain) { a.hp = min(100, a.hp + dmg * .6); Fx.souls(x, y, 8, a.S.en, a); Fx.say(a.x, a.gx - 76, 'WYSSANIE', a.S.en); } }
+    if (h.el) { if (a.elec) for (let i = 0; i < 3; i++) Fx.bolt(x, y, x + rnd(-45, 45), y + rnd(-45, 40), a.S.en, 10, .8); else Fx.flame(x, y, 14, 2.4, a.S.en, 7); Snd.play(a.snd); if (a.soul) Fx.souls(x, y, 5, a.S.en); if (a.petal) Fx.petals(x, y, 10, a.S.en); if (h.drain) { a.hp = min(100, a.hp + dmg * .6); Fx.souls(x, y, 8, a.S.en, a); Fx.say(a.x, a.gx - 76, 'WYSSANIE', a.S.en); } }
     Snd.play(h.big ? 'heavy' : 'hit'); this.stop = h.big ? 9 : 5; this.shake(h.big ? 7 : 3); Pads.rumble(v.dev, h.big ? .9 : .4, h.big ? 220 : 90);
     if (lethal) {
       if (!fin && a.wins + 1 >= this.need) { v.doomed = true; v.lock = true; v.press = {}; this.phase = 'finish'; this.pt = 0; this.dimT = .42; this.slow(.3, 40); this.banner('DOBIJ GO!', 90, EN.fire, 4, 58); Snd.play('gong'); if (v.st === 'hit') v.dur = 22; }
@@ -117,14 +123,15 @@ const Game = {
   worldTick(dt) {
     const S = this.shots;
     for (const s of S) {
-      s.t += dt; s.x += s.vx * dt; const en = s.own.S.en, o = s.own.opp;
-      if (s.boom) { s.vx -= s.dir * .13 * dt; s.cool -= dt; if (!s.back && s.vx * s.dir < 0) { s.back = 1; s.used = 0; } if (chance(.5 * dt)) Fx.flame(s.x + rnd(-14, 14), s.y + rnd(-14, 14), 1, .6, en, 4); if (chance(.1 * dt)) Fx.souls(s.x, s.y, 1, en); if (s.back && (abs(s.x - s.own.x) < 14 || (s.x - s.own.x) * s.dir < 0)) { s.dead = 1; Fx.ring(s.x, s.y, en, 20, 10); } if (s.t % 14 < dt) Snd.play('swing'); }
+      s.t += dt; s.x += s.vx * dt; s.y += (s.vy || 0) * dt; const en = s.own.S.en, o = s.own.opp;
+      if (s.star) { if (chance(.3 * dt)) Fx.petals(s.x, s.y, 1, en); if (s.y > GROUND) { s.dead = 1; Fx.sparks(s.x, GROUND, en, 7, 3); } }
+      else if (s.boom) { s.vx -= s.dir * .13 * dt; s.cool -= dt; if (!s.back && s.vx * s.dir < 0) { s.back = 1; s.used = 0; } if (chance(.5 * dt)) Fx.flame(s.x + rnd(-14, 14), s.y + rnd(-14, 14), 1, .6, en, 4); if (chance(.1 * dt)) Fx.souls(s.x, s.y, 1, en); if (s.back && (abs(s.x - s.own.x) < 14 || (s.x - s.own.x) * s.dir < 0)) { s.dead = 1; Fx.ring(s.x, s.y, en, 20, 10); } if (s.t % 14 < dt) Snd.play('swing'); }
       else if (s.b) { if (chance(.8 * dt)) Fx.sparks(s.x, s.y + rnd(-14, 14), en, 1, 2, s.vx > 0 ? PI : 0, 1); if (chance(.35 * dt)) Fx.bolt(s.x, s.y + rnd(-12, 12), s.x - s.vx * rnd(4, 8), s.y + rnd(-22, GROUND - s.y), en, 5, .5); }
       else { Fx.flame(s.x - s.vx, s.y, chance(dt) ? 2 : 1, .8, en, 6.5); if (chance(.3 * dt)) Fx.add({ k: 'smoke', x: s.x - s.vx * 3, y: s.y, vy: -.3, life: 26, s: 4, c: EN.smoke }); }
       if (s.x < 0 || s.x > SW) s.dead = 1; if (s.dead) continue;
-      const z = S.find(q => q.own !== s.own && !q.dead && abs(q.x - s.x) < 20 && abs(q.y - s.y) < 30); if (z) { z.dead = s.dead = 1; Fx.boom((s.x + z.x) / 2, s.y, en, 1.3); Fx.sparks(s.x, s.y, z.own.S.en, 30, 7); Snd.play('boom'); this.shake(9); this.flash('#ffffff', .35); continue; }
+      if (s.dead) continue; const z = S.find(q => q.own !== s.own && !q.dead && abs(q.x - s.x) < 20 && abs(q.y - s.y) < 30); if (z) { z.dead = s.dead = 1; Fx.boom((s.x + z.x) / 2, s.y, en, 1.3); Fx.sparks(s.x, s.y, z.own.S.en, 30, 7); Snd.play('boom'); this.shake(9); this.flash('#ffffff', .35); continue; }
       if (s.boom && (s.used || s.cool > 0)) continue;
-      const b = o.hurt(); if (hit({ x: s.x - s.r, y: s.y - s.r, w: s.r * 2, h: s.r * 2 }, b)) { const r = this.strike(s.own, o, s.hit, [s.x, s.y], s.boom ? s.dir : sign(s.vx), true); if (r === 'parry') { s.own = o; s.vx *= -1.35; if (s.boom) { s.vx = sign(s.vx) * 6.2; s.dir = sign(s.vx); s.back = s.used = 0; s.cool = 6; } s.t = 0; } else if (r && s.boom) { s.used = 1; s.cool = 12; } else if (r) { s.dead = 1; Fx.boom(s.x, s.y, en, .9); Snd.play('boom'); } }
+      const b = o.hurt(); if (hit({ x: s.x - s.r, y: s.y - s.r, w: s.r * 2, h: s.r * 2 }, b)) { const r = this.strike(s.own, o, s.hit, [s.x, s.y], s.boom ? s.dir : sign(s.vx), true); if (r === 'parry') { s.own = o; s.vx *= -1.35; if (s.boom) { s.vx = sign(s.vx) * 6.2; s.dir = sign(s.vx); s.back = s.used = 0; s.cool = 6; } s.t = 0; } else if (r && s.boom) { s.used = 1; s.cool = 12; } else if (r) { s.dead = 1; if (s.star) Fx.sparks(s.x, s.y, en, 10, 4); else { Fx.boom(s.x, s.y, en, .9); Snd.play('boom'); } } }
     }
     this.shots = this.shots.filter(s => !s.dead);
     for (const z of this.zones) {
@@ -168,7 +175,7 @@ const Game = {
     const [a, b] = this.f, g = Cam.tgt; let x, y, z, r = 0, s = .11;
     if (g) ({ x, y, z, roll: r, spd: s } = g);
     else { x = (a.x + b.x) / 2; z = clamp(W / (abs(a.x - b.x) + 165), 1.02, 1.38); if (this.phase === 'finish') z = min(1.5, z * 1.12); y = GROUND + 27 - H / z / 2 + min(0, min(a.y, b.y) + 30) * .35; }
-    Cam.x += (x - Cam.x) * s; Cam.y += (y - Cam.y) * s; Cam.z += (z - Cam.z) * s * .9; Cam.roll += (r - Cam.roll) * s; Cam.ox = clamp(round(Cam.x - W / 2), 0, SW - W);
+    Cam.x += (x - Cam.x) * s; Cam.y += (y - Cam.y) * s; Cam.z += (z - Cam.z) * s * .9; Cam.roll += (r - Cam.roll) * s; Cam.ext += ((g ? 1 : 0) - Cam.ext) * s; const e = EDGE * Cam.ext; Cam.ox = clamp(round(Cam.x - W / 2), round(-e), round(SW - W + e)); // w scenkach kamera może wyjść za krawędź areny
   },
 
   // ── rysowanie ──
@@ -192,12 +199,13 @@ const Game = {
     if (this.fl > .02 && !this.ink) { s.globalAlpha = min(1, this.fl) * (this.mode === 'menu' ? .4 : .85); s.fillStyle = this.flc; s.fillRect(0, 0, 1920, 1080); s.globalAlpha = 1; }
     if (this.barK > .01) { s.fillStyle = '#000'; const h = floor(this.barK * 16) * SCALE; s.fillRect(0, 0, 1920, h); s.fillRect(0, 1080 - h, 1920, h); }
     if (this.mode === 'menu' || this.mode === 'help' || this.mode === 'pause') { s.fillStyle = this.mode === 'menu' ? 'rgba(6,5,20,.58)' : 'rgba(6,5,20,.84)'; s.fillRect(0, 0, 1920, 1080); }
-    hud.clear(); this.drawHud(hud); hud.flush(); s.imageSmoothingEnabled = false; s.drawImage(hud.cv, 0, 0, 1920, 1080);
+    hud.clear(); this.drawHud(hud); if (this.padMsg > 0) text(hud, 'PAD ' + (this.padN + 1) + ' PODŁĄCZONY!', 192, 128, LVCOL[0], 1, .5); hud.flush(); s.imageSmoothingEnabled = false; s.drawImage(hud.cv, 0, 0, 1920, 1080);
   },
   drawWorld(F, B) {
     for (const s of this.shots) {
       const c = s.own.S.en, d = sign(s.vx), t = s.t;
-      if (s.boom) { const a = t * .42 * s.dir; for (let i = 2; i >= 0; i--) { const q = a - i * .45 * s.dir, o = at([s.x, s.y], q, -14, 0); if (i) F.line(...at([s.x, s.y], q, 12, 0), ...at([s.x, s.y], q, 20, 14 * s.dir), c[3], 3, 0, 10); else scytheFx(F, o, q, .78, c, s.dir); } }
+      if (s.star) { const P4 = []; for (let i = 0; i < 8; i++) { const a = t * .5 * d + i * PI / 4, r = i & 1 ? 2.6 : 8; P4.push([s.x + cos(a) * r, s.y + sin(a) * r]); } F.line(s.x - s.vx * 3, s.y - (s.vy || 0) * 3, s.x, s.y, c[3], 3, 0, 9); F.poly(P4, c[1]); F.disc(s.x, s.y, 2.6, c[0]); F.set(s.x, s.y, c[4]); }
+      else if (s.boom) { const a = t * .42 * s.dir; for (let i = 2; i >= 0; i--) { const q = a - i * .45 * s.dir, o = at([s.x, s.y], q, -14, 0); if (i) F.line(...at([s.x, s.y], q, 12, 0), ...at([s.x, s.y], q, 20, 14 * s.dir), c[3], 3, 0, 10); else scytheFx(F, o, q, .78, c, s.dir); } }
       else if (s.b) { for (let i = 0; i < 4; i++) { const r = 19 - i * 2; for (let q = -1.25; q <= 1.25; q += .045) { const w = cos(q * 1.2) * (5 - i); F.line(s.x + d * (cos(q) * r - 12), s.y + sin(q) * r * 1.25, s.x + d * (cos(q) * r - 12 - w), s.y + sin(q) * r * 1.25, c[3 - i]); } } drawBolt(F, jag(s.x - d * 8, s.y - 24, s.x - d * 8, s.y + 24, 9), c, .5); }
       else { const p = sin(t * .8); B.disc(s.x, s.y, 21 + p, c[3], 4); F.disc(s.x, s.y, 12 + p, c[3]); F.disc(s.x + d, s.y, 10 + p, c[2]); F.disc(s.x + d * 2, s.y, 7.5, c[1]); F.disc(s.x + d * 2.5, s.y, 5, c[0]); }
     }
@@ -251,7 +259,7 @@ const Game = {
     } else if (this.msg && !this.ink) {
       const g = this.msg, p = g.t < 7 ? 1 : 0, sc = g.sc + p; if (!(g.t > g.life - 10 && g.t & 2)) { text(L, g.s, 192, g.y - p * 3, [g.c[0], g.c[1], g.c[1], g.c[2], g.c[2], g.c[3]], sc, .5); if (this.sub) text(L, this.sub, 192, g.y + sc * 7 + 6, WHITE, 1, .5); }
     }
-    if (m === 'pause') { text(L, 'PAUZA', 192, 46, GOLD.slice(0, 4), 5, .5); this.drawItems(L, 104); }
+    if (m === 'pause') { text(L, 'PAUZA', 192, 46, GOLD.slice(0, 4), 5, .5); if (this.f.some(f => f.dev.startsWith('pad') && !Pads.get(+f.dev[3]))) text(L, 'PAD ODŁĄCZONY - WŁĄCZ GO I NACIŚNIJ PRZYCISK', 192, 32, RED, 1, .5); this.drawItems(L, 104); }
     if (m === 'over' && this.pt > 20) { const w = this.winner; text(L, w.name, 192, 10, w.S.en.slice(0, 4), 4, .5); text(L, 'ZWYCIĘZCA MECZU', 192, 44, WHITE, 2, .5); if (this.pt > 50) this.drawItems(L, 168); }
   },
 
@@ -274,7 +282,8 @@ const Game = {
       if (big) { L.rect(86, y - 5, 212, 23, BLACK); L.rect(87, y - 4, 210, 21, on ? GOLD[2] : col('#3a3560')); L.rect(88, y - 3, 208, 19, on ? col('#5a1c30') : DARK); text(L, it.s, 193, y, on ? (floor(T / 14) & 1 ? EN.fire.slice(0, 3) : GOLD.slice(0, 3)) : GREY, 2, .5); return; }
       if (on) L.rect(100, y - 3, 184, 12, col('#2c2658')); if (it.v !== undefined) { text(L, it.s, 108, y, on ? GOLD[1] : GREY); text(L, '← ' + it.v + ' →', 276, y, on ? WHITE : col('#b8b4d0'), 1, 1); } else text(L, it.s, 192, y, on ? GOLD[1] : GREY, 1, .5);
     });
-    text(L, '↑↓ WYBÓR  ←→ ZMIANA  ENTER / A = OK', 192, 204, col('#6f6a90'), 1, .5);
+    const pc = Pads.count(); text(L, pc ? (pc > 1 ? 'WYKRYTO 2 PADY' : 'PAD WYKRYTY') : 'MASZ PADA? NACIŚNIJ NA NIM DOWOLNY PRZYCISK', 192, 191, pc ? LVCOL[0] : floor(T / 30) & 1 ? GOLD[1] : GOLD[2], 1, .5);
+    text(L, '↑↓ WYBÓR  ←→ ZMIANA  ENTER / A = OK', 192, 205, col('#6f6a90'), 1, .5);
   },
   drawHelp(L) {
     text(L, 'STEROWANIE', 192, 8, GOLD.slice(0, 3), 2, .5); const y0 = 30, cols = [12, 128, 208, 316]; ['', 'WSAD', 'STRZAŁKI', 'PAD'].forEach((s, i) => text(L, s, cols[i], y0, [GREY, EN.blue[1], EN.fire[1], WHITE][i]));
@@ -288,8 +297,10 @@ const Game = {
     const mute = this.demo; this.demo = false; if (I.u || I.d) { this.sel = (this.sel + (I.d ? 1 : -1) + n) % n; Snd.play('move'); } this.demo = mute;
     const q = it[this.sel]; if (q.ch && (I.l || I.r || I.ok)) { q.ch(I.l ? -1 : 1); } else if (q.go && I.ok) { q.go(I.src); Snd.play('ok'); } else if (I.back && this.mode === 'pause') this.mode = 'fight';
   },
+  // pierwszy przycisk naciśnięty na nowym padzie
+  padJoined(n) { const c = this.cfg; this.padMsg = 200; this.padN = n; Snd.play('ok'); if (this.mode === 'menu' && !c.touched) c.dev = Pads.count() > 1 ? ['pad0', 'pad1'] : ['pad' + n, 'kbB']; },
   tick() {
-    const I = MenuIn.read();
+    Pads.scan(); if (this.padMsg > 0) this.padMsg--; const I = MenuIn.read();
     if (this.mode === 'fight') { if (I.start) this.pause(); else { for (const f of this.f) if (f.dev.startsWith('pad') && !Pads.get(+f.dev[3])) this.pause(); } }
     else if (this.mode === 'select') Sel.tick(); else this.menuTick(I);
     const act = this.mode === 'fight' || this.mode === 'over' || this.mode === 'select' || (this.demo && (this.mode === 'menu' || this.mode === 'help')); if (act) this.fightTick(); else this.time++;
@@ -304,8 +315,6 @@ function fullscreen() { document.fullscreenElement ? document.exitFullscreen() :
 const mrow = e => { const r = screen_.getBoundingClientRect(), y = (e.clientY - r.top) / r.height * H; return (Game.rows || []).findIndex(q => y >= q[0] && y < q[1]); };
 screen_.addEventListener('mousemove', e => { if (Game.mode === 'select') return Sel.hover(e); if (Game.mode !== 'fight' && Game.mode !== 'help') { const i = mrow(e); if (i >= 0) Game.sel = i; } });
 screen_.addEventListener('click', e => { Snd.init(); if (Game.mode === 'fight') return; if (Game.mode === 'select') return Sel.click(e); const r = screen_.getBoundingClientRect(), left = (e.clientX - r.left) / r.width < .5; if (Game.mode === 'help') return Game.menuTick({ ok: 1 }); const i = mrow(e); if (i >= 0) { Game.sel = i; const q = Game.items()[i]; Game.menuTick(q && q.ch && left ? { l: 1 } : { ok: 1 }); } });
-// Podłączony pad sam wskakuje na wolne miejsce, dopóki gracz nie zmieni ustawień
-addEventListener('gamepadconnected', () => { const c = Game.cfg; if (c.touched || Game.mode !== 'menu') return; if (Pads.count() === 1) c.dev = ['kbA', 'pad0']; else c.dev = ['pad0', 'pad1']; });
 
 try { const n = JSON.parse(localStorage.getItem('pixelfight-nazwy')); if (Array.isArray(n)) n.slice(0, 2).forEach((s, i) => { if (typeof s === 'string' && s.trim()) Game.cfg.names[i] = s.slice(0, 10); }); } catch (e) { }
 Game.newMatch(true);
