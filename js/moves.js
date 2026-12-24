@@ -1,0 +1,77 @@
+'use strict';
+// ───────── Pozy i ruchy ─────────
+// klucz: [czas, poza, easing]; hit: s–e aktywne klatki, x/y prostokąt przed postacią
+const CR = P({ hy: -14, ln: .42, fx: 11, bx: -12, wx: 10, wy: 6, sw: -.35, ox: 9, oy: 7 }); // kucanie
+const AIR = P({ hy: -25, fx: 7, fy: -7, fa: .3, bx: -7, by: -2, ba: .7, wx: 9, wy: 2, sw: -.8, ox: -8, oy: 2 });
+const POSE = {
+  idle: STANCE, crouch: CR, jump: AIR, fall: P({ hy: -25, fx: 9, fy: -3, bx: -9, by: -6, ba: .5, wx: 6, wy: -8, sw: -1.3, ox: -9, oy: -4 }),
+  dash: P({ hx: 5, hy: -18, ln: .75, hd: -.35, fx: 15, bx: -17, by: -2, ba: .6, wx: -9, wy: 7, sw: 2.9, ox: 10, oy: 4 }),
+  bdash: P({ hx: -4, hy: -20, ln: -.3, hd: .2, fx: 9, fy: -3, bx: -12, wx: 9, wy: 3, sw: -1, ox: 10, oy: -2 }),
+  block: P({ hx: -3, hy: -19, ln: .05, hd: .15, wx: 14, wy: 3, sw: -1.75, ox: 12, oy: -3 }),
+  cblock: P({ hy: -13, ln: .25, fx: 11, bx: -12, wx: 13, wy: 1, sw: -1.65, ox: 12, oy: -4 }),
+  hit: P({ hx: -4, hy: -21, ln: -.35, hd: -.35, fx: 8, bx: -13, wx: 2, wy: 13, sw: .5, ox: -4, oy: 11 }),
+  hit2: P({ hx: -3, hy: -18, ln: .75, hd: .5, fx: 9, bx: -14, wx: 7, wy: 13, sw: .9, ox: 6, oy: 14 }),
+  air: P({ hy: -22, ln: -.5, hd: -.3, fx: 9, fy: -6, bx: 2, by: -1, wx: -4, wy: -9, sw: -2.2, ox: -6, oy: -8, sp: -.7 }),
+  down: P({ hx: 0, hy: -6, ln: -.05, hd: -.1, fx: 6, fy: 15, bx: -1, by: 16, wx: 13, wy: -4, sw: .35, ox: -3, oy: -11, sp: -1.5 }),
+  kneel: P({ hx: -2, hy: -12, ln: .45, hd: .35, fx: 10, bx: -13, ba: .8, wx: 13, wy: 7, sw: 1.45, sl: .55, ox: 6, oy: 12 }),
+  dizzy: P({ hx: -1, hy: -20, ln: .3, hd: .4, fx: 7, bx: -9, wx: 5, wy: 15, sw: 1.1, sl: .7, ox: 3, oy: 16 }),
+  win: P({ hx: 0, hy: -22, ln: 0, hd: -.1, fx: 9, bx: -9, wx: 6, wy: -17, sw: -1.57, ox: 9, oy: 9 }),
+  intro: P({ hx: 0, hy: -23, ln: .05, fx: 8, bx: -8, wx: 10, wy: 3, sw: 1.5, sl: .62, ox: 11, oy: 2 }),
+  cast: P({ hx: -3, hy: -20, ln: -.05, hd: 0, fx: 11, bx: -12, wx: -10, wy: 8, sw: 2.6, ox: 19, oy: -1 })
+};
+const FULL = { x: [-6, 58], y: [-64, 0] };
+const MOVES = {
+  L1: { dur: 21, chain: 'L2', keys: [[4, P({ hx: -3, ln: -.1, wx: -8, wy: -6, sw: -2.7, ox: 11, oy: 3 })], [8, P({ hx: 4, ln: .4, fx: 14, wx: 17, wy: 3, sw: .25, ox: -6, oy: 6 }), 'in'], [13, P({ hx: 4, ln: .42, fx: 14, wx: 12, wy: 9, sw: .7, ox: -7, oy: 7 })], [21, STANCE]],
+    trail: [5, 11], push: [[4, 2.8]], hits: [{ s: 6, e: 10, x: [0, 58], y: [-64, -12], dmg: 4, st: 17, kb: 2.4 }] },
+  L2: { dur: 21, chain: 'L3', keys: [[4, P({ hx: -1, ln: .35, wx: 0, wy: 14, sw: 1.7, sl: .7, ox: 8, oy: 4 })], [8, P({ hx: 5, ln: .02, fx: 14, wx: 16, wy: -7, sw: -1, ox: -9, oy: 6 }), 'in'], [13, P({ hx: 5, ln: -.08, fx: 14, wx: 7, wy: -16, sw: -1.9, ox: -9, oy: 7 })], [21, STANCE]],
+    trail: [5, 11], push: [[4, 2.8]], hits: [{ s: 6, e: 10, x: [0, 56], y: [-74, -8], dmg: 4, st: 18, kb: 2.4 }] },
+  L3: { dur: 30, keys: [[7, P({ hx: -6, hy: -18, ln: .1, wx: -13, wy: 3, sw: -.05, ox: 15, oy: 2 })], [11, P({ hx: 9, hy: -17, ln: .55, hd: -.3, fx: 20, bx: -14, wx: 20, wy: 4, sw: 0, ox: -12, oy: 2 }), 'in'], [18, P({ hx: 9, hy: -17, ln: .5, hd: -.3, fx: 20, bx: -14, wx: 18, wy: 4, sw: .05, ox: -12, oy: 3 })], [30, STANCE]],
+    push: [[8, 6]], stab: [9, 15], hits: [{ s: 9, e: 15, x: [4, 70], y: [-56, -16], dmg: 7, st: 24, kb: 5.5, big: 1 }] },
+  H: { dur: 40, heavy: 1, keys: [[13, P({ hx: -5, hy: -23, ln: -.3, hd: .2, fx: 7, bx: -11, wx: -3, wy: -17, sw: -2.95, ox: 2, oy: -14 })], [18, P({ hx: 7, hy: -16, ln: .65, hd: -.35, fx: 18, bx: -14, wx: 16, wy: 10, sw: .75, ox: 14, oy: 8 }), 'in'], [27, P({ hx: 7, hy: -16, ln: .65, hd: -.35, fx: 18, bx: -14, wx: 15, wy: 12, sw: .85, ox: 13, oy: 10 })], [40, STANCE]],
+    trail: [13, 21], push: [[13, 5.5]], ev: [[18, f => { if (!f.y) { Fx.dust(f.x + f.face * 44, GROUND, 8); Game.shake(3); } }]], hits: [{ s: 15, e: 20, x: [-4, 62], y: [-78, 0], dmg: 11, st: 32, kb: 6, big: 1, gd: 34 }] },
+  sweep: { dur: 32, low: 1, keys: [[8, P({ hy: -12, ln: .4, fx: 9, bx: -13, wx: -13, wy: 9, sw: 2.9, ox: 11, oy: 6 }, CR)], [12, P({ hy: -11, ln: .6, wx: 4, wy: 14, sw: 1.57, sl: .3, ox: 2, oy: 8 }, CR), 'in'], [15, P({ hx: 3, hy: -11, ln: .65, hd: -.3, fx: 15, wx: 18, wy: 11, sw: .08, ox: -9, oy: 5 }, CR), 'lin'], [21, P({ hx: 3, hy: -11, ln: .6, fx: 15, wx: 14, wy: 8, sw: -.3, ox: -9, oy: 5 }, CR)], [32, CR]],
+    trail: [9, 18], push: [[9, 3]], hits: [{ s: 11, e: 17, x: [0, 60], y: [-24, 2], dmg: 7, st: 20, kb: 2, vy: -4.2, kd: 1 }] },
+  launch: { dur: 36, keys: [[7, P({ hy: -12, ln: .55, wx: -2, wy: 13, sw: 2, sl: .55, ox: 8, oy: 5 }, CR)], [12, P({ hx: 4, hy: -27, ln: -.15, hd: -.2, fx: 9, bx: -7, ba: .5, wx: 13, wy: -15, sw: -1.25, ox: -8, oy: 8 }), 'in'], [21, P({ hx: 3, hy: -26, ln: -.2, hd: -.3, fx: 9, bx: -7, ba: .4, wx: 4, wy: -18, sw: -1.9, ox: -8, oy: 9 })], [36, STANCE]],
+    trail: [7, 16], push: [[7, 3.5]], hits: [{ s: 9, e: 15, x: [-2, 50], y: [-96, -4], dmg: 8, st: 30, kb: 1.6, vy: -8.4, kd: 1, big: 1 }] },
+  aL: { dur: 24, air: 1, keys: [[4, P({ wx: -4, wy: -13, sw: -2.5, ox: 8, oy: 0 }, AIR)], [9, P({ ln: .45, wx: 15, wy: 7, sw: .7, ox: -8, oy: 0 }, AIR), 'in'], [24, AIR]], trail: [4, 12], hits: [{ s: 5, e: 12, x: [-4, 54], y: [-66, 8], dmg: 6, st: 21, kb: 2.6, avy: -4.6 }] },
+  aH: { dur: 90, air: 1, plunge: 1, keys: [[8, P({ ln: 0, wx: 4, wy: -16, sw: -1.4, ox: 6, oy: -15, fx: 5, fy: -9, bx: -5, by: -8 }, AIR)], [13, P({ ln: .5, hd: -.2, wx: 10, wy: 10, sw: 1.35, ox: 9, oy: 6, fx: 5, fy: -10, bx: -9, by: -9 }, AIR), 'in'], [90, P({ ln: .5, hd: -.2, wx: 10, wy: 10, sw: 1.35, ox: 9, oy: 6, fx: 5, fy: -10, bx: -9, by: -9 }, AIR)]], trail: [9, 90], hits: [{ s: 10, e: 90, x: [-12, 32], y: [-44, 26], dmg: 10, st: 30, kb: 3.6, vy: -3.6, kd: 1, big: 1, gd: 26 }] },
+  land: { dur: 20, keys: [[2, P({ hy: -10, ln: .7, hd: -.2, wx: 14, wy: 8, sw: 1.2, sl: .6 }, CR)], [11, P({ hy: -11, ln: .6, wx: 13, wy: 7, sw: 1.1, sl: .7 }, CR)], [20, STANCE]] },
+
+  // ── Azur: błyskawice ──
+  azurS: { dur: 38, sp: 1, keys: [[11, P({ hx: -5, hy: -19, ln: -.25, wx: -11, wy: -3, sw: -3, ox: 12, oy: 0 })], [16, P({ hx: 6, hy: -18, ln: .5, fx: 17, wx: 18, wy: 1, sw: .1, ox: -11, oy: 5 }), 'in'], [25, P({ hx: 6, hy: -18, ln: .45, fx: 17, wx: 16, wy: 4, sw: .3, ox: -11, oy: 6 })], [38, STANCE]], trail: [11, 19], ev: [[15, f => Game.shoot(f)]] },
+  azurF: { dur: 42, sp: 1, keys: [[11, P({ hx: -6, hy: -14, ln: .5, fx: 10, bx: -16, wx: -13, wy: 6, sw: 2.8, ox: 13, oy: 4 })], [15, P({ hx: 9, hy: -16, ln: .8, hd: -.4, fx: 20, bx: -17, wx: 19, wy: 2, sw: -.05, ox: -12, oy: 0 }), 'in'], [26, P({ hx: 9, hy: -16, ln: .75, hd: -.4, fx: 20, bx: -17, wx: 18, wy: 4, sw: .1, ox: -12, oy: 0 })], [42, STANCE]], trail: [14, 24], stab: [12, 23],
+    ev: [[11, f => f.rush(17, 11)]], hits: [{ s: 11, e: 24, x: [-22, 52], y: [-60, 0], dmg: 11, st: 34, kb: -1, vy: -5, kd: 1, big: 1, el: 1, gd: 22 }] },
+  azurD: { dur: 48, sp: 1, keys: [[10, P({ hy: -24, ln: -.1, wx: 6, wy: -17, sw: -1.6, ox: 9, oy: -12 })], [16, P({ hy: -13, ln: .5, hd: -.1, wx: 10, wy: 9, sw: 1.5, sl: .6, ox: 11, oy: 7 }, CR), 'in'], [34, P({ hy: -13, ln: .5, hd: -.1, wx: 10, wy: 9, sw: 1.5, sl: .6, ox: 11, oy: 7 }, CR)], [48, STANCE]], ev: [[16, f => Game.nova(f)]], hits: [{ s: 16, e: 24, x: [-68, 68], y: [-74, 4], dmg: 12, st: 34, kb: 4.6, vy: -5.6, kd: 1, big: 1, el: 1, gd: 22 }] },
+  azurA: { dur: 40, sp: 1, air: 1, hover: 24, keys: [[8, P({ wx: 3, wy: -18, sw: -1.5, ox: -8, oy: -4 }, AIR)], [14, P({ ln: .4, wx: 14, wy: 6, sw: .7, ox: -9, oy: 0 }, AIR), 'in'], [40, AIR]], trail: [8, 17], ev: [[13, f => Game.skyBolt(f)]] },
+  azurU: { dur: 46, ult: 1, sp: 1, keys: [[3, P({ hx: -6, hy: -14, ln: .5, bx: -16, wx: -13, wy: 6, sw: 2.8, ox: 13, oy: 4 })], [8, P({ hx: 9, hy: -16, ln: .8, hd: -.4, fx: 20, bx: -17, wx: 19, wy: 0, sw: .05, ox: -12, oy: 0 }), 'in'], [28, P({ hx: 9, hy: -16, ln: .75, hd: -.4, fx: 20, bx: -17, wx: 18, wy: 4, sw: .1, ox: -12, oy: 0 })], [46, STANCE]], trail: [7, 24], ev: [[3, f => f.rush(20, 17)]], hits: [{ s: 3, e: 24, x: [-24, 62], y: [-88, 4], dmg: 30, st: 40, kb: 7, vy: -6, kd: 1, big: 1, ult: 1, gd: 100, el: 1 }] },
+
+  // ── Ignis: ogień ──
+  ignisS: { dur: 40, sp: 1, keys: [[12, P({ hx: -5, hy: -19, ln: -.1, wx: -11, wy: 8, sw: 2.7, ox: -4, oy: 3 })], [16, POSE.cast, 'in'], [28, POSE.cast], [40, STANCE]], ev: [[16, f => Game.shoot(f)]] },
+  ignisF: { dur: 46, sp: 1, keys: [[13, P({ hx: -5, hy: -17, ln: 0, wx: -8, wy: -12, sw: -2.8, ox: 13, oy: 2 })], [19, P({ hx: 8, hy: -15, ln: .7, hd: -.35, fx: 19, bx: -15, wx: 17, wy: 9, sw: .6, ox: 10, oy: 9 }), 'in'], [30, P({ hx: 8, hy: -15, ln: .7, hd: -.35, fx: 19, bx: -15, wx: 15, wy: 11, sw: .8, ox: 10, oy: 10 })], [46, STANCE]], trail: [12, 24],
+    ev: [[11, f => f.rush(10.5, 11)], [19, f => { Fx.boom(f.x + f.face * 38, GROUND - 6, f.S.en, .8); Fx.crack(f.x + f.face * 36, f.S.en); Snd.play('boom'); Game.shake(6); }]], hits: [{ s: 14, e: 23, x: [-8, 66], y: [-78, 2], dmg: 13, st: 36, kb: 7.5, vy: -4, kd: 1, big: 1, el: 1, gd: 30 }] },
+  ignisD: { dur: 54, sp: 1, keys: [[11, P({ hy: -25, ln: -.2, wx: 5, wy: -17, sw: -1.6, ox: 9, oy: -14 })], [17, P({ hy: -13, ln: .6, wx: 13, wy: 9, sw: 1.4, sl: .6, ox: 14, oy: 7 }, CR), 'in'], [40, P({ hy: -13, ln: .55, wx: 13, wy: 9, sw: 1.4, sl: .6, ox: 14, oy: 7 }, CR)], [54, STANCE]], ev: [[17, f => Game.pillars(f)]] },
+  ignisA: { dur: 80, sp: 1, air: 1, plunge: 1, dive: 1, keys: [[8, P({ ln: -.3, wx: -6, wy: -14, sw: -2.7, ox: 6, oy: -8 }, AIR)], [13, P({ ln: .8, hd: -.4, wx: 15, wy: 8, sw: .75, ox: 10, oy: 8, fx: 2, fy: -9, bx: -12, by: -12 }, AIR), 'in'], [80, P({ ln: .8, hd: -.4, wx: 15, wy: 8, sw: .75, ox: 10, oy: 8, fx: 2, fy: -9, bx: -12, by: -12 }, AIR)]], trail: [8, 80], hits: [{ s: 9, e: 80, x: [-10, 46], y: [-52, 24], dmg: 12, st: 34, kb: 5.5, vy: -5, kd: 1, big: 1, el: 1, gd: 26 }] },
+  ignisU: { dur: 60, ult: 1, sp: 1, keys: [[8, P({ hx: -5, hy: -20, ln: -.35, wx: -4, wy: -17, sw: -2.7, ox: 2, oy: -14 })], [14, P({ hx: 8, hy: -13, ln: .75, hd: -.3, fx: 19, bx: -15, wx: 16, wy: 11, sw: .85, ox: 14, oy: 10 }), 'in'], [36, P({ hx: 8, hy: -13, ln: .7, hd: -.3, fx: 19, bx: -15, wx: 15, wy: 12, sw: .9, ox: 13, oy: 11 })], [60, STANCE]], trail: [8, 18], ev: [[2, f => f.rush(11, 11)], [14, f => Game.inferno(f)]], hits: [{ s: 13, e: 26, x: [-70, 130], y: [-110, 4], dmg: 32, st: 40, kb: 7, vy: -6.5, kd: 1, big: 1, ult: 1, gd: 100, el: 1 }] }
+};
+
+// ── Nekros: dusze i kosa ──
+Object.assign(MOVES, {
+  nekrosL3: { dur: 32, keys: [[8, P({ hx: -4, ln: .1, wx: -12, wy: 2, sw: 2.7, sl: .8, ox: 12, oy: 3 })], [11, P({ hx: 2, ln: .35, wx: 5, wy: 8, sw: 1.5, sl: .35, ox: 2, oy: 8 }), 'in'], [15, P({ hx: 6, hy: -19, ln: .5, hd: -.2, fx: 17, bx: -13, wx: 18, wy: 1, sw: -.25, ox: -10, oy: 5 }), 'lin'], [21, P({ hx: 6, hy: -19, ln: .4, fx: 17, bx: -13, wx: 12, wy: -5, sw: -.8, ox: -10, oy: 6 })], [32, STANCE]], trail: [9, 18], push: [[8, 5]], hits: [{ s: 10, e: 17, x: [0, 70], y: [-64, -8], dmg: 7, st: 24, kb: 5.5, big: 1 }] },
+  nekrosS: { ...MOVES.azurS, dur: 40 },
+  nekrosF: { dur: 50, sp: 1, keys: [[8, P({ hy: -13, ln: .5, wx: -8, wy: 6, sw: 2.6, ox: 9, oy: 8 }, CR)], [18, P({ hx: -5, hy: -23, ln: -.3, wx: -4, wy: -16, sw: -2.9, ox: 3, oy: -13 })], [24, P({ hx: 7, hy: -16, ln: .6, hd: -.3, fx: 18, bx: -14, wx: 16, wy: 8, sw: .6, ox: 12, oy: 8 }), 'in'], [34, P({ hx: 7, hy: -16, ln: .6, hd: -.3, fx: 18, bx: -14, wx: 14, wy: 11, sw: .9, ox: 12, oy: 10 })], [50, STANCE]], trail: [19, 28],
+    ev: [[8, f => { Fx.ring(f.x, f.gx - 30, f.S.en, 40); Fx.souls(f.x, f.gx - 30, 5, f.S.en); f.smolder(8); f.vis = false; }], [17, f => { const o = f.opp; f.x = clamp(o.x - o.face * 40, 24, SW - 24); if (abs(f.x - o.x) < 30) f.x = o.x + o.face * 40; f.face = o.x >= f.x ? 1 : -1; f.trail.length = 0; f.vis = true; f.vx = 0; Fx.ring(f.x, GROUND - 30, f.S.en, 44); Fx.souls(f.x, GROUND - 30, 5, f.S.en); Snd.play('soul'); }]], hits: [{ s: 21, e: 27, x: [-6, 62], y: [-78, 0], dmg: 11, st: 34, kb: 4, vy: -5, kd: 1, big: 1, el: 1, gd: 22 }] },
+  nekrosD: { dur: 46, sp: 1, keys: MOVES.azurD.keys, ev: [[16, f => Game.hands(f)]] },
+  nekrosA: { dur: 40, sp: 1, air: 1, keys: [[6, P({ wx: -5, wy: -13, sw: -2.4 }, AIR)], [28, P({ ln: .4, wx: 15, wy: 2, sw: .3, sp: TAU }, AIR), 'lin'], [40, P({ sp: TAU }, AIR)]], trail: [6, 28], ev: [[6, f => { f.vy = -3.2; f.vx = f.face * 5.2; f.ghost = 20; }]], hits: [{ s: 7, e: 28, x: [-34, 48], y: [-72, 18], dmg: 11, st: 32, kb: 4, vy: -5, kd: 1, big: 1, el: 1, gd: 24 }] },
+  nekrosU: { ...MOVES.azurU, trail: [3, 26], ev: [[3, f => f.rush(16, 17)], [6, f => Fx.souls(f.x, GROUND - 30, 12, f.S.en)]], hits: [{ ...MOVES.azurU.hits[0], x: [-24, 72], dmg: 30 }] }
+});
+const CHARS = {
+  azur: { name: 'VAELIS', title: 'RYCERZ BURZY', el: 'bolt', stat: [3, 5, 4], spd: 1.12, pw: .95, ult: 'GROM OSTATECZNY', fin: ['SĄD BURZY', 'TYSIĄC CIĘĆ'] },
+  nekros: { name: 'NEKROS', title: 'ŻNIWIARZ DUSZ', el: 'soul', stat: [3, 4, 5], spd: 1.04, pw: .98, ult: 'OSTATNIE ŻNIWA', fin: ['WYRWANA DUSZA', 'BRAMA OTCHŁANI'] },
+  ignis: { name: 'MORGRATH', title: 'WŁADCA POŻOGI', el: 'fire', stat: [5, 3, 4], spd: .98, pw: 1.08, ult: 'PIEKIELNY WYROK', fin: ['SERCE POŻOGI', 'GNIEW ZAĆMIENIA'] }
+};
+const ROSTER = ['azur', 'nekros', 'ignis'];
+function evalKeys(from, keys, t, out) {
+  let a = from, ta = 0;
+  for (const [tb, p, e] of keys) { if (t < tb) return mixPose(a, p, (EASE[e] || EASE.out)(clamp((t - ta) / (tb - ta), 0, 1)), out); a = p; ta = tb; }
+  return mixPose(a, a, 0, out);
+}
