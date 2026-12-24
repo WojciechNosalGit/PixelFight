@@ -41,7 +41,7 @@ const Sel = {
     Snd.play('move');
   },
   confirm(i, d) {
-    if (this.ready[i]) return; const R = this.rows(i), v = Game.cfg.dev; if (R[this.row[i]] === 'name') return this.rename(i, d); if (R[this.row[i]] === 'go' && [i, 1 - i].some(j => this.missing(j) && (j === i))) { Snd.play('block'); return; }
+    if (this.ready[i]) return; const R = this.rows(i), v = Game.cfg.dev; if (R[this.row[i]] === 'name') return this.rename(i, d); if (R[this.row[i]] === 'go' && [i, 1 - i].some(j => this.missing(j) && (j === i))) { Snd.play('deny'); return; }
     if (R[this.row[i]] !== 'go') { if (this.row[i] < R.length - 1) { this.row[i]++; Snd.play('move'); } return; }
     for (const j of v[1 - i] === 'cpu' ? [i, 1 - i] : [i]) { this.ready[j] = true; const f = Game.f[j]; this.cheer(f); f.elec ? Cine.tipBolt(f) : Cine.jets(f, 12); } Snd.play('ok'); this.go = 0;
   },

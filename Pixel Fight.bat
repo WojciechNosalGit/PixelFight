@@ -9,4 +9,4 @@ if not exist "%B%" (start "" "%~dp0index.html" & exit /b)
 set "G=%~dp0index.html"
 set "G=%G:\=/%"
 set "G=!G: =%%20!"
-start "" "%B%" --app="file:///%G%" --autoplay-policy=no-user-gesture-required --user-data-dir="%LocalAppData%\PixelFight" --no-first-run --no-default-browser-check --start-maximized
+start "" "%B%" --app="file:///%G%#okno" --allow-file-access-from-files --autoplay-policy=no-user-gesture-required --user-data-dir="%LocalAppData%\PixelFight" --no-first-run --no-default-browser-check --start-maximized

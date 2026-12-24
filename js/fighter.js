@@ -41,7 +41,7 @@ class Fighter {
     if (this.press.U > 0 && g && this.power >= 100) { this.take('U'); this.power = 0; Game.ultStart(this); return true; }
     if (this.press.S > 0) {
       if (this.power >= 20) { this.take('S'); this.power -= 20; this.start(c + (!g ? 'A' : h.d ? 'D' : fw ? 'F' : 'S')); return true; }
-      if (this.press.S === 9 && !this.ai) { this.lowT = 30; Snd.play('move'); }
+      if (this.press.S === 9 && !this.ai) { this.lowT = 30; Snd.play('deny'); }
     }
     if (this.take('H')) { this.start(!g ? 'aH' : h.d ? 'sweep' : 'H'); return true; }
     if (!cancel && this.take('L')) { this.start(!g ? 'aL' : h.d ? 'launch' : 'L1'); return true; }
