@@ -77,13 +77,29 @@ Object.assign(MOVES, {
   kageA: { dur: 36, sp: 1, air: 1, hover: 20, keys: [[8, P({ ln: -.2, wx: -8, wy: 4, sw: 2.6, ox: -4, oy: -13 }, AIR)], [12, P({ ln: .5, wx: -9, wy: 5, sw: 2.7, ox: 17, oy: 8 }, AIR), 'in'], [36, AIR]], ev: [[11, f => Game.stars(f, 1)]] },
   kageU: { ...MOVES.azurU, keys: [[3, IAI], [7, DRAW, 'in'], [28, DRAW], [46, STANCE]], ev: [[3, f => { f.rush(21, 16); Fx.petals(f.x, GROUND - 30, 50, f.S.en); }]], hits: [{ ...MOVES.azurU.hits[0], dmg: 30 }] }
 });
+
+// ── Ankhar: włócznia i piasek ──
+const PLANT = P({ hx: -1, hy: -21, ln: .05, hd: -.05, fx: 10, bx: -11, wx: 13, wy: 0, sw: -1.5, ox: 12, oy: -9 });
+Object.assign(MOVES, {
+  ankharL3: { ...MOVES.L3, hits: [{ ...MOVES.L3.hits[0], x: [4, 78] }] },
+  ankharS: { dur: 42, sp: 1, keys: [[11, P({ hx: -4, hy: -20, ln: -.15, wx: -9, wy: -8, sw: -2.4, ox: 8, oy: -4 })], [17, P({ hx: 5, hy: -18, ln: .4, fx: 16, wx: 15, wy: 10, sw: .7, ox: 17, oy: -3 }), 'in'], [28, P({ hx: 5, hy: -18, ln: .35, fx: 16, wx: 13, wy: 11, sw: .8, ox: 16, oy: -5 })], [42, STANCE]], trail: [11, 19], ev: [[16, f => Game.whirl(f)]] },
+  // zmienia się w piasek, przesypuje się po ziemi i wyrasta z włócznią w górę
+  ankharF: { dur: 50, sp: 1, keys: [[7, P({ hy: -10, ln: .7, wx: 8, wy: 10, sw: .9, ox: 8, oy: 10 }, CR)], [17, P({ hy: -11, ln: .5, wx: 2, wy: 12, sw: -1.1, ox: 6, oy: 6 }, CR)], [22, P({ hx: 4, hy: -27, ln: -.1, hd: -.25, fx: 9, bx: -7, ba: .5, wx: 10, wy: -17, sw: -1.35, ox: -8, oy: 8 }), 'in'], [33, P({ hx: 3, hy: -25, ln: -.1, hd: -.25, fx: 9, bx: -7, ba: .3, wx: 8, wy: -15, sw: -1.4, ox: -8, oy: 8 })], [50, STANCE]], trail: [18, 26],
+    ev: [[6, f => { Fx.sand(f.x, GROUND - 26, 60, f.S.en, 3); f.vis = false; f.trail.length = 0; f.rush(14, 11); f.ghost = 0; }], ...[8, 10, 12, 14, 16].map(t => [t, f => { Fx.sand(f.x, GROUND - 4, 12, f.S.en, 2.4, 2); if (abs(f.opp.x - f.x) < 34 || (f.opp.x - f.x) * f.face < 0) { f.vx = 0; f.rushT = 0; } }]),
+      [18, f => { f.vis = true; f.vx = 0; f.rushT = 0; f.face = f.opp.x >= f.x ? 1 : -1; f.trail.length = 0; Fx.sand(f.x + f.face * 14, GROUND - 6, 50, f.S.en, 4, 5); Fx.crack(f.x + f.face * 14, f.S.en, 34); Fx.ring(f.x + f.face * 14, GROUND, f.S.en, 48, 16, .25); Snd.play('sand'); Game.shake(5); }]],
+    hits: [{ s: 19, e: 27, x: [-12, 48], y: [-100, 0], dmg: 11, st: 34, kb: 1.6, vy: -8, kd: 1, big: 1, el: 1, gd: 22 }] },
+  ankharD: { dur: 44, sp: 1, keys: [[10, P({ hy: -25, ln: -.1, wx: 9, wy: -14, sw: -1.5, ox: 10, oy: -13 })], [16, P({ hy: -16, ln: .35, wx: 13, wy: 5, sw: -1.5, ox: 14, oy: 9 }, CR), 'in'], [32, P({ hy: -16, ln: .35, wx: 13, wy: 5, sw: -1.5, ox: 14, oy: 9 }, CR)], [44, STANCE]], ev: [[16, f => Game.quicksand(f)]] },
+  ankharA: { dur: 40, sp: 1, air: 1, hover: 24, keys: [[8, P({ ln: -.2, wx: 2, wy: -18, sw: -1.5, ox: 7, oy: -16 }, AIR)], [14, P({ ln: .4, wx: 15, wy: 5, sw: .9, ox: 14, oy: 8 }, AIR), 'in'], [40, AIR]], trail: [8, 17], ev: [[13, f => Game.spears(f)]] },
+  ankharU: { ...MOVES.ignisU, ev: [[2, f => f.rush(11, 11)], [14, f => Game.dune(f)]], hits: [{ ...MOVES.ignisU.hits[0], dmg: 31 }] }
+});
 const CHARS = {
+  ankhar: { name: 'ANKHAR', title: 'STRAŻNIK PIASKÓW', el: 'sand', stat: [4, 3, 5], spd: 1.02, pw: 1, ult: 'GNIEW PUSTYNI', fin: ['WAGA DUSZ', 'GROBOWIEC'] },
   azur: { name: 'VAELIS', title: 'RYCERZ BURZY', el: 'bolt', stat: [3, 5, 4], spd: 1.12, pw: .95, ult: 'GROM OSTATECZNY', fin: ['SĄD BURZY', 'TYSIĄC CIĘĆ'] },
   kage: { name: 'KAGE', title: 'OSTRZE ZMIERZCHU', el: 'petal', stat: [2, 5, 5], spd: 1.16, pw: .94, ult: 'TANIEC OSTRZY', fin: ['KWIAT WIŚNI', 'KSIĘŻYC CIENI'] },
   nekros: { name: 'NEKROS', title: 'ŻNIWIARZ DUSZ', el: 'soul', stat: [3, 4, 5], spd: 1.04, pw: .98, ult: 'OSTATNIE ŻNIWA', fin: ['WYRWANA DUSZA', 'BRAMA OTCHŁANI'] },
   ignis: { name: 'MORGRATH', title: 'WŁADCA POŻOGI', el: 'fire', stat: [5, 3, 4], spd: .98, pw: 1.08, ult: 'PIEKIELNY WYROK', fin: ['SERCE POŻOGI', 'GNIEW ZAĆMIENIA'] }
 };
-const ROSTER = ['azur', 'nekros', 'kage', 'ignis'];
+const ROSTER = ['azur', 'nekros', 'ankhar', 'kage', 'ignis'];
 function evalKeys(from, keys, t, out) {
   let a = from, ta = 0;
   for (const [tb, p, e] of keys) { if (t < tb) return mixPose(a, p, (EASE[e] || EASE.out)(clamp((t - ta) / (tb - ta), 0, 1)), out); a = p; ta = tb; }

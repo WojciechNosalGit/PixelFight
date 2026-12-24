@@ -21,7 +21,7 @@ class Fighter {
   get gx() { return GROUND + this.y; } // y ujemne = w powietrzu
   wp(p) { return [this.x + p[0] * this.face, this.gx + p[1]]; }
   get grounded() { return this.y >= 0; }
-  set_(st) { if (abs(this.pose.sp) > PI) this.pose.sp -= TAU * round(this.pose.sp / TAU); this.st = st; this.t = 0; if (st !== 'attack') { this.mv = null; this.hot = false; } }
+  set_(st) { if (this.mv && !this.vis) this.vis = true; if (abs(this.pose.sp) > PI) this.pose.sp -= TAU * round(this.pose.sp / TAU); this.st = st; this.t = 0; if (st !== 'attack') { this.mv = null; this.hot = false; } }
 
   input() {
     let h = {};
@@ -55,8 +55,9 @@ class Fighter {
     if (n !== 'land') { const b = this.mv.heavy || this.mv.sp; Snd.play(b ? 'swing2' : 'swing', this.char); if (n === this.char + 'U') Voice.cry(this, 'ult'); else if (b || chance(.3)) Voice.cry(this, 'atk'); } if (this.mv.sp) { Snd.play(this.snd); this.gc = 0; this.gcT = this.grounded ? 1 : 0; }
   }
   get petal() { return this.char === 'kage'; }
+  get sand() { return this.char === 'ankhar'; }
   get soul() { return this.char === 'nekros'; }
-  get snd() { return { bolt: 'zap', fire: 'fire', soul: 'soul', petal: 'slice' }[this.info.el]; }
+  get snd() { return { bolt: 'zap', fire: 'fire', soul: 'soul', petal: 'slice', sand: 'sand' }[this.info.el]; }
   get elec() { return this.char === 'azur'; }
   dash() {
     const h = this.held, d = h.l ? -1 : h.r ? 1 : this.face; this.set_('dash'); this.dd = d; this.vx = d * 6.6; if (!this.grounded) this.vy = -1; this.inv = max(this.inv, 9);
@@ -160,6 +161,7 @@ class Fighter {
     if (!this.vis) return; if (this.petal && chance(.35 * dt)) Fx.petals(this.x, this.gx - 30, 1, this.S.en); if (this.soul && chance(.09 * dt)) Fx.souls(...this.wp(this.J.tip), 1, this.S.en);
     const t = this.wp(this.J.tip), b = this.wp(this.J.base), en = this.S.en, k = rnd(), x = lerp(b[0], t[0], k), y = lerp(b[1], t[1], k);
     if (this.elec) { if (chance(.7 * dt)) Fx.sparks(x, y, en, 1, 2.5); if (chance(.3 * dt)) Fx.bolt(x, y, x + rnd(-18, 18), y + rnd(-18, 18), en, 4, .5); }
+    else if (this.sand) { if (chance(dt)) Fx.sand(x, y, 1, en, 1, .5); }
     else { if (chance(dt)) Fx.flame(x, y, 1, .5, en, 3.6); if (chance(.3 * dt)) Fx.add({ k: 'ember', x, y, vx: rnd(-.6, .6), vy: rnd(-1.4, -.5), life: 40, c: en }); }
     if (this.aura && chance(.8 * dt)) { const X = this.x + rnd(-26, 26); Fx.add({ k: 'spark', x: X, y: GROUND - rnd(4), vx: 0, vy: -rnd(1.5, 4), drag: .97, life: rnd(12, 26), c: en }); }
   }
@@ -221,7 +223,7 @@ class Fighter {
       const b = this.wp(this.J.base), t = this.wp(this.J.tip), k = this.blade, c = this.S.en, dx = t[0] - b[0], dy = t[1] - b[1], T = [b[0] + dx * (1 + k * .45), b[1] + dy * (1 + k * .45)], l = hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l;
       if (this.elec) { L3(F, b, T, nx, ny, 5 * k, c[2]); L3(F, b, T, nx, ny, 3 * k, c[1]); L3(F, b, T, nx, ny, 1.6 * k, c[0]); drawBolt(F, jag(...b, ...T, 7), c, .4); drawBolt(F, jag(...b, T[0] + dx * .2, T[1] + dy * .2, 11), c, .9); }
       else if (this.soul) { this.fxScythe(F, atan2(dy, dx * this.face), 1 + k * .35, c); if (chance(.5)) Fx.flame(t[0] + rnd(-8, 8), t[1] + rnd(-8, 8), 1, .7, c, 5); }
-      else { const w = i => sin(Game.time * .5 + i) * 1.6; L3(F, b, [T[0] + w(0), T[1] + w(1)], nx, ny, 7 * k, c[3]); L3(F, b, [T[0] + w(2), T[1]], nx, ny, 5 * k, c[2]); L3(F, b, T, nx, ny, 3 * k, c[1]); L3(F, b, T, nx, ny, 1.5 * k, c[0]); Fx.flame(lerp(b[0], T[0], rnd()), lerp(b[1], T[1], rnd()), 1, .7, c, 5); }
+      else { const w = i => sin(Game.time * .5 + i) * 1.6; L3(F, b, [T[0] + w(0), T[1] + w(1)], nx, ny, 7 * k, c[3]); L3(F, b, [T[0] + w(2), T[1]], nx, ny, 5 * k, c[2]); L3(F, b, T, nx, ny, 3 * k, c[1]); L3(F, b, T, nx, ny, 1.5 * k, c[0]); const X = lerp(b[0], T[0], rnd()), Y = lerp(b[1], T[1], rnd()); this.sand ? Fx.sand(X, Y, 2, c, 1.4) : Fx.flame(X, Y, 1, .7, c, 5); }
     }
     if (this.slice && this.vis) this.drawSlice(F);
     if (this.st === 'block' && this.vis) { const x = this.x + this.face * 21, y = this.gx - 32, c = this.blockT < 8 ? EN.gold : this.S.en; for (let i = -12; i <= 12; i++) { const a = i / 12 * 1.1; F.set(x + this.face * (cos(a) * 9 - 6), y + sin(a) * 25, c[this.blockT < 8 ? 0 : 2], this.blockT < 8 ? 16 : 6 + 4 * sin(Game.time * .2)); } }

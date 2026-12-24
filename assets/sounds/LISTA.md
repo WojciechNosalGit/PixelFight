@@ -15,14 +15,17 @@ Każdy plik nazywa się tak jak to, za co odpowiada. Jeden plik = jeden dźwięk
 | `zamach-lekki-kage.wav` | Lekki cios Kage | SWSH_MOVEMENT-Bamboo Whip |
 | `zamach-lekki-nekros.wav` | Lekki cios Nekrosa, lecąca kosa | DSGNMisc_MOVEMENT-Whoosh Sweep |
 | `zamach-lekki-morgrath.wav` | Lekki cios Morgratha | WHSH_MOVEMENT-Noise Zap |
+| `zamach-lekki-ankhar.wav` | Lekki cios Ankhara | WHSH_MOVEMENT-Wind Sweep Swish |
 | `zamach-ciezki-rycerz.wav` | Ciężki cios i moce rycerza, zamachy w finisherach | WHSH_MOVEMENT-Windy Swipy |
 | `zamach-ciezki-kage.wav` | Ciężki cios i moce Kage | DSGNMisc_MELEE-Bit Sword |
 | `zamach-ciezki-nekros.wav` | Ciężki cios i moce Nekrosa | WHSH_MOVEMENT-Windy Passby |
 | `zamach-ciezki-morgrath.wav` | Ciężki cios i moce Morgratha | DSGNMisc_SKILL RELEASE-Flame Ball |
+| `zamach-ciezki-ankhar.wav` | Ciężki cios i moce Ankhara | WHSH_MOVEMENT-Sand Swipe |
 | `ostrze-rycerz.wav` | Dodatek do trafienia: stal rycerza | DSGNMisc_MELEE-Sword Reflect |
 | `ostrze-kage.wav` | Dodatek do trafienia: katana Kage | DSGNMisc_MELEE-Sword Slash |
 | `ostrze-nekros.wav` | Dodatek do trafienia: kosa Nekrosa | FGHTImpt_MELEE-Crunch Kick |
 | `ostrze-morgrath.wav` | Dodatek do trafienia: ognisty miecz Morgratha | DSGNImpt_EXPLOSION-Pyro Burst |
+| `ostrze-ankhar.wav` | Dodatek do trafienia: włócznia Ankhara | DSGNMisc_HIT-Hit Rattle |
 | `ciecie.wav` | Ostre cięcie: moce Kage, superataki, finishery | DSGNMisc_MELEE-Sword Slash |
 
 ## walka
@@ -47,6 +50,7 @@ Każdy plik nazywa się tak jak to, za co odpowiada. Jeden plik = jeden dźwięk
 | `krok-kage.wav` | Kroki Kage | FEETMisc_STEP-Sandals on Ground |
 | `krok-nekros.wav` | Kroki Nekrosa | DSGNMisc_STEP-Critter Step |
 | `krok-morgrath.wav` | Kroki Morgratha | FEETMisc_STEP-Boots on Concrete Dungeon |
+| `krok-ankhar.wav` | Kroki Ankhara | FEETMisc_STEP-Boots on Sand |
 
 ## magia
 
@@ -56,6 +60,11 @@ Każdy plik nazywa się tak jak to, za co odpowiada. Jeden plik = jeden dźwięk
 | `prad.wav` | Moce elektryczne rycerza | DSGNMisc_HIT-Zap Clap |
 | `ogien.wav` | Moce ognia Morgratha | DSGNImpt_EXPLOSION-Fire Hit |
 | `dusza.wav` | Moce Nekrosa | MAGSpel_CAST-Hollow Spell |
+| `piasek.wav` | Moce piasku Ankhara | DSGNImpt_EXPLOSION-Sand Impact |
+| `wir-piasku.wav` | Trąba piaskowa, superatak i finisher Ankhara | DSGNMisc_PROJECTILE-Hollow Tornado |
+| `wlocznia-z-piasku.wav` | Włócznie z piasku spadające z góry i w finisherze | MAGSpel_CAST-Pierce |
+| `sarkofag.wav` | Zatrzaśnięcie sarkofagu (finisher Grobowiec) | DSGNImpt_EXPLOSION-Forced Shutdown |
+| `waga-dusz.wav` | Przechylenie wagi (finisher Waga Dusz) | DSGNSynth_BUFF-Execute On Hit |
 | `ladowanie-mocy.wav` | Początek superataku i finishera | MAGSpel_CAST-Energy Riser |
 | `wybuch.wav` | Wybuchy, K.O. | DSGNImpt_EXPLOSION-Cruncher |
 | `wybuch-bas.wav` | Niski dół pod każdym wybuchem | DSGNImpt_EXPLOSION-Bass Hit |

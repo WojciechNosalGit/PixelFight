@@ -51,7 +51,7 @@ const Game = {
       if (p === 70 && this.w) { this.w.lock = true; if (this.w.grounded) this.w.set_('win'); }
       if (p === 80 && this.w) { this.w.set_('win'); this.w.elec ? Cine.tipBolt(this.w) : Cine.jets(this.w); this.banner(this.w.name + ' WYGRYWA', 90, this.w.S.en, 2); if (this.w.wins < this.need) Voice.cry(this.w, 'win'); }
       if (p > 180) { if (this.w && this.w.wins >= this.need) this.endMatch(this.w); else { if (this.w) this.round++; Stage.theme = (this.round - 1) % 3; this.startRound(); } }
-    } else if (this.phase === 'over') { if (this.demo && p > 90) this.newMatch(true); if (p % 34 === 0 && this.winner.vis) { const w = this.winner; w.elec ? Fx.sparks(...w.wp(w.J.tip), w.S.en, 12, 4) : Fx.flame(...w.wp(w.J.tip), 8, 1, w.S.en, 5); } }
+    } else if (this.phase === 'over') { if (this.demo && p > 90) this.newMatch(true); if (p % 34 === 0 && this.winner.vis) { const w = this.winner; w.elec ? Fx.sparks(...w.wp(w.J.tip), w.S.en, 12, 4) : w.sand ? Fx.sand(...w.wp(w.J.tip), 14, w.S.en, 2) : Fx.flame(...w.wp(w.J.tip), 8, 1, w.S.en, 5); } }
   },
 
   // ── walka ──
@@ -66,6 +66,11 @@ const Game = {
   nova(f) { const x = f.x, en = f.S.en; for (let i = 0; i < 7; i++) { const a = PI + i / 6 * PI; Fx.bolt(x, GROUND - 6, x + cos(a) * 74, GROUND - 6 + sin(a) * 66, en, 13, 1); } Fx.bolt(x, Cine ? SKY : 0, x, GROUND, en, 14, 2); Fx.ring(x, GROUND - 20, en, 78, 18); Fx.ring(x, GROUND, en, 100, 22, .25); Fx.crack(x, en, 50); Fx.debris(x, GROUND, 14, 5); this.shake(8); this.flash('#9fe8ff', .35); Snd.play('thunder'); },
   // wachlarz shurikenów; w powietrzu lecą skośnie w dół
   stars(f, air) { Snd.play('swing2'); Snd.play('slice'); for (let i = -1; i <= 1; i++) this.shots.push({ own: f, x: f.x + f.face * 22, y: f.gx - 36 + i * 4, vx: f.face * (air ? 5.4 + i * 1.3 : 7), vy: air ? 4.6 : i * .85, t: 0, star: 1, r: 7, hit: { dmg: 4, st: 22, kb: 2.2, el: 1, gd: 8 } }); Fx.petals(f.x + f.face * 22, f.gx - 36, 8, f.S.en); },
+  whirl(f) { const x = f.x + f.face * 34; this.shots.push({ own: f, x, y: GROUND - 28, vx: f.face * 3.7, t: 0, whirl: 1, r: 17, hit: { dmg: 9, st: 32, kb: 1.6, vy: -7.4, kd: 1, big: 1, el: 1, gd: 20 } }); Fx.sand(x, GROUND - 8, 30, f.S.en, 3, 3); Fx.ring(x, GROUND, f.S.en, 34, 14, .25); Snd.play('whirl'); this.shake(3); },
+  // ruchome piaski: słabo ranią, ale unieruchamiają na tyle długo, że da się doskoczyć
+  quicksand(f) { const x = clamp(f.opp.x + f.opp.vx * 6, 30, SW - 30); this.shake(4); Fx.crack(f.x + f.face * 14, f.S.en, 26); Fx.sand(f.x + f.face * 16, GROUND - 4, 16, f.S.en, 2, 2); this.zones.push({ k: 'sand', own: f, x, w: 54, hh: 30, t: 0, delay: 22, dur: 44, act: 14, hit: { dmg: 6, st: 56, kb: 0, el: 1, gd: 26 } }); },
+  spears(f) { const x = clamp(f.opp.x + f.opp.vx * 5, 30, SW - 30); for (let i = 0; i < 3; i++) this.zones.push({ k: 'spear', own: f, x: x + (i - 1) * 30 * f.face, w: 26, t: 0, delay: 13 + i * 6, dur: 26, act: 5, hit: { dmg: 10, st: 32, kb: 2, vy: -4.6, kd: 1, big: 1, el: 1, gd: 18 } }); },
+  dune(f) { const x = f.x + f.face * 34; Fx.sand(x, GROUND - 10, 90, f.S.en, 6, 5); Fx.crack(x, f.S.en, 70); Fx.ring(x, GROUND, f.S.en, 130, 26, .22); Fx.debris(x, GROUND, 24, 7); Snd.play('sand'); Snd.play('whirl'); Snd.play('boom'); this.shake(14); this.flash('#ffe08a', .4); for (let i = 0; i < 5; i++) this.zones.push({ k: 'dune', own: f, x: x + f.face * i * 32, w: 28, t: 0, delay: i * 3, dur: 24, hit: null }); },
   hands(f) { const x = clamp(f.opp.x + f.opp.vx * 6, 30, SW - 30); Snd.play('soul'); this.shake(4); Fx.crack(f.x + f.face * 14, f.S.en, 26); this.zones.push({ k: 'hands', own: f, x, w: 46, hh: 46, t: 0, delay: 20, dur: 18, hit: { dmg: 10, st: 34, kb: 1.4, vy: -6, kd: 1, big: 1, el: 1, gd: 20, drain: 1 } }); },
   skyBolt(f) { const x = clamp(f.opp.x + f.opp.vx * 6, 30, SW - 30); this.zones.push({ k: 'bolt', own: f, x, w: 30, t: 0, delay: 15, dur: 8, hit: { dmg: 11, st: 32, kb: 2, vy: -5, kd: 1, big: 1, el: 1, gd: 20 } }); },
   pillars(f) { const x = f.x + f.face * 24; Fx.crack(x, f.S.en, 30); Fx.debris(x, GROUND, 8); this.shake(5); Snd.play('boom'); for (let i = 0; i < 4; i++) this.zones.push({ k: 'pillar', own: f, x: x + f.face * (22 + i * 36), w: 28, t: 0, delay: 3 + i * 7, dur: 16, hit: { dmg: 11, st: 32, kb: 2.4, vy: -6.6, kd: 1, big: 1, el: 1, gd: 18 } }); },
@@ -103,7 +108,7 @@ const Game = {
     // jatka wizualna
     const [x, y] = pt; Fx.star(x, y, en, h.big ? 30 : 18); Fx.sparks(x, y, en, h.big ? 26 : 12, h.big ? 7 : 5, dir > 0 ? -.3 : PI + .3, 2.2); Fx.add({ k: 'slash', x, y, a: rnd(-.9, .9), s: h.big ? 46 : 28, w: 3, life: 10, c: a.S.en });
     if (h.big) { Fx.ring(x, y, en, 40, 15); Fx.debris(x, GROUND, 5, 3); this.flash(a.S.flash, .16); }
-    if (h.el) { if (a.elec) for (let i = 0; i < 3; i++) Fx.bolt(x, y, x + rnd(-45, 45), y + rnd(-45, 40), a.S.en, 10, .8); else Fx.flame(x, y, 14, 2.4, a.S.en, 7); Snd.play(a.snd); if (a.soul) Fx.souls(x, y, 5, a.S.en); if (a.petal) Fx.petals(x, y, 10, a.S.en); if (h.drain) { a.hp = min(100, a.hp + dmg * .6); Fx.souls(x, y, 8, a.S.en, a); Fx.say(a.x, a.gx - 76, 'WYSSANIE', a.S.en); } }
+    if (h.el) { if (a.elec) for (let i = 0; i < 3; i++) Fx.bolt(x, y, x + rnd(-45, 45), y + rnd(-45, 40), a.S.en, 10, .8); else if (a.sand) Fx.sand(x, y, h.big ? 30 : 14, a.S.en, 3.4); else Fx.flame(x, y, 14, 2.4, a.S.en, 7); Snd.play(a.snd); if (a.soul) Fx.souls(x, y, 5, a.S.en); if (a.petal) Fx.petals(x, y, 10, a.S.en); if (h.drain) { a.hp = min(100, a.hp + dmg * .6); Fx.souls(x, y, 8, a.S.en, a); Fx.say(a.x, a.gx - 76, 'WYSSANIE', a.S.en); } }
     Snd.play(h.big ? 'heavy' : 'hit', a.char); if (!lethal && (h.big || chance(.45))) Voice.cry(v, 'hurt'); this.stop = h.big ? 9 : 5; this.shake(h.big ? 7 : 3); Pads.rumble(v.dev, h.big ? .9 : .4, h.big ? 220 : 90);
     if (lethal) {
       if (!fin && a.wins + 1 >= this.need) { v.doomed = true; v.lock = true; v.press = {}; this.phase = 'finish'; this.pt = 0; this.dimT = .42; this.slow(.3, 40); this.banner('DOBIJ GO!', 90, EN.fire, 4, 58); Voice.cry(v, 'hurt'); Snd.play('gong'); if (v.st === 'hit') v.dur = 22; }
@@ -111,7 +116,7 @@ const Game = {
     }
   },
   melee(f) {
-    const m = f.mv, o = f.opp; if (!m || !m.hits || f.st !== 'attack') return;
+    const m = f.mv, o = f.opp; if (!m || !m.hits || f.st !== 'attack' || !f.vis || !o.vis) return;
     m.hits.forEach((h, i) => {
       if (f.done[i] || f.t < h.s || f.t >= h.e) return; const r = f.box(h), b = o.hurt(); if (!hit(r, b)) return;
       // starcie ostrzy
@@ -128,24 +133,28 @@ const Game = {
     for (const s of S) {
       s.t += dt; s.x += s.vx * dt; s.y += (s.vy || 0) * dt; const en = s.own.S.en, o = s.own.opp;
       if (s.star) { if (chance(.3 * dt)) Fx.petals(s.x, s.y, 1, en); if (s.y > GROUND) { s.dead = 1; Fx.sparks(s.x, GROUND, en, 7, 3); } }
+      else if (s.whirl) { if (chance(.9 * dt)) Fx.sand(s.x + rnd(-10, 10), GROUND - rnd(6), 2, en, 1.6, 2.2); if (s.t > 85) { s.dead = 1; Fx.sand(s.x, s.y, 24, en, 2); } }
       else if (s.boom) { s.vx -= s.dir * .13 * dt; s.cool -= dt; if (!s.back && s.vx * s.dir < 0) { s.back = 1; s.used = 0; } if (chance(.5 * dt)) Fx.flame(s.x + rnd(-14, 14), s.y + rnd(-14, 14), 1, .6, en, 4); if (chance(.1 * dt)) Fx.souls(s.x, s.y, 1, en); if (s.back && (abs(s.x - s.own.x) < 14 || (s.x - s.own.x) * s.dir < 0)) { s.dead = 1; Fx.ring(s.x, s.y, en, 20, 10); } if (s.t % 14 < dt) Snd.play('swing'); }
       else if (s.b) { if (chance(.8 * dt)) Fx.sparks(s.x, s.y + rnd(-14, 14), en, 1, 2, s.vx > 0 ? PI : 0, 1); if (chance(.35 * dt)) Fx.bolt(s.x, s.y + rnd(-12, 12), s.x - s.vx * rnd(4, 8), s.y + rnd(-22, GROUND - s.y), en, 5, .5); }
       else { Fx.flame(s.x - s.vx, s.y, chance(dt) ? 2 : 1, .8, en, 6.5); if (chance(.3 * dt)) Fx.add({ k: 'smoke', x: s.x - s.vx * 3, y: s.y, vy: -.3, life: 26, s: 4, c: EN.smoke }); }
       if (s.x < 0 || s.x > SW) s.dead = 1; if (s.dead) continue;
       if (s.dead) continue; const z = S.find(q => q.own !== s.own && !q.dead && abs(q.x - s.x) < 20 && abs(q.y - s.y) < 30); if (z) { z.dead = s.dead = 1; Fx.boom((s.x + z.x) / 2, s.y, en, 1.3); Fx.sparks(s.x, s.y, z.own.S.en, 30, 7); Snd.play('boom'); this.shake(9); this.flash('#ffffff', .35); continue; }
       if (s.boom && (s.used || s.cool > 0)) continue;
-      const b = o.hurt(); if (hit({ x: s.x - s.r, y: s.y - s.r, w: s.r * 2, h: s.r * 2 }, b)) { const r = this.strike(s.own, o, s.hit, [s.x, s.y], s.boom ? s.dir : sign(s.vx), true); if (r === 'parry') { s.own = o; s.vx *= -1.35; if (s.boom) { s.vx = sign(s.vx) * 6.2; s.dir = sign(s.vx); s.back = s.used = 0; s.cool = 6; } s.t = 0; } else if (r && s.boom) { s.used = 1; s.cool = 12; } else if (r) { s.dead = 1; if (s.star) Fx.sparks(s.x, s.y, en, 10, 4); else { Fx.boom(s.x, s.y, en, .9); Snd.play('boom'); } } }
+      const b = o.hurt(); if (hit({ x: s.x - s.r, y: s.y - s.r, w: s.r * 2, h: s.r * 2 }, b)) { const r = this.strike(s.own, o, s.hit, [s.x, s.y], s.boom ? s.dir : sign(s.vx), true); if (r === 'parry') { s.own = o; s.vx *= -1.35; if (s.boom) { s.vx = sign(s.vx) * 6.2; s.dir = sign(s.vx); s.back = s.used = 0; s.cool = 6; } s.t = 0; } else if (r && s.boom) { s.used = 1; s.cool = 12; } else if (r) { s.dead = 1; if (s.star) Fx.sparks(s.x, s.y, en, 10, 4); else if (s.whirl) Fx.sand(s.x, s.y, 46, en, 4, 2); else { Fx.boom(s.x, s.y, en, .9); Snd.play('boom'); } } }
     }
     this.shots = this.shots.filter(s => !s.dead);
     for (const z of this.zones) {
       const was = z.t; z.t += dt; const en = z.own.S.en; if (z.t < z.delay) continue;
       if (was < z.delay || !z.go) {
         z.go = 1; if (z.k === 'bolt') { for (let i = 0; i < 2; i++) Fx.bolt(z.x + rnd(-40, 40), SKY, z.x, GROUND, en, 15, 2); Fx.boom(z.x, GROUND - 4, en, 1); Fx.crack(z.x, en, 36); Fx.debris(z.x, GROUND, 10, 5); this.flash('#a0e8ff', .3); Snd.play('thunder'); this.shake(7); }
+        else if (z.k === 'sand') { Fx.ring(z.x, GROUND, en, 44, 16, .25); Fx.sand(z.x, GROUND - 4, 40, en, 2.6, 3); Snd.play('sand'); this.shake(4); }
+        else if (z.k === 'spear') { Fx.sand(z.x, GROUND - 4, 22, en, 3, 2.5); Fx.crack(z.x, en, 22); Snd.play('spear'); this.shake(4); }
+        else if (z.k === 'dune') { Fx.sand(z.x, GROUND - 14, 34, en, 4, 5); }
         else if (z.k === 'hands') { Fx.ring(z.x, GROUND, en, 44, 16, .25); Fx.debris(z.x, GROUND, 9, 4); Fx.souls(z.x, GROUND - 10, 8, en); Snd.play('soul'); Snd.play('boom'); this.shake(5); }
         else { Fx.ring(z.x, GROUND, en, 32, 14, .25); Fx.debris(z.x, GROUND, 5, 5); Snd.play('fire'); this.shake(4); }
       }
       if (z.k === 'pillar') { const p = (z.t - z.delay) / z.dur; for (let i = 0; i < 4; i++) if (chance(dt)) Fx.add({ k: 'fire', x: z.x + rnd(-9, 9), y: GROUND - rnd(16), vx: rnd(-.4, .4), vy: -rnd(3, 8) * (1 - p * .6), drag: .95, life: rnd(12, 24), s: rnd(4, 9) * (1 - p * .4), c: en }); }
-      if (z.hit && !z.done) { const b = z.own.opp.hurt(); if (hit({ x: z.x - z.w / 2, y: GROUND - (z.hh || 96), w: z.w, h: (z.hh || 96) + 2 }, b)) { z.done = 1; const o = z.own.opp; const r = this.strike(z.own, o, z.hit, [o.x, o.gx - 26], o.x >= z.own.x ? 1 : -1, true); if (r) for (const q of this.zones) if (q.own === z.own && q.k === z.k) q.done = 1; } }
+      if (z.hit && !z.done && z.t < z.delay + (z.act || 1e9)) { const b = z.own.opp.hurt(); if (hit({ x: z.x - z.w / 2, y: GROUND - (z.hh || 96), w: z.w, h: (z.hh || 96) + 2 }, b)) { z.done = 1; const o = z.own.opp; const r = this.strike(z.own, o, z.hit, [o.x, o.gx - 26], o.x >= z.own.x ? 1 : -1, true); if (r) for (const q of this.zones) if (q.own === z.own && q.k === z.k) q.done = 1; } }
     }
     this.zones = this.zones.filter(z => z.t < z.delay + z.dur);
   },
@@ -208,12 +217,16 @@ const Game = {
     for (const s of this.shots) {
       const c = s.own.S.en, d = sign(s.vx), t = s.t;
       if (s.star) { const P4 = []; for (let i = 0; i < 8; i++) { const a = t * .5 * d + i * PI / 4, r = i & 1 ? 2.6 : 8; P4.push([s.x + cos(a) * r, s.y + sin(a) * r]); } F.line(s.x - s.vx * 3, s.y - (s.vy || 0) * 3, s.x, s.y, c[3], 3, 0, 9); F.poly(P4, c[1]); F.disc(s.x, s.y, 2.6, c[0]); F.set(s.x, s.y, c[4]); }
+      else if (s.whirl) { const k = min(1, t / 10, (92 - t) / 8); Fx.twister(F, s.x, GROUND + 2, 62 * k, 19 * k, c, t * 1.6); }
       else if (s.boom) { const a = t * .42 * s.dir; for (let i = 2; i >= 0; i--) { const q = a - i * .45 * s.dir, o = at([s.x, s.y], q, -14, 0); if (i) F.line(...at([s.x, s.y], q, 12, 0), ...at([s.x, s.y], q, 20, 14 * s.dir), c[3], 3, 0, 10); else scytheFx(F, o, q, .78, c, s.dir); } }
       else if (s.b) { for (let i = 0; i < 4; i++) { const r = 19 - i * 2; for (let q = -1.25; q <= 1.25; q += .045) { const w = cos(q * 1.2) * (5 - i); F.line(s.x + d * (cos(q) * r - 12), s.y + sin(q) * r * 1.25, s.x + d * (cos(q) * r - 12 - w), s.y + sin(q) * r * 1.25, c[3 - i]); } } drawBolt(F, jag(s.x - d * 8, s.y - 24, s.x - d * 8, s.y + 24, 9), c, .5); }
       else { const p = sin(t * .8); B.disc(s.x, s.y, 21 + p, c[3], 4); F.disc(s.x, s.y, 12 + p, c[3]); F.disc(s.x + d, s.y, 10 + p, c[2]); F.disc(s.x + d * 2, s.y, 7.5, c[1]); F.disc(s.x + d * 2.5, s.y, 5, c[0]); }
     }
     for (const z of this.zones) {
-      const c = z.own.S.en; if (z.t < z.delay) { if (z.k !== 'pillar') { Fx.ground(B, z.x, GROUND + 2, 26, this.time * .1, c, z.t / z.delay * 2); if (z.k === 'bolt') F.line(z.x, 0, z.x, GROUND, c[2], 1, 4, 8); } else B.ring(z.x, GROUND + 1, 12, c[2], 3); }
+      const c = z.own.S.en; if (z.t < z.delay) { if (z.k === 'spear') { const k = z.delay - z.t; B.ring(z.x, GROUND + 2, 12, c[2], 3); if (k < 7) Fx.spear(F, z.x, GROUND + 4 - k * 26, PI / 2, 46, c); } else if (z.k === 'dune') { } else if (z.k !== 'pillar') { Fx.ground(B, z.x, GROUND + 2, 26, this.time * .1, c, z.t / z.delay * 2); if (z.k === 'bolt') F.line(z.x, 0, z.x, GROUND, c[2], 1, 4, 8); } else B.ring(z.x, GROUND + 1, 12, c[2], 3); }
+      else if (z.k === 'sand') { const p = (z.t - z.delay) / z.dur, r = 27 * min(1, p * 8) * (p > .8 ? (1 - p) / .2 : 1), T = this.time; if (r > 2) { B.disc(z.x, GROUND + 3, r, c[3], 16, r * .24); B.disc(z.x, GROUND + 3, r * .6, c[4], 16, r * .14); for (const [q, i] of [[1, 1], [.74, 2], [.45, 1]]) B.ring(z.x, GROUND + 3, r * q, c[i], r * q * .24, 5, -T * .12 / q); for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + T * .16, h = (T * 1.3 + i * 11) % 24; F.set(z.x + cos(a) * r * .7, GROUND + 2 - h, c[1 + (i & 1)]); F.set(z.x + cos(a) * r * .7, GROUND + 3 - h, c[2]); } } }
+      else if (z.k === 'spear') { const p = (z.t - z.delay) / z.dur; Fx.spear(F, z.x, GROUND + 6, PI / 2, 46, c, p > .5 ? 32 * (1 - p) : 16); }
+      else if (z.k === 'dune') { const p = (z.t - z.delay) / z.dur, h = 74 * sin(min(1, p * 1.7) * PI * .5) * (p > .55 ? (1 - p) / .45 : 1), w = i => sin(this.time * .4 + i + z.x) * 3; for (const [r, k, q] of [[24, 3, 1], [18, 2, .84], [11, 1, .64]]) F.poly([[z.x - r, GROUND + 2], [z.x - r * .5 + w(k), GROUND - h * q * .7], [z.x + z.own.face * 8 + w(1), GROUND - h * q], [z.x + r * .6 + w(k + 2), GROUND - h * q * .6], [z.x + r, GROUND + 2]], c[k]); }
       else if (z.k === 'hands') { const p = (z.t - z.delay) / z.dur, h = min(1, p * 5) * (p > .7 ? (1 - p) / .3 : 1); B.disc(z.x, GROUND + 2, 26, c[4], 16, 6); B.ring(z.x, GROUND + 2, 26, c[1], 6); for (let i = 0; i < 5; i++) Fx.hand(F, z.x + (i - 2) * 10, GROUND + 3, (30 + (i * 11) % 19) * h, c, this.time + i * 17, (2 - i) * .2); }
       else if (z.k === 'pillar') { const p = (z.t - z.delay) / z.dur, h = 100 * sin(min(1, p * 1.5) * PI * .5) * (p > .7 ? (1 - p) / .3 : 1), w = i => 1 + .3 * sin(this.time * .7 + i); for (const [r, k, q] of [[13, 3, 1], [10, 2, .92], [6, 1, .8], [3, 0, .66]]) F.poly([[z.x - r * w(k), GROUND + 1], [z.x - r * .7 * w(k + 2), GROUND - h * q * .6], [z.x + sin(this.time * .5) * 4, GROUND - h * q], [z.x + r * .7 * w(k + 4), GROUND - h * q * .55], [z.x + r * w(k + 1), GROUND + 1]], c[k]); }
     }

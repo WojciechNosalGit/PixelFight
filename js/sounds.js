@@ -1,13 +1,14 @@
 'use strict';
 // ───────── Efekty z plików assets/sounds (opis plików: assets/sounds/LISTA.md) ─────────
 // zdarzenie: lista plików grających razem: [plik, głośność 0..1, opóźnienie w s, wysokość]; 'nazwa:postać' ma pierwszeństwo przed 'nazwa'
-const HERO = { azur: 'rycerz', kage: 'kage', nekros: 'nekros', ignis: 'morgrath' };
+const HERO = { azur: 'rycerz', kage: 'kage', nekros: 'nekros', ignis: 'morgrath', ankhar: 'ankhar' };
 const SOUNDS = {
   swing: [['bron/zamach-lekki-nekros', .3]], swing2: [['bron/zamach-ciezki-rycerz', .45]],
   hit: [['walka/trafienie-lekkie', .75]], heavy: [['walka/trafienie-ciezkie', 1]], slice: [['bron/ciecie', .7]],
   block: [['walka/blok', 1]], parry: [['walka/parada', 1]], clash: [['walka/starcie-ostrzy', 1]], break: [['walka/garda-zlamana', .8]],
   jump: [['ruch/skok', .3]], land: [['ruch/ladowanie', .4]], dash: [['ruch/unik', .35]],
   thunder: [['magia/piorun', 1]], zap: [['magia/prad', .6]], fire: [['magia/ogien', .65]], soul: [['magia/dusza', .5]],
+  sand: [['magia/piasek', .6]], whirl: [['magia/wir-piasku', .6]], spear: [['magia/wlocznia-z-piasku', .6]], coffin: [['magia/sarkofag', 1]], scales: [['magia/waga-dusz', .8]],
   charge: [['magia/ladowanie-mocy', .65]], boom: [['magia/wybuch', .9], ['magia/wybuch-bas', .6]], shatter: [['magia/roztrzaskanie', 1]],
   gong: [['sygnaly/gong', .8]], ready: [['sygnaly/superatak-gotowy', 1]], heart: [['sygnaly/bicie-serca', 1], ['sygnaly/bicie-serca', .7, .2, .85]], pulse: [['sygnaly/bicie-serca', .6], ['sygnaly/bicie-serca', .42, .18, .85]],
   tick: [['sygnaly/tykanie', .8]], tick2: [['sygnaly/tykanie-koniec', .9]], combo: [['sygnaly/combo', .45]], deny: [['sygnaly/brak-mocy', .9]],

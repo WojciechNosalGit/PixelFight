@@ -97,6 +97,8 @@ HELM.nekros = { ox: 10, oy: 17, map: [
 HELM.kage = { ox: 11, oy: 17, map: [
     '..G................G..', '..GG..............GG..', '..gGG............GGg..', '...gGGG...GG...GGGg...', '....ggGGGGHHGGGGgg....', '......MMgGRRGgLM......', '....MMLLLgGGgLLLM.....', '...MMLLWWLLLLLWWLM....', '..DMMLLWWLLLLLLWLLM...',
     '..DMMLLLLLLLLLLLLLMM..', '..KCCCCCCCCCCCCCCCCCC.', '.KDMMcKKKKKKKKKKKKKKK.', 'KDMMMcKKKeeeKKKKeeeK..', 'DMMDDcKKKKKKKKKKKKKK..', 'KDDKDcMMLLMMMLLMMLM...', '.KK.KcDMKLKLKLKLKMD...', '.....KDDMMMMMMMMMD....', '......KKDDDDDDDD......'] };
+HELM.ankhar = { ox: 9, oy: 18, map: [
+    '.....L.....L..........', '....LM....LM..........', '....LMD...LMD.........', '...LGMD..LGMD.........', '...LGMD..LGMD.........', '...LGMDD.LGMDD........', '...MGGMDMMGGMD........', '...MMGMMLLMGMM........', '..GMMMMLWWLLLMM.......', '.GCGMMLWWLLLLLMM......', '.CcGMMLLLKeeKLLMM.....', 'GCcGMMLLLKKeKLLLLLMM..', 'CcCGMMMLLLLLLLLLLLLWK.', 'CcCGMMMMLLLLLLLLLLLKK.', 'CcCGDMMMMMLLLKKKKKKK..', 'CcCGGDMMMMMMMMMMMM....', 'CcCCGGDDDDDMMMD.......', '.cCcGHGGGGGGD.........', '.cccCGHHHHGG..........'] };
 // ───────── Style (paleta podstawowa i alternatywna na pojedynki lustrzane) ─────────
 const css = c => `rgb(${c & 255},${c >> 8 & 255},${c >> 16 & 255})`;
 function mkStyle(kind, arm, cloth, trim, eye, en, out, cape = cloth) {
@@ -110,6 +112,9 @@ const STYLES = {
   ignis: [
     mkStyle('ignis', ramp('#ffb27a', '#c07050', '#81463f', '#552e36', '#321c2a'), ramp('#ff9a30', '#f04a28', '#c8202c', '#8a1630', '#4c102a'), ramp('#fff0a0', '#ffc83a', '#e08a20', '#96481e', '#5a2420'), col('#ffe070'), EN.fire, col('#170a18')),
     mkStyle('ignis', ramp('#e8d0ff', '#9a80c0', '#5e4a8a', '#3c2e60', '#241c40'), ramp('#ff9cff', '#d048e8', '#8a28c0', '#58188a', '#30105a'), ramp('#ffffff', '#d8d8f0', '#9a98c0', '#5c5888', '#383460'), col('#ffb0ff'), EN.violet, col('#100a20'))],
+  ankhar: [
+    mkStyle('ankhar', ramp('#b4c0e4', '#6c76a6', '#474e78', '#2e3354', '#1c1f38'), ramp('#9cf8e4', '#2ec8b4', '#158c8c', '#0f5e6c', '#0c384a'), ramp('#fff4b8', '#ffd24a', '#d0922a', '#84541e', '#4a2e1c'), col('#fff07a'), EN.sand, col('#0a0a18')),
+    mkStyle('ankhar', ramp('#ffffff', '#e2dace', '#aea496', '#766c66', '#4a4246'), ramp('#ffa8a0', '#e44c4c', '#a42642', '#6a183a', '#3c102a'), ramp('#fff4b8', '#ffd24a', '#d0922a', '#84541e', '#4a2e1c'), col('#7afff0'), EN.nile, col('#160c16'))],
   kage: [
     mkStyle('kage', ramp('#d8ccff', '#8676c4', '#574a92', '#393066', '#221c42'), ramp('#ffc0f0', '#f25cc4', '#b42a98', '#701c7c', '#3e1254'), ramp('#fff2c4', '#f4c860', '#bc843a', '#744828', '#40282c'), col('#ff7ae0'), EN.sakura, col('#0c0820')),
     mkStyle('kage', ramp('#ffffff', '#dcdce8', '#a4a4ba', '#6a6a86', '#3e3e58'), ramp('#ffe89a', '#ffb42e', '#c87a1c', '#844416', '#4a2414'), ramp('#e0f0ff', '#90b0d8', '#5878a8', '#384c78', '#242e50'), col('#ffd050'), EN.gold, col('#141220'))],
@@ -133,6 +138,10 @@ function drawSword(L, S, J, hot, en) {
     const w = u => (u - 6) * (u - 6) * .0042; L.poly([q(6, -1.8), q(20, -1.8 - w(20)), q(36, -1.6 - w(36)), q(47, -w(47) - .5), q(40, 1.6 - w(40)), q(24, 1.7 - w(24)), q(6, 1.8)], C ? C[1] : A[1]);
     L.poly([q(6, .2), q(22, .2 - w(22)), q(38, .2 - w(38)), q(47, -w(47) - .5), q(40, 1.6 - w(40)), q(24, 1.7 - w(24)), q(6, 1.8)], C ? C[0] : WHITE); L.end(hot ? en[3] : L.out);
     L.line(...q(-10, 0), ...q(3, 0), S.cloth[3], 3); for (const u of [-8, -5, -2, 1]) L.set(...q(u, 0), T[0]); L.line(...q(5, -4), ...q(5, 4), T[1], 2); L.end();
+  } else if (S.kind === 'ankhar') { // włócznia: liściaste ostrze i dwa haki
+    L.line(...q(-18, 0), ...q(34, 0), col('#5a3426'), 3); L.line(...q(-18, -1), ...q(33, -1), T[2]); for (const u of [-16, -6, 14, 27]) L.line(...q(u, -2), ...q(u, 2), T[1], 2); L.end();
+    for (const s of [-1, 1]) L.poly([q(31, s * 1.5), q(29, s * 8), q(36, s * 9.5), q(33.5, s * 6), q(36, s * 2)], C ? C[2] : T[s < 0 ? 1 : 2]); L.end(hot ? en[3] : L.out);
+    L.poly([q(33, -2.6), q(40, -4.6), q(51, 0), q(40, 4.6), q(33, 2.6)], C ? C[1] : col('#a8c4d0')); L.poly([q(34, -1.8), q(40, -4), q(50, 0), q(34, 0)], C ? C[0] : WHITE); L.end(hot ? en[3] : L.out); L.ball(...q(32, 0), 2.4, S.cloth); L.end();
   } else if (S.kind === 'nekros') {
     const f = J.flip ? -1 : 1, Q = SCYTHE.map(([u, v]) => q(u, v * f)); L.poly(Q, C ? C[2] : A[2]); L.poly([1, 2, 3, 4, 5, 6].map(i => Q[i]).concat([q(37, 10 * f)]), C ? C[0] : A[0]); L.line(...Q[0], ...Q[8], C ? C[1] : T[1]); L.end(hot ? en[3] : L.out);
     L.line(...q(-17, 0), ...q(37, 0), col('#4a3440'), 2); L.line(...q(-17, -.6), ...q(36, -.6), col('#7a5a58')); for (const u of [-14, 12, 30]) L.line(...q(u, -1), ...q(u + 2, 1), T[1], 2); L.end();
@@ -165,10 +174,10 @@ function drawRibbon(L, c, w0, w1, C, t, rag, trim) {
 }
 
 function drawKnight(L, J, S, o) {
-  const A = S.arm, C = S.cloth, T = S.trim, red = S.kind === 'ignis', bone = S.kind === 'nekros', sam = S.kind === 'kage', sl = bone ? .8 : sam ? .9 : 1, D = [A[1], A[2], A[3], A[4], A[4]], hip = J.hip, a = J.ln;
+  const A = S.arm, C = S.cloth, T = S.trim, red = S.kind === 'ignis', bone = S.kind === 'nekros', sam = S.kind === 'kage', sun = S.kind === 'ankhar', sl = bone ? .8 : sam || sun ? .9 : 1, D = [A[1], A[2], A[3], A[4], A[4]], hip = J.hip, a = J.ln;
   L.clear(); L.out = o.glow ? S.en[3] : S.out;
   if (sam) { drawRibbon(L, o.cape.map((p, i) => [p[0], p[1] + 5 + sin(o.t * .1 - i) * 2]), 1.6, 3, D[2] ? C : C, o.t + 30, .8); drawRibbon(L, o.cape, 2, 3.6, C, o.t, .9); }
-  else drawRibbon(L, o.cape, bone ? 6 : 4, red ? 11 : bone ? 12 : 10, S.cape, o.t, bone ? 1.5 : .8, red ? T[1] : S.cape[0]);
+  else drawRibbon(L, o.cape, bone ? 6 : 4, red ? 11 : bone ? 12 : sun ? 7.5 : 10, S.cape, o.t, bone ? 1.5 : .8, red ? T[1] : S.cape[0]);
   // tylna ręka
   L.limb(...J.shB, ...J.elB, 3.6 * sl, 3 * sl, D); L.end(); L.limb(...J.elB, ...J.hB, 3.3 * sl, 3.6 * sl, D); L.end(); L.ball(...J.hB, 3.4, D); L.end();
   const boot = (an, r, R) => { const q = (u, v) => at(an, r, u, v); L.poly([q(-4, -3), q(2.5, -4), q(6, -.5), q(11, 1.5), q(11.5, 4), q(-4.5, 4)], R[2]); L.poly([q(1, -3.5), q(3, -3), q(10.5, 1.6), q(9, 2.4), q(4, 0)], R[1]); L.line(...q(-4, 3.4), ...q(11, 3.4), R[4]); if (red) L.line(...q(7, 1), ...q(10, 2), T[1]); L.end(); };
@@ -177,10 +186,11 @@ function drawKnight(L, J, S, o) {
   // tułów
   const h = (u, v) => at(hip, a, u, v);
   L.limb(...h(0, 0), ...h(0, -6), 6.6, 6, D); L.end();
-  L.limb(...h(0, -7), ...h(1, -13), bone ? 5.6 : 7, bone ? 8.2 : 9.4, bone ? S.cape : A);
+  L.limb(...h(0, -7), ...h(1, -13), bone ? 5.6 : sun ? 5.8 : 7, bone ? 8.2 : sun ? 8.8 : 9.4, bone ? S.cape : A);
   if (bone) { for (let i = 0; i < 4; i++) { L.line(...h(-4 + i * .4, -15 + i * 3), ...h(3, -14 + i * 3), A[i < 2 ? 1 : 2]); L.line(...h(3, -14 + i * 3), ...h(8 - i * .8, -15.5 + i * 3), A[i < 2 ? 0 : 1]); } L.line(...h(3, -16), ...h(3, -4), A[0]); L.ball(...h(3, -10), 1.6, S.cloth); }
   else
   if (red) { L.line(...h(-5, -14), ...h(3, -7), T[2]); L.line(...h(8, -14), ...h(3, -7), T[1]); L.line(...h(-4, -10), ...h(2, -5), T[3]); L.ball(...h(3.5, -9), 1.7, T); }
+  else if (sun) { L.line(...h(-4, -5), ...h(4, -5), A[3]); L.line(...h(1, -9), ...h(2, -4), A[3]); L.line(...h(-7, -11), ...h(9, -11), T[2], 2); L.line(...h(-7, -13), ...h(9, -13), C[1], 2); L.line(...h(-7, -15), ...h(9, -15), T[1], 2); for (const u of [-4, 0, 4, 7]) L.set(...h(u, -10), T[0]); }
   else if (!bone) { L.line(...h(-4, -7), ...h(5, -6), A[3]); L.line(...h(3, -15), ...h(4, -7), A[3]); L.line(...h(-6, -11), ...h(-1, -9), A[3]); }
   L.end();
   leg(at(hip, a, 2, 1), J.knF, J.anF, J.fa, A);
@@ -190,8 +200,12 @@ function drawKnight(L, J, S, o) {
     L.line(...h(-2, -2), ...h(-24, 9), C[3], 3); L.line(...h(-22, 8), ...h(-24, 9), T[1], 3); L.end();
     for (const [a0, k, R] of [[-3, J.knB, D], [3, J.knF, C]]) { const p = h(a0, 0), m = [lerp(p[0], k[0], .95), lerp(p[1], k[1], .95)]; L.limb(...p, ...m, 5.6, 6.8, R === D ? [C[2], C[3], C[3], C[4], C[4]] : [C[1], C[2], C[2], C[3], C[4]]); L.line(...p, ...m, C[4]); L.end(); }
   }
+  if (sun) { // lniana przepaska
+    const [p, k] = J.knF[0] > J.knB[0] ? [J.knF, J.knB] : [J.knB, J.knF], w = sin(o.t * .07), m = [(p[0] + k[0]) / 2 + w, (p[1] + k[1]) / 2 - 1], X = (q, r, u) => [lerp(q[0], r[0], u), lerp(q[1], r[1], u)], E = [k[0] - 5, k[1] - 2], G = [p[0] + 4, p[1] - 2], N = ramp('#fff8e4', '#dccfae', '#a0927c');
+    L.poly([h(-7, -2), h(8, -2), G, m, E], N[1]); for (const u of [.2, .5, .8]) L.line(...X(h(-7, -2), h(8, -2), u), ...(u < .5 ? X(E, m, u * 2) : X(m, G, u * 2 - 1)), N[2]); L.line(...h(5, -1), ...X(m, G, .8), N[0]); L.line(...E, ...m, T[1], 2); L.line(...m, ...G, T[1], 2); L.end();
+  }
   if (bone) { const w = sin(o.t * .07) * 1.5; L.poly([h(-7, -2), h(7, -2), [hip[0] + 10 + w, hip[1] + 12], [hip[0] + 6 + w, hip[1] + 17], [hip[0] + 3 + w, hip[1] + 12], [hip[0] - 1 + w, hip[1] + 19], [hip[0] - 5 + w, hip[1] + 13], [hip[0] - 9 + w, hip[1] + 17]].map(p => J.sp ? at(hip, J.sp, p[0] - hip[0], p[1] - hip[1]) : p), S.cape[2]); L.line(...h(-2, 0), ...at(hip, J.sp, -1 + w, 16), S.cape[1]); L.line(...h(4, 0), ...at(hip, J.sp, 6 + w, 14), S.cape[1]); L.end(); }
-  if (!bone && !sam) { L.limb(...h(-3, 0), hip[0] - 2 + cos(kb) * 7, hip[1] + sin(kb) * 7, 5, 5.4, A, .5); L.end(); L.limb(...h(3, 0), hip[0] + 3 + cos(ka) * 6, hip[1] + sin(ka) * 6, 4.6, 5, A); if (red) L.line(hip[0] + cos(ka) * 9 - 1, hip[1] + sin(ka) * 9 + 3, hip[0] + cos(ka) * 9 + 7, hip[1] + sin(ka) * 9, T[1]); L.end(); }
+  if (!bone && !sam && !sun) { L.limb(...h(-3, 0), hip[0] - 2 + cos(kb) * 7, hip[1] + sin(kb) * 7, 5, 5.4, A, .5); L.end(); L.limb(...h(3, 0), hip[0] + 3 + cos(ka) * 6, hip[1] + sin(ka) * 6, 4.6, 5, A); if (red) L.line(hip[0] + cos(ka) * 9 - 1, hip[1] + sin(ka) * 9 + 3, hip[0] + cos(ka) * 9 + 7, hip[1] + sin(ka) * 9, T[1]); L.end(); }
   const sw = sin(o.t * .06) * 1.2 + o.sway, da = J.sp, tb = (u, v) => at(h(2, 0), da, u, v);
   L.poly([tb(-4, -1), tb(5, -1), tb(6 + sw, 10), tb(1.5 + sw, 15), tb(-3.5 + sw, 10)], red ? T[2] : C[2]); L.poly([tb(-2.5, 0), tb(1.5, 0), tb(1.2 + sw, 13), tb(-2 + sw, 10)], red ? T[1] : C[1]); L.line(...tb(5, 0), ...tb(5.5 + sw, 10), red ? T[3] : C[3]); if (red) L.line(...tb(1, 3), ...tb(1 + sw, 11), C[1]); L.end();
   L.limb(...h(-6, -1.5), ...h(7, -1.5), 1.8, 1.8, red ? T : [T[1], T[2], T[2], T[3], T[4]]); L.ball(...h(4, -1.5), 2, red ? T : C); L.end();
@@ -202,9 +216,10 @@ function drawKnight(L, J, S, o) {
   if (o.hot) { const e = at(J.neck, J.ha, 6, red ? -7 : bone ? -8 : -9); L.line(...e, ...at(e, J.ha, -9, -1), S.en[1]); }
   // miecz i przednia ręka
   if (!o.noSword) drawSword(L, S, J, o.hot, S.en);
-  L.limb(...J.shF, ...J.elF, 3.9 * sl, 3.4 * sl, A); L.end(); L.limb(...J.elF, ...J.hF, 3.4 * sl, 4 * sl, A); if (red) { const m = [(J.elF[0] + J.hF[0]) / 2, (J.elF[1] + J.hF[1]) / 2]; L.ball(...m, 1.5, T); } L.end(); L.ball(...J.hF, 3.6, A); L.end();
-  const s = J.shF; L.ball(s[0] - .5, s[1] - .5, bone ? 5.4 : sam ? 4 : 6.2, A);
+  L.limb(...J.shF, ...J.elF, 3.9 * sl, 3.4 * sl, A); L.end(); L.limb(...J.elF, ...J.hF, 3.4 * sl, 4 * sl, A); if (sun) L.line(lerp(J.elF[0], J.hF[0], .45), lerp(J.elF[1], J.hF[1], .45) - 2, lerp(J.elF[0], J.hF[0], .45), lerp(J.elF[1], J.hF[1], .45) + 3, T[1], 3); if (red) { const m = [(J.elF[0] + J.hF[0]) / 2, (J.elF[1] + J.hF[1]) / 2]; L.ball(...m, 1.5, T); } L.end(); L.ball(...J.hF, 3.6, A); L.end();
+  const s = J.shF; L.ball(s[0] - .5, s[1] - .5, bone ? 5.4 : sam ? 4 : sun ? 5 : 6.2, sun ? T : A);
   if (sam) { for (let i = 0; i < 4; i++) { const w = 5 + i * .8, y = -5 + i * 3.4; L.poly([at(s, a * .5, -w, y), at(s, a * .5, w, y), at(s, a * .5, w + .6, y + 2.6), at(s, a * .5, -w - .6, y + 2.6)], A[i ? 2 : 1]); L.line(...at(s, a * .5, -w, y + 2.7), ...at(s, a * .5, w, y + 2.7), i === 3 ? T[1] : C[1]); } }
+  else if (sun) { L.line(...at(s, a, -4, 2), ...at(s, a, 3, 3), C[1], 2); L.set(s[0], s[1] - 1, C[0]); }
   else if (red) { L.poly([at(s, a, -7, -2), at(s, a, -10, -11), at(s, a, -2, -6)], T[1]); L.poly([at(s, a, -3, -5), at(s, a, -2, -12), at(s, a, 3, -4)], T[2]); L.line(...at(s, a, -5, 3), ...at(s, a, 4, 3), T[1]); }
   else if (bone) { for (const [x, y] of [[-6, -10], [-1, -12], [4, -9]]) L.poly([at(s, a, x * .5 - 2, -3), at(s, a, x, y), at(s, a, x * .5 + 2, -3)], A[1]); L.set(s[0] - 2, s[1] + 1, S.out); L.set(s[0] + 2, s[1] + 1, S.out); L.set(s[0] - 1, s[1] + 1, S.en[2]); L.set(s[0] + 1, s[1] + 1, S.en[2]); }
   else { L.line(...at(s, a, -5, 2.5), ...at(s, a, 4, 3.5), A[3]); L.set(s[0], s[1] - 1, C[0]); }

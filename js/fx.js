@@ -6,6 +6,8 @@ const EN = { // rampy energii: biel, jasny, średni, ciemny, głęboki
   green: ramp('#ffffff', '#c8ff9a', '#4fe070', '#1a9a5e', '#124a48'),
   violet: ramp('#ffffff', '#ffb8ff', '#e85af0', '#8a2ad0', '#3c1670'),
   sakura: ramp('#fff4fc', '#ffb4e8', '#f45cc0', '#a82a9c', '#48186c'),
+  sand: ramp('#fffde8', '#ffe98a', '#e8bc48', '#a8742a', '#543418'),
+  nile: ramp('#f4fffb', '#8cf8e0', '#2cd0b8', '#128090', '#103c54'),
   soul: ramp('#f6ffe8', '#aaff96', '#3fe08a', '#148a70', '#123c4c'),
   dust: ramp('#d8d4dc', '#a09aa8', '#6c6678', '#443f52', '#2a2636'),
   gold: ramp('#ffffff', '#ffe27a', '#ffb02e', '#c86e1c', '#6b3010'),
@@ -47,6 +49,21 @@ const Fx = {
   },
   say(x, y, s, c = EN.gold, big = 1) { this.add({ k: 'txt', x, y, s, c, vy: -.5, drag: .94, life: 46, big }); },
   petals(x, y, n, c = EN.sakura, fall = 0) { for (let i = 0; i < n; i++) this.add({ k: 'petal', x: x + rnd(-14, 14), y: y + rnd(-20, 20), vx: fall ? rnd(-.9, .2) : rnd(-3.2, 3.2), vy: fall ? rnd(.6, 1.2) : rnd(-3, .8), drag: fall ? 1 : .955, g: fall ? 0 : .018, life: fall ? rnd(110, 160) : rnd(50, 120), s: irnd(0, 3), c }); },
+  // sypki piasek: ziarna i kurz
+  sand(x, y, n, c = EN.sand, sp = 3, up = 1) { for (let i = 0; i < n; i++) { const a = rnd(TAU), v = rnd(.2, 1) * sp; this.add({ k: 'px', x: x + rnd(-6, 6), y: y + rnd(-6, 6), vx: cos(a) * v, vy: sin(a) * v - rnd(up), g: .1, drag: .96, life: rnd(22, 60), s: irnd(1, 2), c }); if (i % 6 === 0) this.add({ k: 'smoke', x: x + rnd(-8, 8), y: y + rnd(-5, 5), vx: cos(a) * v * .4, vy: -rnd(.1, .7), drag: .94, life: rnd(18, 40), s: rnd(3, 6), c }); } },
+  // trąba piaskowa
+  twister(L, x, y, h, r, c, t, d = 16) {
+    for (let j = 0; j < h; j += 2) { const k = j / h, w = r * (.22 + .78 * k) + sin(t * .3 + j * .2) * 1.5, X = x + sin(t * .16 + j * .07) * 4 * k; L.disc(X, y - j, w, c[3], d * .45, w * .2 + 1); L.ring(X, y - j, w, c[1 + (j >> 1) % 3], w * .24 + 1, 4, -t * .35 + j * .13, 1, d); }
+  },
+  // włócznia z piasku; (x, y) = grot, a = kierunek lotu
+  spear(L, x, y, a, l, c, d = 16) { const u = cos(a), v = sin(a), p = (k, s) => [x - u * k - v * s, y - v * k + u * s]; L.line(...p(l, 0), ...p(12, 0), c[3], 3, 0, d); L.line(...p(l, 0), ...p(12, 0), c[1], 1, 0, d); L.poly([p(0, 0), p(13, -5), p(17, 0), p(13, 5)], c[2], d); L.poly([p(1, 0), p(12, -3), p(14, 0)], c[0], d); },
+  // sarkofag: open = wnętrze (za postacią), inaczej wieko; wszystko poniżej ziemi jest ucięte
+  coffin(L, x, y, S, open) {
+    const T = S.trim, C = S.cloth, p = (k, up = 0) => [[-9, -80], [9, -80], [18, -62], [12, 0], [-12, 0], [-18, -62]].map(([u, v]) => [x + u * k, min(y + v * (k + .0) + up, GROUND + 3)]), ln = (a, b, c, th = 1) => { if (y + a[1] < GROUND + 3 && y + b[1] < GROUND + 3) L.line(x + a[0], y + a[1], x + b[0], y + b[1], c, th); };
+    L.poly(p(1.08, 2), T[4]); L.poly(p(1), T[open ? 3 : 2]); L.poly(p(.86, -5), open ? BLACK : T[1]); if (open) { L.poly(p(.7, -9), S.en[4]); return; }
+    for (let v = -48; v < -4; v += 7) { ln([-13 + (v + 48) * .06, v], [13 - (v + 48) * .06, v], C[1], 2); ln([-13 + (v + 48) * .06, v + 2], [13 - (v + 48) * .06, v + 2], C[3]); }
+    if (y - 62 < GROUND) { L.poly([[x - 9, y - 72], [x + 9, y - 72], [x + 13, y - 54], [x - 13, y - 54]], C[2]); L.disc(x, y - 63, 6.5, T[0], 16, 7.5); for (const s of [-1, 1]) L.rect(x + s * 3 - 1, y - 65, 3, 2, BLACK); L.rect(x - 2, y - 59, 4, 1, T[3]); L.rect(x - 1, y - 56, 2, 6, C[1]); }
+  },
   souls(x, y, n, c = EN.soul, to) { for (let i = 0; i < n; i++) this.add({ k: 'soul', x: x + rnd(-14, 14), y: y + rnd(-16, 16), vx: rnd(-1.4, 1.4), vy: rnd(-1.8, -.3), drag: .97, life: rnd(40, 80), s: rnd(2.2, 3.8), c, to }); },
   // widmowa ręka wyrastająca z ziemi
   hand(L, x, y, h, c, t, lean = 0) {
