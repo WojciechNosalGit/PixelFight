@@ -16,6 +16,7 @@ const CRY = {
 const VVOL = { atk: .7, hurt: .7, ult: 1, ko: 1, win: .8 };
 
 const Voice = {
+  on: false, // głosy postaci: true = włączone, false = wyłączone
   now: [], at: [0, 0],
   // jeden głos: piła + szum -> trzy filtry samogłosek
   sing(who, syl, vol) {
@@ -34,7 +35,7 @@ const Voice = {
   },
   // okrzyk postaci; każda ma jedno gardło, więc nowy urywa poprzedni
   cry(f, kind) {
-    const c = Snd.ctx; if (!c || !Snd.on || Game.demo) return; const t = c.currentTime, i = f.side, was = this.now[i];
+    const c = Snd.ctx; if (!this.on || !c || !Snd.on || Game.demo) return; const t = c.currentTime, i = f.side, was = this.now[i];
     if ((kind === 'atk' || kind === 'hurt') && (t - this.at[i] < .22 || (was && was.big && t < was.end))) return; this.at[i] = t;
     if (was && t < was.end) { was.bus.gain.setValueAtTime(was.bus.gain.value, t); was.bus.gain.linearRampToValueAtTime(0, t + .03); }
     const r = rnd(.94, 1.06), s = pick(CRY[f.char][kind]).map(q => [q[0], q[1], q[2], q[3] * r, q[4] * r]); this.now[i] = this.sing(f.char, s, VVOL[kind]); if (this.now[i]) this.now[i].big = kind !== 'atk' && kind !== 'hurt';

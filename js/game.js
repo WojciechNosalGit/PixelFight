@@ -269,7 +269,7 @@ const Game = {
   // ── menu ──
   settings(from) { this.back = from; this.backSel = this.sel; this.mode = 'settings'; this.sel = 0; },
   leave() { this.mode = this.back; this.sel = this.backSel; Snd.play('ok', '', 1); },
-  sound() { const p = v => v ? v * 10 + '%' : 'WYŁ.'; return [{ s: 'MUZYKA', v: p(Snd.mv), n: Snd.mv, ch: d => Snd.volume('mv', d) }, { s: 'EFEKTY I GŁOSY', v: p(Snd.sv), n: Snd.sv, ch: d => Snd.volume('sv', d) }]; },
+  sound() { const p = v => v ? v * 10 + '%' : 'WYŁ.'; return [{ s: 'MUZYKA', v: p(Snd.mv), n: Snd.mv, ch: d => Snd.volume('mv', d) }, { s: Voice.on ? 'EFEKTY I GŁOSY' : 'EFEKTY', v: p(Snd.sv), n: Snd.sv, ch: d => Snd.volume('sv', d) }]; },
   items() {
     const c = this.cfg;
     if (this.mode === 'menu') return [
