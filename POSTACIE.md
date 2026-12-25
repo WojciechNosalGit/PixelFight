@@ -538,7 +538,7 @@ Kod nie używa nazw plików, tylko krótkich nazw zdarzeń. Zdarzenie z końców
 | `jump` | `ruch/skok` | 0,3 |
 | `land` | `ruch/ladowanie` | 0,4 |
 | `dash` | `ruch/unik` | 0,35 |
-| `thunder` | `magia/piorun` | 1 |
+| `thunder` | `magia/piorun` | 0,45 |
 | `zap` | `magia/prad` | 0,6 |
 | `fire` | `magia/ogien` | 0,65 |
 | `soul` | `magia/dusza` | 0,5 |
@@ -549,7 +549,7 @@ Kod nie używa nazw plików, tylko krótkich nazw zdarzeń. Zdarzenie z końców
 | `scales` | `magia/waga-dusz` | 0,8 |
 | `wave` | `magia/fala-blyskawic` | 0,6 |
 | `lunge` | `magia/szarza-blyskawic` | 0,6 |
-| `nova` | `magia/krag-gromow` + `magia/piorun` | 0,7 + 0,5 |
+| `nova` | `magia/krag-gromow` + `magia/piorun` | 0,7 + 0,25 |
 | `scythe` | `magia/rzut-kosa` | 0,6 |
 | `teleport` | `magia/teleport` | 0,6 |
 | `hands` | `magia/rece-z-ziemi` | 0,7 |
@@ -575,7 +575,7 @@ Kod nie używa nazw plików, tylko krótkich nazw zdarzeń. Zdarzenie z końców
 | `move` | `menu/przesuniecie` | 0,9 |
 | `ok` | `menu/zatwierdzenie` | 0,5 |
 | `swing:vaelis` | `bron/zamach-lekki-vaelis` | 0,4 |
-| `swing2:vaelis` | `bron/zamach-ciezki-vaelis` | 0,5 |
+| `swing2:vaelis` | `bron/zamach-ciezki-vaelis` | 0,9 |
 | `step:vaelis` | `ruch/krok-vaelis` | 0,2 |
 | `hit:vaelis` | `walka/trafienie-lekkie` + `bron/ostrze-vaelis` | 0,75 + 0,4 |
 | `heavy:vaelis` | `walka/trafienie-ciezkie` + `bron/ostrze-vaelis` | 1 + 0,55 |

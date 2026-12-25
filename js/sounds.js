@@ -7,10 +7,10 @@ const SOUNDS = {
   hit: [['walka/trafienie-lekkie', .75]], heavy: [['walka/trafienie-ciezkie', 1]], slice: [['bron/ciecie', .7]],
   block: [['walka/blok', 1]], parry: [['walka/parada', 1]], clash: [['walka/starcie-ostrzy', 1]], break: [['walka/garda-zlamana', .8]],
   jump: [['ruch/skok', .3]], land: [['ruch/ladowanie', .4]], dash: [['ruch/unik', .35]],
-  thunder: [['magia/piorun', 1]], zap: [['magia/prad', .6]], fire: [['magia/ogien', .65]], soul: [['magia/dusza', .5]],
+  thunder: [['magia/piorun', .45]], zap: [['magia/prad', .6]], fire: [['magia/ogien', .65]], soul: [['magia/dusza', .5]],
   sand: [['magia/piasek', .6]], whirl: [['magia/wir-piasku', .6]], spear: [['magia/wlocznia-z-piasku', .6]], coffin: [['magia/sarkofag', 1]], scales: [['magia/waga-dusz', .8]],
   // własne dźwięki mocy: Vaelis, Nekros, Kage, Morgrath
-  wave: [['magia/fala-blyskawic', .6]], lunge: [['magia/szarza-blyskawic', .6]], nova: [['magia/krag-gromow', .7], ['magia/piorun', .5]],
+  wave: [['magia/fala-blyskawic', .6]], lunge: [['magia/szarza-blyskawic', .6]], nova: [['magia/krag-gromow', .7], ['magia/piorun', .25]],
   scythe: [['magia/rzut-kosa', .6]], teleport: [['magia/teleport', .6]], hands: [['magia/rece-z-ziemi', .7]], spin: [['magia/wirujaca-kosa', .6]],
   shuriken: [['magia/shurikeny', .5]], iaido: [['magia/iaido', .6]], stance: [['magia/kontra', .5]],
   fireball: [['magia/kula-ognia', .6]], firedash: [['magia/ognista-szarza', .6]], pillar: [['magia/slup-ognia', .5]], dive: [['magia/nurkowanie', .6]],
@@ -23,6 +23,7 @@ for (const c of HERO) {
   SOUNDS['swing:' + c] = [['bron/zamach-lekki-' + c, .4]]; SOUNDS['swing2:' + c] = [['bron/zamach-ciezki-' + c, .5]]; SOUNDS['step:' + c] = [['ruch/krok-' + c, .2]];
   SOUNDS['hit:' + c] = [...SOUNDS.hit, ['bron/ostrze-' + c, .4]]; SOUNDS['heavy:' + c] = [...SOUNDS.heavy, ['bron/ostrze-' + c, .55]];
 }
+SOUNDS['swing2:vaelis'][0][1] = .9; // głośność ustawiona osobno
 
 const Files = {
   buf: {}, pool: {}, raw: false, ready: false, missing: [],
