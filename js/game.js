@@ -58,7 +58,10 @@ const Game = {
   },
 
   // ── walka ──
-  ultStart(f) { f.set_('move'); this.run(Cine.ultIn(f)); },
+  // losowanie superataku z puli: wylosowany odpada, a pusta pula napełnia się od nowa (osobna dla każdej strony i postaci, przechodzi do kolejnych meczów)
+  ultPool: {},
+  ultDraw(f) { const k = (this.demo ? 'demo' : '') + f.side + f.char, p = this.ultPool[k] && this.ultPool[k].length ? this.ultPool[k] : this.ultPool[k] = f.info.ult.map((_, i) => i); return p.splice(irnd(0, p.length - 1), 1)[0]; },
+  ultStart(f, n = this.ultDraw(f)) { f.set_('move'); this.run(Cine.ultIn(f, n)); },
   finisher(a, n) { this.run(Cine.finisher(a, a.opp, n)); this.phase = 'cine'; for (const f of this.f) f.lock = true; },
   area(a, r, h) { const v = a.opp, b = v.hurt(); if (hit(r, b)) this.strike(a, v, h, [v.x, v.gx - 20], v.x >= a.x ? 1 : -1); },
   shoot(f) {

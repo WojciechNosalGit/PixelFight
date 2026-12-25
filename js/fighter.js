@@ -52,7 +52,7 @@ class Fighter {
     const o = this.opp; if (this.grounded && this.st !== 'script') this.face = o.x >= this.x ? 1 : -1;
     this.set_('attack'); this.mn = n; this.mv = MOVES[this.char + n] || MOVES[n]; this.from = { ...this.pose }; this.done = []; this.fired = 0; this.pushed = 0; this.landedHit = false; this.hot = !!this.mv.sp;
     if (!this.mv.push) this.vx *= .4;
-    if (n !== 'land') { const b = this.mv.heavy || this.mv.sp; Snd.play(b ? 'swing2' : 'swing', this.char); if (n === this.char + 'U') Voice.cry(this, 'ult'); else if (b || chance(.3)) Voice.cry(this, 'atk'); } if (this.mv.sp) { Snd.play(this.snd); this.gc = 0; this.gcT = this.grounded ? 1 : 0; }
+    if (n !== 'land') { const b = this.mv.heavy || this.mv.sp; Snd.play(b ? 'swing2' : 'swing', this.char); if (this.mv.ult) Voice.cry(this, 'ult'); else if (b || chance(.3)) Voice.cry(this, 'atk'); } if (this.mv.sp) { Snd.play(this.snd); this.gc = 0; this.gcT = this.grounded ? 1 : 0; }
   }
   get petal() { return this.char === 'kage'; }
   get sand() { return this.char === 'ankhar'; }
@@ -179,7 +179,7 @@ class Fighter {
     step(this.cape, this.wp(this.J.cape), 5.4, this.aura ? .2 : 0, .52); if (this.plume) step(this.plume, this.wp(this.J.plume), 4, .06, .42);
   }
   hurt() { const c = this.st === 'crouch' || (this.mv && this.mv.low) || (this.st === 'block' && this.held.d); if (this.st === 'launched' || this.st === 'down') return { x: this.x - 20, y: this.gx - 38, w: 40, h: 40 }; return { x: this.x - 11, y: this.gx - (c ? 42 : 60), w: 22, h: c ? 42 : 60 }; }
-  box(h) { const a = this.face > 0 ? h.x[0] : -h.x[1]; return { x: this.x + a, y: this.gx + h.y[0], w: h.x[1] - h.x[0], h: h.y[1] - h.y[0] }; }
+  box(h) { const k = h.grow ? clamp((this.t - h.s + 3) / h.grow, 0, 1) : 1, x0 = h.x[0] * k, x1 = h.x[1] * k, a = this.face > 0 ? x0 : -x1; return { x: this.x + a, y: this.gx + h.y[0], w: x1 - x0, /* grow: fala dochodzi do pełnego zasięgu po tylu klatkach */ h: h.y[1] - h.y[0] }; }
 
   // ── Rysowanie ──
   build() {

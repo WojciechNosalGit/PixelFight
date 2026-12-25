@@ -43,7 +43,8 @@ Każda postać ma w kodzie i w plikach dźwiękowych tę samą nazwę co w grze,
 | Moc: do przodu | szarża z pchnięciem | teleport za plecy | przejście pod piaskiem | szarża z opóźnionym cięciem | szarża z wybuchem |
 | Moc: w dół | wybuch wokół siebie | ręce z ziemi, leczą | ruchome piaski | kontra | słupy ognia |
 | Moc: w powietrzu | piorun z nieba | wirująca kosa | trzy włócznie z góry | shurikeny w dół | nurkowanie |
-| Superatak | Grom Ostateczny | Ostatnie Żniwa | Gniew Pustyni | Taniec Ostrzy | Piekielny Wyrok |
+| Superatak 1 | Grom Ostateczny | Ostatnie Żniwa | Gniew Pustyni | Taniec Ostrzy | Piekielny Wyrok |
+| Superatak 2 | Smok Burzy | Król Umarłych | Oko Słońca | Deszcz Ostrzy | Upadek Gwiazdy |
 | Finisher 1 | Sąd Burzy | Wyrwana Dusza | Waga Dusz | Kwiat Wiśni | Serce Pożogi |
 | Finisher 2 | Tysiąc Cięć | Brama Otchłani | Grobowiec | Księżyc Cieni | Gniew Zaćmienia |
 
@@ -138,10 +139,13 @@ Wszystkie postacie mają ten sam zestaw. Różnią się siłą, a Nekros i Ankha
 - Walkę zaczyna się z 30 mocy na 100. Moc przechodzi do następnej rundy.
 - Moc rośnie sama (ok. 2,7 na sekundę), za zadane i otrzymane obrażenia, za parady i starcia.
 - Moc specjalna kosztuje 20, superatak wymaga pełnego paska i zużywa go całego.
+- Każda postać ma dwa superataki. Gra losuje je z puli: wylosowany odpada, następny jest losowany z pozostałych, a gdy pula się skończy, wszystko zaczyna się od nowa. Każdy gracz ma własną pulę, osobną dla każdej postaci. Pula przechodzi do kolejnych rund i meczów, a odświeżenie strony ją zeruje. Oba zadają tyle samo obrażeń.
+- **Superatak 1** to szarża lub cios z bliska i pięć czarnych kadrów z cięciem.
+- **Superatak 2** to fala mocy, która biegnie po ziemi na ok. 300 pikseli. Można ją przeskoczyć. Po trafieniu zaczyna się wielkie przyzwanie na cały ekran, a życie schodzi na jego końcu.
 - Superataku nie da się sparować ani skontrować. Można go zablokować, ale garda pęka.
 - Dźwięki: `sygnaly/superatak-gotowy` przy pełnym pasku, `sygnaly/brak-mocy` przy próbie bez mocy.
 
-**Wspólny przebieg dźwięków superataku:**
+**Przebieg dźwięków superataku 1:**
 
 | Moment | Pliki |
 |---|---|
@@ -150,6 +154,8 @@ Wszystkie postacie mają ten sam zestaw. Różnią się siłą, a Nekros i Ankha
 | Start ataku | `bron/zamach-ciezki-…` + dźwięk żywiołu, zaraz potem `ruch/unik` |
 | Pięć czarnych kadrów z cięciem | 5× **kadr cięcia** (opis niżej) |
 | Wybuch na końcu | `magia/wybuch` + `magia/wybuch-bas` + dźwięk żywiołu + `walka/trafienie-ciezkie` + `bron/ostrze-…` |
+
+**Przebieg dźwięków superataku 2:** początek jest taki sam (krąg i dwa błyski mocy). Fala po ziemi to `wybuch` + `wybuch-bas` + dźwięk żywiołu, a każde trafienie w trakcie sceny to `trafienie-lekkie` lub `trafienie-ciezkie` + `ostrze-…`. Na końcu gra wybuch jak w superataku 1. Pozostałe dźwięki są opisane przy postaciach.
 
 **Kadr cięcia** to czarny ekran z samymi konturami. Zawsze gra `bron/ciecie` + `walka/trafienie-ciezkie` + `bron/ostrze-…`. Pojawia się także w finisherach.
 
@@ -212,9 +218,22 @@ W rozpiskach postaci te cztery momenty są pominięte.
 | Wybuch gromu | `zamach-ciezki-vaelis` + `prad` | `krag-gromow` + `piorun` (ciszej) | `prad` + `trafienie-ciezkie` + `ostrze-vaelis` |
 | Piorun z nieba | `zamach-ciezki-vaelis` + `prad` | `piorun` | `prad` + `trafienie-ciezkie` + `ostrze-vaelis` |
 
-### Superatak: Grom Ostateczny (`vaelisU`)
+### Superatak 1: Grom Ostateczny (`vaelisU`)
 
 Długa szarża przez ponad pół areny, 26,2 obrażeń. Dźwięki według wspólnego przebiegu z punktu 3.5, żywioł `magia/prad`.
+
+### Superatak 2: Smok Burzy (`vaelisV`, scena `+vaelis`)
+
+Fala po ziemi i przyzwanie, 26,2 obrażeń.
+
+| Co się dzieje | Dźwięki |
+|---|---|
+| Nadciągają chmury i deszcz | `piorun` + `gong` |
+| Piorun uderza w miecz | `piorun` |
+| Smok z błyskawic przelatuje nad areną | `fala-blyskawic` + `szarza-blyskawic` |
+| Oplata rywala i razi go prądem | 9 trafień, co trzecie z `prad` |
+| Odlatuje w chmury | `ladowanie-mocy` |
+| Spada na rywala z nieba | `piorun` + `krag-gromow`, 5 trafień |
 
 ### Finisher 1: Sąd Burzy (`vaelis0`)
 
@@ -274,9 +293,21 @@ Długa szarża przez ponad pół areny, 26,2 obrażeń. Dźwięki według wspól
 | Ręce z ziemi | `zamach-ciezki-nekros` + `dusza` | `rece-z-ziemi` (wezwanie), potem `dusza` + `wybuch` + `wybuch-bas` | `dusza` + `trafienie-ciezkie` + `ostrze-nekros` |
 | Wirująca kosa | `zamach-ciezki-nekros` + `dusza` | `wirujaca-kosa` | `dusza` + `trafienie-ciezkie` + `ostrze-nekros` |
 
-### Superatak: Ostatnie Żniwa (`nekrosU`)
+### Superatak 1: Ostatnie Żniwa (`nekrosU`)
 
 Długa szarża z kosą i smugą dusz, 27,0 obrażeń. Dźwięki według punktu 3.5, żywioł `magia/dusza`.
+
+### Superatak 2: Król Umarłych (`nekrosV`, scena `+nekros`)
+
+Fala po ziemi i przyzwanie, 27,0 obrażeń.
+
+| Co się dzieje | Dźwięki |
+|---|---|
+| Z ziemi wyrastają ręce | `gong` + `rece-z-ziemi` |
+| Wstaje olbrzymi żniwiarz | `ladowanie-mocy` |
+| Przez ekran pędzą czaszki | `dusza` + `teleport`, 9 trafień |
+| Trzy cięcia wielkiej kosy | 3× `rzut-kosa` + `zamach-ciezki-nekros` + `ciecie` |
+| Dusze uchodzą z rywala | `bicie-serca` |
 
 ### Finisher 1: Wyrwana Dusza (`nekros0`)
 
@@ -337,9 +368,22 @@ Długa szarża z kosą i smugą dusz, 27,0 obrażeń. Dźwięki według punktu 3
 | Ruchome piaski | `zamach-ciezki-ankhar` + `piasek` | `piasek` | `piasek` + `trafienie-lekkie` + `ostrze-ankhar` |
 | Włócznie z nieba | `zamach-ciezki-ankhar` + `piasek` | 3× `wlocznia-z-piasku` | `piasek` + `trafienie-ciezkie` + `ostrze-ankhar` |
 
-### Superatak: Gniew Pustyni (`ankharU`, `Game.dune`)
+### Superatak 1: Gniew Pustyni (`ankharU`, `Game.dune`)
 
 Szarża z potężnym cięciem, 28,5 obrażeń. Dźwięki według punktu 3.5, żywioł `magia/piasek`. Po ostatnim cięciu (a także po chybieniu i bloku) przetacza się fala piachu: `piasek` + `wir-piasku` + `wybuch` + `wybuch-bas`.
+
+### Superatak 2: Oko Słońca (`ankharV`, scena `+ankhar`)
+
+Fala po ziemi i przyzwanie, 28,5 obrażeń.
+
+| Co się dzieje | Dźwięki |
+|---|---|
+| Wyrastają piramidy, wschodzi słońce | `gong` + `wir-piasku` |
+| Spadają cztery obeliski | 4× `sarkofag` + `wybuch` + `wybuch-bas` |
+| Oko się otwiera | `ladowanie-mocy` |
+| Obeliski zasilają słońce | `wlocznia-z-piasku`, potem `bicie-serca` |
+| Promień spada na rywala | `waga-dusz` + `ogien`, w trakcie `piasek` |
+| Obeliski wybuchają | `roztrzaskanie` |
 
 ### Finisher 1: Waga Dusz (`ankhar0`)
 
@@ -400,9 +444,21 @@ Szarża z potężnym cięciem, 28,5 obrażeń. Dźwięki według punktu 3.5, ży
 | Iaido | `zamach-ciezki-kage` + `ciecie` | `unik` + `iaido` | najpierw `ciecie` + `trafienie-lekkie` + `ostrze-kage`, po chwili `ciecie` + `trafienie-ciezkie` + `ostrze-kage` |
 | Kontra | `zamach-ciezki-kage` + `ciecie` | `kontra` (przyjęcie pozycji), `parada` (przyjęcie ciosu), `zamach-ciezki-kage` + `ciecie` (odpowiedź) | `ciecie` + `trafienie-ciezkie` + `ostrze-kage` |
 
-### Superatak: Taniec Ostrzy (`kageU`)
+### Superatak 1: Taniec Ostrzy (`kageU`)
 
 Najszybsza szarża w grze, w chmurze płatków, 25,9 obrażeń. Dźwięki według punktu 3.5, żywioł `bron/ciecie`.
+
+### Superatak 2: Deszcz Ostrzy (`kageV`, scena `+kage`)
+
+Fala po ziemi i przyzwanie, 25,9 obrażeń.
+
+| Co się dzieje | Dźwięki |
+|---|---|
+| Wyrasta brama torii, w powietrzu pojawiają się 62 katany | `gong` + `kontra`, potem `ladowanie-mocy` |
+| Kage daje znak cięciem | `iaido` + `unik` |
+| Ostrza spadają na rywala | na zmianę `zamach-lekki-kage` i `shurikeny` |
+| Cisza, Kage chowa miecz | `bicie-serca`, potem `parada` |
+| Wszystkie ostrza rozbłyskują cięciami | `ciecie` + `roztrzaskanie` |
 
 ### Finisher 1: Kwiat Wiśni (`kage0`)
 
@@ -459,9 +515,20 @@ Najszybsza szarża w grze, w chmurze płatków, 25,9 obrażeń. Dźwięki wedłu
 | Słupy ognia | `zamach-ciezki-morgrath` + `ogien` | `wybuch` + `wybuch-bas`, potem 4× `slup-ognia` | `ogien` + `trafienie-ciezkie` + `ostrze-morgrath` |
 | Nurkowanie | `zamach-ciezki-morgrath` + `ogien` | `nurkowanie`, potem `wybuch` + `wybuch-bas` (lądowanie) | `ogien` + `trafienie-ciezkie` + `ostrze-morgrath` |
 
-### Superatak: Piekielny Wyrok (`morgrathU`, `Game.inferno`)
+### Superatak 1: Piekielny Wyrok (`morgrathU`, `Game.inferno`)
 
 Szarża z ogromnym cięciem, 31,8 obrażeń, najwięcej w grze. Dźwięki według punktu 3.5, żywioł `magia/ogien`. Po ostatnim cięciu (a także po chybieniu i bloku) wokół wybuchają słupy ognia: `wybuch` + `wybuch-bas` + kilka razy `slup-ognia`.
+
+### Superatak 2: Upadek Gwiazdy (`morgrathV`, scena `+morgrath`)
+
+Fala po ziemi i przyzwanie, 31,8 obrażeń.
+
+| Co się dzieje | Dźwięki |
+|---|---|
+| Niebo czerwienieje | `gong` + `ladowanie-mocy`, potem `ogien` |
+| Deszcz 36 meteorów | `kula-ognia`, przy uderzeniach `slup-ognia` lub `wybuch` + `wybuch-bas` |
+| Nadlatuje ogromny meteor | `bicie-serca` + `nurkowanie`, potem `ognista-szarza` |
+| Uderzenie i kula ognia na pół ekranu | `wybuch` + `wybuch-bas` + `roztrzaskanie` + `ogien` |
 
 ### Finisher 1: Serce Pożogi (`morgrath0`)
 
@@ -491,13 +558,15 @@ Szarża z ogromnym cięciem, 31,8 obrażeń, najwięcej w grze. Dźwięki wedłu
 
 | Chcę zmienić… | Plik | Czego szukać |
 |---|---|---|
-| Nazwę, tytuł, siłę, szybkość, paski, nazwy superataku i finisherów | `js/moves.js` | `const CHARS` |
+| Nazwę, tytuł, siłę, szybkość, paski, nazwy superataków i finisherów | `js/moves.js` | `const CHARS` |
 | Kolejność na ekranie wyboru | `js/moves.js` | `const ROSTER` |
 | Obrażenia, zasięg, tempo i animację ciosu | `js/moves.js` | nazwa w kodzie, np. `ankharF` |
 | Pociski i ataki z ziemi lub nieba | `js/game.js` | `shoot`, `stars`, `whirl`, `hands`, `quicksand`, `spears`, `skyBolt`, `pillars`, `nova` |
 | Zasady bloku, parady, gardy, obrażeń | `js/game.js` | `strike(` i `hurt(` |
 | Koszt mocy, ładowanie, chodzenie, skok, bota | `js/fighter.js` | `act(`, `tick(`, `think(` |
-| Finishery i scenę superataku | `js/cinema.js` | np. `*ankhar0`, `*ultIn`, `*ultHit` |
+| Finishery i scenę superataku 1 | `js/cinema.js` | np. `*ankhar0`, `*ultIn`, `*ultHit` |
+| Sceny superataku 2 | `js/ults.js` | np. `+vaelis`; rysunki (smok, żniwiarz, meteor) w `const Big` |
+| Losowanie superataku | `js/game.js` | `ultDraw(` |
 | Kolory, hełm, broń, zbroję | `js/knight.js` | `STYLES`, `HELM`, `drawSword`, `drawKnight` |
 | Efekty: iskry, ogień, piasek, kolory energii | `js/fx.js` | `const EN`, `const Fx` |
 | Przypisanie i głośność dźwięków | `js/sounds.js` | `const SOUNDS` |
@@ -606,12 +675,12 @@ Zdarzenia ogólne `swing` i `swing2` (bez postaci) to tylko zapas dla postaci be
 
 ## 10. Jak dodać nową postać
 
-1. `js/moves.js`: wpis w `CHARS`, nazwa w `ROSTER` oraz ruchy `<nazwa>S`, `F`, `D`, `A` i `U`.
+1. `js/moves.js`: wpis w `CHARS`, nazwa w `ROSTER` oraz ruchy `<nazwa>S`, `F`, `D`, `A` i `U`. Trzeba też dopisać postać do listy, z której powstaje ruch `<nazwa>V`.
 2. `js/knight.js`: hełm w `HELM`, dwa zestawy kolorów w `STYLES`, broń w `drawSword`, szczegóły zbroi w `drawKnight`.
 3. `js/fx.js`: kolory energii w `EN` i ewentualne własne cząsteczki.
 4. `js/fighter.js`: dźwięk żywiołu w `get snd()` i wygląd energii na broni.
 5. `js/game.js`: własne pociski lub ataki z ziemi, jeśli moce ich potrzebują.
-6. `js/cinema.js`: dwa finishery, `*<nazwa>0` i `*<nazwa>1`.
+6. `js/cinema.js`: dwa finishery, `*<nazwa>0` i `*<nazwa>1`. W `js/ults.js` scena drugiego superataku `+<nazwa>`.
 7. `js/sounds.js`: wpis w `HERO` i zdarzenie żywiołu w `SOUNDS`.
 8. `assets/sounds`: cztery obowiązkowe pliki, `bron/zamach-lekki-…`, `bron/zamach-ciezki-…`, `bron/ostrze-…`, `ruch/krok-…`, oraz dźwięki własnych mocy.
 9. `js/voice.js`: wpisy w `VOX` i `CRY`, żeby gra działała po ponownym włączeniu głosów.
@@ -628,7 +697,7 @@ Ekran wyboru sam ustawia portrety na środku.
 | Co | Szczegóły |
 |---|---|
 | Głosy postaci | Celowo wyłączone. Włącza je `on: true` w `js/voice.js` |
-| Zasięg superataków | Superataki Ankhara i Morgratha sięgają ok. 260 pikseli, z większej odległości chybiają. Pozostałe trzy sięgają dalej, co najmniej 330 pikseli |
+| Zasięg superataków | Superatak 2 każdej postaci sięga ok. 300 pikseli. Superatak 1: ataki Ankhara i Morgratha sięgają ok. 260 pikseli, z większej odległości chybiają. Pozostałe trzy sięgają dalej, co najmniej 330 pikseli |
 | Własne dźwięki mocy | Każda moc ma własny dźwięk. Wyjątkami są piorun z nieba Vaelisa (`piorun`) oraz przejście pod piaskiem i ruchome piaski Ankhara (`piasek`) |
 
 ### Poprawione 25.12.2026
