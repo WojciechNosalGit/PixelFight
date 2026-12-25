@@ -9,7 +9,7 @@ const Help = {
   NAME: { L: 'LEKKI', H: 'CIĘŻKI', S: 'MOC', B: 'BLOK', D: 'UNIK', U: 'SUPERATAK' },
   // przyciski po kolei; + = razem, / = albo; reszta to zwykły tekst
   LISTS: [['CIOSY I KOMBINACJE', [['SERIA CIOSÓW', 'L L L'], ['SERIA Z MOCĄ', 'L L L S'], ['PODCIĘCIE', 'd + H'], ['PODBICIE W GÓRĘ', 'd + L'], ['COMBO W POWIETRZU', 'd + L u L S'], ['CIOS W SKOKU', 'u L'], ['UDERZENIE O ZIEMIĘ', 'u H'], ['FINISHER 1 / 2', 'S / H']]],
-    ['MOCE I OBRONA', [['MOC', 'S'], ['MOC W STRONĘ WROGA', 'f + S'], ['MOC W DÓŁ', 'd + S'], ['MOC W SKOKU', 'u S'], ['SUPERATAK (PEŁNY PASEK)', 'U'], ['BLOK (TRZYMAJ)', 'B'], ['PARADA (TUŻ PRZED CIOSEM)', 'B'], ['UNIK', 'D']]]],
+    ['MOCE I OBRONA', [['MOC', 'S'], ['MOC W STRONĘ WROGA', 'f + S'], ['MOC W DÓŁ', 'd + S'], ['MOC W SKOKU', 'u S'], ['SUPERATAK (PEŁNY PASEK)', 'U'], ['BLOK (TRZYMAJ)', 'B'], ['PARADA (TUŻ PRZED CIOSEM)', 'B'], ['UNIK', 'D'], ['WYRWIJ SIĘ (40 MOCY)', 'B + D']]]],
 
   open(from, src) { this.tab = src && src.startsWith('pad') ? 1 : 0; Game.back = from; Game.mode = 'help'; },
   close() { Game.mode = Game.back; Snd.play('ok', '', 1); },
@@ -39,7 +39,7 @@ const Help = {
     this.TABS.forEach((s, i) => { const x = 88 + i * 106, on = this.tab === i; this.boxes.push({ x, y: 20, w: 102, h: 14, go: () => this.set(i) }); L.rect(x, 21, 102, 13, BLACK); L.rect(x + 1, 22, 100, 11, on ? GOLD[2] : col('#3a3560')); L.rect(x + 2, 23, 98, on ? 10 : 9, on ? col('#5a1c30') : DARK); text(L, s, x + 51, 24, on ? GOLD[1] : GREY, 1, .5); });
     text(L, '←', 78, 24, GOLD[2], 1, .5); text(L, '→', 307, 24, GOLD[2], 1, .5);
     this.tab ? this.drawPad(L, this.held()) : this.drawKeys(L, this.held());
-    this.LISTS.forEach(([name, rows], i) => { const x = i ? 197 : 5, r = x + 182; text(L, name, x, 103, GOLD[1]); L.rect(x, 112, 182, 1, col('#3a3560')); rows.forEach(([s, k], j) => { const y = 114 + j * 11; text(L, s, x, y + 1, WHITE); this.combo(L, k, r, y); }); });
+    this.LISTS.forEach(([name, rows], i) => { const x = i ? 197 : 5, r = x + 182; text(L, name, x, 103, GOLD[1]); L.rect(x, 112, 182, 1, col('#3a3560')); rows.forEach(([s, k], j) => { const y = 113 + j * 10; text(L, s, x, y + 1, WHITE); this.combo(L, k, r, y); }); });
     this.boxes.push({ x: 120, y: 202, w: 144, h: 14, go: () => this.close() }); text(L, `←→ ZAKŁADKA  ${this.tab ? 'B' : 'ESC'} = WRÓĆ`, 192, 206, col('#8a84b0'), 1, .5);
   },
   drawKeys(L, on) {

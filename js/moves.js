@@ -39,6 +39,8 @@ const MOVES = {
   aH: { dur: 90, air: 1, plunge: 1, keys: [[8, P({ ln: 0, wx: 4, wy: -16, sw: -1.4, ox: 6, oy: -15, fx: 5, fy: -9, bx: -5, by: -8 }, AIR)], [13, P({ ln: .5, hd: -.2, wx: 10, wy: 10, sw: 1.35, ox: 9, oy: 6, fx: 5, fy: -10, bx: -9, by: -9 }, AIR), 'in'], [90, P({ ln: .5, hd: -.2, wx: 10, wy: 10, sw: 1.35, ox: 9, oy: 6, fx: 5, fy: -10, bx: -9, by: -9 }, AIR)]], trail: [9, 90], hits: [{ s: 10, e: 90, x: [-12, 32], y: [-44, 26], dmg: 10, st: 30, kb: 3.6, vy: -3.6, kd: 1, big: 1, gd: 26 }] },
   land: { dur: 20, keys: [[2, P({ hy: -10, ln: .7, hd: -.2, wx: 14, wy: 8, sw: 1.2, sl: .6 }, CR)], [11, P({ hy: -11, ln: .6, wx: 13, wy: 7, sw: 1.1, sl: .7 }, CR)], [20, STANCE]] },
 
+  burst: { dur: 24, keys: [[4, P({ hy: -23, ln: -.1, hd: -.2, fx: 13, bx: -14, wx: -12, wy: -9, sw: -2.6, ox: 15, oy: -8 }), 'in'], [14, P({ hy: -23, ln: -.12, hd: -.2, fx: 13, bx: -14, wx: -12, wy: -9, sw: -2.6, ox: 15, oy: -8 })], [24, STANCE]] }, // wyrwanie się: blok + unik
+
   // ── Vaelis: błyskawice ──
   vaelisS: { dur: 38, sp: 1, keys: [[11, P({ hx: -5, hy: -19, ln: -.25, wx: -11, wy: -3, sw: -3, ox: 12, oy: 0 })], [16, P({ hx: 6, hy: -18, ln: .5, fx: 17, wx: 18, wy: 1, sw: .1, ox: -11, oy: 5 }), 'in'], [25, P({ hx: 6, hy: -18, ln: .45, fx: 17, wx: 16, wy: 4, sw: .3, ox: -11, oy: 6 })], [38, STANCE]], trail: [11, 19], ev: [[15, f => Game.shoot(f)]] },
   vaelisF: { dur: 42, sp: 1, keys: [[11, P({ hx: -6, hy: -14, ln: .5, fx: 10, bx: -16, wx: -13, wy: 6, sw: 2.8, ox: 13, oy: 4 })], [15, P({ hx: 9, hy: -16, ln: .8, hd: -.4, fx: 20, bx: -17, wx: 19, wy: 2, sw: -.05, ox: -12, oy: 0 }), 'in'], [26, P({ hx: 9, hy: -16, ln: .75, hd: -.4, fx: 20, bx: -17, wx: 18, wy: 4, sw: .1, ox: -12, oy: 0 })], [42, STANCE]], trail: [14, 24], stab: [12, 23],

@@ -89,6 +89,7 @@ const Game = {
       Fx.petals(v.x, v.gx - 30, 34, v.S.en); Fx.ring(v.x, v.gx - 30, v.S.en, 50); Fx.star(...pt, v.S.en, 30); Fx.say(v.x, v.gx - 78, 'KONTRA!', v.S.en); Snd.play('parry'); this.stop = 9; this.slow(.4, 22); this.flash(v.S.flash, .35); v.addGhost();
       let x = a.x - a.face * 38; if (x < 26 || x > SW - 26) x = a.x + a.face * 38; v.x = x; v.vx = 0; if (a.grounded) { a.set_('stun'); a.dur = 32; a.vx = 0; } v.start('C'); Fx.petals(x, GROUND - 30, 20, v.S.en); return 'parry';
     }
+    v.shoved = !shot; // pocisk nie odpycha strzelającego od ściany
     const front = v.face === -dir || a.x === v.x;
     if ((v.st === 'block' || v.st === 'guard') && front) {
       if (v.st === 'block' && v.blockT < 8 && !h.ult) { // parada

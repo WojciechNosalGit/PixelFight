@@ -67,7 +67,7 @@ Każdy plik nazywa się tak jak to, za co odpowiada. Jeden plik = jeden dźwięk
 | `waga-dusz.wav` | Przechylenie wagi (finisher Waga Dusz) | DSGNSynth_BUFF-Execute On Hit |
 | `fala-blyskawic.wav` | Vaelis: wystrzał fali błyskawic | DSGNTonl_SKILL RELEASE-Electric Sphere |
 | `szarza-blyskawic.wav` | Vaelis: szarża | DSGNMisc_MOVEMENT-Laser Zapswish |
-| `krag-gromow.wav` | Vaelis: wybuch gromu (razem z cichszym `piorun`) | DSGNMisc_HIT-Laser Electric Zap |
+| `krag-gromow.wav` | Vaelis: wybuch gromu (razem z cichszym `piorun`); wyrwanie się każdej postaci | DSGNMisc_HIT-Laser Electric Zap |
 | `rzut-kosa.wav` | Nekros: rzut kosą | DSGNMisc_SKILL RELEASE-Flying Blades |
 | `teleport.wav` | Nekros: zniknięcie przy teleporcie | DSGNTonl_SKILL RELEASE-Dark Energy Sphere |
 | `rece-z-ziemi.wav` | Nekros: wezwanie rąk z ziemi | DSGNMisc_PROJECTILE-Hollow Point |

@@ -64,6 +64,7 @@ Paski na ekranie wyboru to tylko obrazek. O prawdziwej sile i szybkości decyduj
 | Moc specjalna | H | B |
 | Blok | R | LB |
 | Unik | T | RB |
+| Wyrwanie się | R + T | LB + RB |
 | Superatak | Y | A |
 | Pauza | Esc | Start |
 
@@ -132,6 +133,8 @@ Wszystkie postacie mają ten sam zestaw. Różnią się siłą, a Nekros i Ankha
 | Chodzenie | | `ruch/krok-…` |
 | Upadek | Podbity przeciwnik odbija się od ziemi, potem leży | `ruch/ladowanie` (także przy odbiciu) |
 | Uderzenie o ścianę | Mocno odrzucony odbija się od krawędzi areny | `walka/trafienie-ciezkie` |
+| Odepchnięcie przy ścianie | Gdy ściana zatrzyma trafionego lub blokującego, o tyle samo cofa się ten, kto uderzył z bliska. Pociski nie odpychają strzelającego | |
+| Wyrwanie się | Blok i unik wciśnięte naraz, koszt 40 mocy (dwie kreski paska). Odrzuca rywala stojącego bliżej niż 110 pikseli, nie zadaje obrażeń, kasuje jego pociski w pobliżu i przez 26 klatek chroni przed ciosami. Działa też w trakcie obrywania i w powietrzu; wtedy wystarczy wcisnąć unik przy trzymanym bloku. Nie działa po złamaniu gardy, na leżąco i w trakcie superataku | `magia/krag-gromow` + `magia/wybuch-bas` |
 | Wstawanie | Leżącego nie da się trafić, wstający jest chroniony | |
 
 ### 3.5. Moc i superatak
@@ -563,6 +566,7 @@ Fala po ziemi i przyzwanie, 31,8 obrażeń.
 | Obrażenia, zasięg, tempo i animację ciosu | `js/moves.js` | nazwa w kodzie, np. `ankharF` |
 | Pociski i ataki z ziemi lub nieba | `js/game.js` | `shoot`, `stars`, `whirl`, `hands`, `quicksand`, `spears`, `skyBolt`, `pillars`, `nova` |
 | Zasady bloku, parady, gardy, obrażeń | `js/game.js` | `strike(` i `hurt(` |
+| Wyrwanie się (koszt, siła odrzucenia) | `js/fighter.js` | `BREAK_COST`, `breakOut(` |
 | Koszt mocy, ładowanie, chodzenie, skok, bota | `js/fighter.js` | `act(`, `tick(`, `think(` |
 | Finishery i scenę superataku 1 | `js/cinema.js` | np. `*ankhar0`, `*ultIn`, `*ultHit` |
 | Sceny superataku 2 | `js/ults.js` | np. `+vaelis`; rysunki (smok, żniwiarz, meteor) w `const Big` |
@@ -607,6 +611,7 @@ Kod nie używa nazw plików, tylko krótkich nazw zdarzeń. Zdarzenie z końców
 | `jump` | `ruch/skok` | 0,3 |
 | `land` | `ruch/ladowanie` | 0,4 |
 | `dash` | `ruch/unik` | 0,35 |
+| `burst` | `magia/krag-gromow` + `magia/wybuch-bas` | 0,7 + 0,5 |
 | `thunder` | `magia/piorun` | 0,45 |
 | `zap` | `magia/prad` | 0,6 |
 | `fire` | `magia/ogien` | 0,65 |

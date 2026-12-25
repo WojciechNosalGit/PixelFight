@@ -1,6 +1,7 @@
 'use strict';
 // ───────── Postać: stany, fizyka, rysowanie, SI ─────────
-const FREE = { move: 1, crouch: 1, block: 1 };
+const FREE = { move: 1, crouch: 1, block: 1 }, PINNED = { hit: 1, guard: 1, launched: 1 }; // PINNED = obrywa
+const BREAK_COST = 40; // moc za wyrwanie się (blok + unik)
 class Fighter {
   constructor(side, char, alt, dev) {
     this.side = side; this.char = char; this.S = STYLES[char][alt]; this.info = CHARS[char]; this.dev = dev;
@@ -13,7 +14,7 @@ class Fighter {
     this.hp = this.hpLag = 100; this.guard = 100; this.st = 'move'; this.t = 0; this.pose = { ...POSE.intro }; this.J = solve(this.pose);
     this.mv = null; this.mn = ''; this.inv = 0; this.combo = 0; this.comboT = 0; this.juggle = 0; this.walk = 0; this.flash = 0; this.blockT = 99;
     this.held = {}; this.prev = {}; this.press = {}; this.trail = []; this.vis = true; this.tint = null; this.tintK = 0; this.slice = null; this.airDash = 0; this.grav = 1;
-    this.mc = 0; this.mcT = 0; this.gc = 0; this.gcT = 0; this.blade = 0; this.bladeT = 0; this.aura = 0; this.hot = false; this.lock = false; this.doomed = false; this.cried = this.dead = this.freeze = this.fix = this.noSword = false; this.rushT = 0; this.bounced = 0; this.lowT = 0; this.flashC = null; this.sink = false; this.ghost = 0; this.ghosts.length = 0; this.shakeX = 0;
+    this.mc = 0; this.mcT = 0; this.gc = 0; this.gcT = 0; this.blade = 0; this.bladeT = 0; this.aura = 0; this.hot = false; this.lock = false; this.doomed = false; this.cried = this.dead = this.freeze = this.fix = this.noSword = false; this.rushT = 0; this.bounced = 0; this.lowT = 0; this.flashC = null; this.sink = false; this.ghost = 0; this.ghosts.length = 0; this.shakeX = 0; this.shoved = false; this.brk = 0;
     const mk = (n, p) => Array.from({ length: n }, (_, i) => ({ x: this.x - this.face * (6 + i * p), y: GROUND - 38 + i, vx: 0, vy: 0 }));
     this.cape = mk(8, 5.4); this.plume = this.char === 'vaelis' ? mk(7, 4) : null;
   }
@@ -27,9 +28,27 @@ class Fighter {
     let h = {};
     if (!this.lock) h = this.ai ? this.think() : readDevice(this.dev);
     for (const k of ACT) { if (h[k] && !this.prev[k]) this.press[k] = 9; else if (this.press[k] > 0) this.press[k]--; }
-    this.prev = h; this.held = h;
+    this.prev = h; this.held = h; this.askBreak();
   }
   take(k) { if (this.press[k] > 0) { this.press[k] = 0; return true; } return false; }
+
+  // Wyrwanie się: w swobodzie oba przyciski muszą być wciśnięte prawie naraz, przy obrywaniu wystarczy unik przy trzymanym bloku
+  askBreak() {
+    const p = this.press, B = p.B === 9, D = p.D === 9; if (!B && !D) return; const pin = PINNED[this.st];
+    if (pin ? !(this.held.B || p.B > 0) || !(D || p.D > 0) : !(p.B > 0 && (p.D > 0 || (this.st === 'dash' && this.t < 8))) || !(FREE[this.st] || this.st === 'air' || this.st === 'dash')) return;
+    if (Game.phase !== 'fight' || Game.cine || this.dead) return; if (this.power >= BREAK_COST) this.brk = 6; else if (!this.ai) { this.lowT = 30; Snd.play('deny'); }
+  }
+  breakOut() {
+    const o = this.opp, en = this.S.en, y = this.gx - 32, d = o.x === this.x ? this.face : sign(o.x - this.x), wall = this.x > SW - 60 || this.x < 60;
+    this.brk = 0; this.power -= BREAK_COST; this.press = {}; this.juggle = 0; this.grav = 1; this.bounced = 0; this.vx = 0; this.vy = min(this.vy, 0) * .3; this.start('burst'); this.face = d; this.inv = 26; o.combo = o.comboT = 0;
+    if (abs(o.x - this.x) < 110 && abs(o.gx - this.gx) < 90 && o.st !== 'down' && o.st !== 'getup' && !o.dead && !(o.mv && o.mv.ult)) { // bez obrażeń, samo odrzucenie
+      o.rushT = 0; o.shoved = false; if (o.grounded) { o.set_('hit'); o.dur = 30; o.hitP = POSE.hit; o.vx = d * (wall ? 15 : 13); } else { o.set_('launched'); o.vx = d * 3.3; o.vy = -3; }
+      Fx.sparks(o.x, o.gx - 32, en, 16, 6);
+    }
+    for (const s of Game.shots) if (s.own === o && abs(s.x - this.x) < 110) { s.dead = 1; Fx.sparks(s.x, s.y, o.S.en, 16, 5); }
+    Fx.ring(this.x, y, en, 90, 20); Fx.ring(this.x, y, en, 60, 14); Fx.ring(this.x, GROUND, en, 110, 22, .22); Fx.star(this.x, y, en, 40); Fx.sparks(this.x, y, en, 34, 8); if (this.grounded) { Fx.dust(this.x, GROUND, 12); Fx.crack(this.x, en, 34); }
+    Fx.say(clamp(this.x, 32, SW - 32), this.gx - 78, 'WYRWANIE!', en); Snd.play('burst'); Game.stop = 5; Game.shake(8); Game.flash(this.S.flash, .35);
+  }
 
   // Próba wykonania akcji; cancel = anulowanie poprzedniego ciosu po trafieniu
   act(cancel) {
@@ -66,6 +85,7 @@ class Fighter {
   rush(v, n) { this.vx = this.face * v; this.rushT = n; this.ghost = n + 6; Snd.play('dash'); Fx.dust(this.x, GROUND, 8, -this.face * 1.5); Fx.ring(this.x, GROUND - 26, this.S.en, 30, 14); }
 
   tick(dt) {
+    if (this.brk > 0) { this.brk--; if (this.power >= BREAK_COST && (PINNED[this.st] || FREE[this.st] || this.st === 'air' || this.st === 'dash')) this.breakOut(); }
     this.t += dt; this.inv -= dt; this.flash -= dt; this.ghost -= dt; if (this.lowT > 0) this.lowT--;
     const h = this.held, o = this.opp, g = this.grounded; let tgt = null, sp = .72;
     if (this.comboT > 0 && (this.comboT -= dt) <= 0) this.combo = 0;
@@ -113,7 +133,11 @@ class Fighter {
       }
     }
     if (this.rushT > 0 && (this.rushT -= dt) <= 0) this.vx *= .15;
-    const wide = Game.phase === 'cine' || Game.phase === 'over' ? 90 : 0; if (!this.fix) this.x = clamp(this.x, 24 - wide, SW - 24 + wide);
+    const wide = Game.phase === 'cine' || Game.phase === 'over' ? 90 : 0; if (!this.fix) {
+      const x = clamp(this.x, 24 - wide, SW - 24 + wide), lost = this.x - x; this.x = x;
+      // ściana zatrzymała trafionego lub blokującego: o tyle samo cofa się ten, kto uderzył z bliska
+      if (lost && this.shoved && (this.st === 'hit' || this.st === 'guard') && lost * (x - o.x) > 0 && !o.fix) o.x = clamp(o.x - lost, 24, SW - 24);
+    }
     this.J = solve(this.pose);
     for (const q of this.ghosts) q.a -= .035 * dt; while (this.ghosts.length && this.ghosts[0].a <= 0) this.pool.push(this.ghosts.shift().cv);
     if (this.ghost > 0) { this.gt = (this.gt || 0) + dt; if (this.gt > 2.4) { this.gt = 0; this.addGhost(); } }
@@ -253,6 +277,7 @@ class Fighter {
   think() {
     const a = this.ai, o = this.opp, L = Game.demo ? 1 : Game.cfg.lvl[this.side], d = abs(o.x - this.x), fw = o.x > this.x ? 'r' : 'l', bk = fw === 'r' ? 'l' : 'r', out = {};
     if (Game.phase === 'finish') { if (!this.doomed) { a.f = (a.f || 0) + 1; if (a.f > 70) { a.f = 0; return chance(.5) ? { S: 1 } : { H: 1 }; } } return {}; }
+    if (!PINNED[this.st]) a.esc = 0; else if (!a.esc && this.power >= BREAK_COST && this.power < 100 && o.combo >= 2 && (this.x < 90 || this.x > SW - 90)) { a.esc = 1; if (chance([.1, .25, .45][L])) return { B: 1, D: 1 }; } // bot w rogu
     const threat = (o.st === 'attack' && d < 88 && o.t < (o.mv.hits ? o.mv.hits[0].e : 20)) || Game.shots.some(s => s.own !== this && abs(s.x - this.x) < 60 && (s.vx > 0) === (this.x > s.x));
     if (threat && !a.seen) { a.seen = 1; if (chance([.22, .5, .78][L])) { a.held = chance(.85) ? { B: 1 } : { D: 1, [bk]: 1 }; a.t = irnd(12, 26); a.w = [9, 4, 1][L]; } } if (!threat) a.seen = 0;
     if (a.w > 0) { a.w--; return {}; }
