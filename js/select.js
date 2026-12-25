@@ -3,6 +3,9 @@
 const SHORT = { kbA: 'KLAWIATURA', pad0: 'PAD 1', pad1: 'PAD 2', cpu: 'BOT' };
 const KEYHINT = { kbA: 'CIOSY: F G H  R T Y', pad0: 'CIOSY: X Y B  LB RB A', pad1: 'CIOSY: X Y B  LB RB A', cpu: 'STERUJE KOMPUTER' };
 const LEVELS = ['ŁATWY', 'NORMALNY', 'TRUDNY'], LVCOL = [col('#6fe07a'), col('#ffc83a'), col('#ff5040')];
+// klawiatura ekranowa do wpisania nazwy padem; ostatni rząd to trzy szerokie klawisze: [od kolumny, ile kolumn, napis, przycisk pada, kolor]
+const VKEYS = ['1234567890', 'QWERTYUIOP', 'ASDFGHJKL-', 'ZXCVBNM.!?', 'ĄĆĘŁŃÓŚŹŻ+'];
+const VACT = [[0, 3, 'SPACJA', 'Y', 'H'], [3, 3, 'USUŃ', 'X', 'L'], [6, 4, 'OK', 'START', '']];
 const Sel = {
   row: [0, 0], ready: [false, false], go: 0, prev: {}, boxes: [], foc: {}, last: {}, want: [0, 0], edit: null,
 
@@ -47,16 +50,37 @@ const Sel = {
     if (R[this.row[i]] !== 'go') { if (this.row[i] < R.length - 1) { this.row[i]++; Snd.play('move'); } return; }
     for (const j of v[1 - i] === 'cpu' ? [i, 1 - i] : [i]) { this.ready[j] = true; const f = Game.f[j]; this.cheer(f); f.elec ? Cine.tipBolt(f) : Cine.jets(f, 12); } Snd.play('ok'); this.go = 0;
   },
-  // ── zmiana nazwy: pisanie z klawiatury albo literowanie padem ──
-  rename(i, d) { const n = Game.cfg.names[i], pad = !!d && d.startsWith('pad'); this.edit = { i, d, pad, buf: n === 'GRACZ ' + (i + 1) ? (pad ? 'A' : '') : n }; Snd.play('move'); },
+  // ── zmiana nazwy: pisanie z klawiatury albo klawiatura ekranowa dla pada ──
+  rename(i, d) { const n = Game.cfg.names[i], pad = !!d && d.startsWith('pad'); this.edit = { i, d, pad, buf: n === 'GRACZ ' + (i + 1) ? '' : n, r: 1, c: 0, hold: {}, fl: 0 }; Snd.play('move'); },
   typed(e) { // zdarzenie klawisza w trakcie edycji (AltGr = polskie litery)
     const E = this.edit, k = e.key; if (k === 'Enter') { if (!e.repeat) this.save(); } else if (k === 'Escape') { this.edit = null; Snd.play('move'); } else if (k === 'Backspace') E.buf = E.buf.slice(0, -1);
     else if (k.length === 1 && e.ctrlKey === e.altKey) { const u = k.toUpperCase(); if ((FONT[u] || u === ' ') && E.buf.length < 10) E.buf += u; }
   },
   save() { const E = this.edit; Game.cfg.names[E.i] = E.buf.trim() || 'GRACZ ' + (E.i + 1); this.edit = null; if (this.rows(E.i)[this.row[E.i]] === 'name') this.row[E.i]++; try { localStorage.setItem('pixelfight-nazwy', JSON.stringify(Game.cfg.names)); } catch (e) { } Snd.play('ok'); },
   padEdit(I) {
-    const E = this.edit, A = ' AĄBCĆDEĘFGHIJKLŁMNŃOÓPQRSŚTUVWXYZŹŻ0123456789-.!'; if (I.ok) return this.save(); if (I.back) { this.edit = null; return; }
-    if (I.u || I.d) { const n = max(0, E.buf.length - 1), c = A.indexOf(E.buf[n]); E.buf = E.buf.slice(0, n) + A[(max(0, c) + (I.d ? 1 : -1) + A.length) % A.length]; } if (I.r && E.buf.length < 10) E.buf += 'A'; if (I.l) E.buf = E.buf.slice(0, -1);
+    const E = this.edit; if (I.start) return this.save(); if (I.back) { this.edit = null; Snd.play('move'); return; }
+    if (I.u || I.d) E.r = (E.r + (I.d ? 1 : 5)) % 6;
+    if (I.l || I.r) E.c = E.r < 5 ? (E.c + (I.r ? 1 : 9)) % 10 : VACT[(this.vact(E.c) + (I.r ? 1 : 2)) % 3][0];
+    if (I.u || I.d || I.l || I.r) Snd.play('move');
+    if (I.L) this.erase(); else if (I.H) this.type(' '); else if (I.ok) this.press();
+  },
+  vact(c) { return c < 3 ? 0 : c < 6 ? 1 : 2; },
+  press() { const E = this.edit, a = this.vact(E.c); E.fl = 6; if (E.r < 5) this.type(VKEYS[E.r][E.c]); else if (a === 0) this.type(' '); else if (a === 1) this.erase(); else this.save(); },
+  type(ch) { const E = this.edit; if (E.buf.length >= 10) { Snd.play('deny'); return; } E.buf += ch; Snd.play('move'); },
+  erase() { const E = this.edit; if (!E.buf) return; E.buf = E.buf.slice(0, -1); Snd.play('move'); },
+  drawKeys(L) {
+    const E = this.edit, x = E.i ? 196 : 4, y = 93, w = 184, T = Game.time, S = Game.f[E.i].S; this.boxes = [{ x, y, w, h: 122 }];
+    L.rect(x, y, w, 122, BLACK); L.rect(x + 1, y + 1, w - 2, 120, S.trim[2]); L.rect(x + 2, y + 2, w - 4, 118, DARK);
+    text(L, 'NAZWA', x + 7, y + 8, GREY); L.rect(x + 42, y + 4, 135, 14, BLACK);
+    for (let i = 0; i < 10; i++) { const X = x + 50 + i * 12; if (E.buf[i]) text(L, E.buf[i], X, y + 8, GOLD[1]); if (i !== E.buf.length || floor(T / 16) & 1) L.rect(X, y + 16, 5, 1, i === E.buf.length ? GOLD[1] : col('#4a4478')); }
+    const key = (r, c, n, s, btn, k) => {
+      const on = E.r === r && (r < 5 ? E.c === c : this.vact(E.c) === this.vact(c)), X = x + 7 + c * 17, Y = y + 21 + r * 14, ww = n * 17 - 1; this.boxes.unshift({ r, c, x: X, y: Y, w: ww + 1, h: 14 });
+      L.rect(X, Y, ww, 13, on ? GOLD[0] : BLACK); L.rect(X + 1, Y + 1, ww - 2, 11, on ? (E.fl ? WHITE : GOLD[2]) : col('#2f2960')); const q = on ? BLACK : WHITE, o = on ? 0 : BLACK;
+      if (!btn) return text(L, s, X + ww / 2 + .5, Y + 3, q, 1, .5, o);
+      const bw = btn.length * 6 + 1; L.rect(X + 2, Y + 2, bw, 9, k ? Help.COL[k] : col('#b8b4d0')); text(L, btn, X + 3, Y + 3, BLACK, 1, 0, 0); text(L, s, X + 2 + bw + (ww - 4 - bw) / 2 + 1, Y + 3, q, 1, .5, o);
+    };
+    VKEYS.forEach((v, r) => [...v].forEach((s, c) => key(r, c, 1, s))); for (const [c, n, s, btn, k] of VACT) key(5, c, n, s, btn, k); if (E.fl) E.fl--;
+    const tip = (X, b, s, k) => { L.rect(X, y + 108, 9, 9, Help.COL[k]); text(L, b, X + 2, y + 109, BLACK, 1, 0, 0); text(L, s, X + 13, y + 109, GREY); }; tip(x + 27, 'A', 'WPISZ', 'U'); tip(x + 104, 'B', 'ANULUJ', 'S');
   },
   unready(i) { this.ready[i] = false; const f = Game.f[i]; f.gcT = f.mcT = 0; f.aura = 0; f.set_('move'); this.go = 0; },
   back(i) { if (this.go > 40) return; if (this.ready[i]) { this.unready(i); if (Game.cfg.dev[1 - i] === 'cpu' && this.ready[1 - i]) this.unready(1 - i); Snd.play('move'); } else this.quit(); },
@@ -89,7 +113,14 @@ const Sel = {
     if (I.ok) { if (bot && s !== own && this.row[s] === n - 1) { this.foc[d] = 0; this.row[own] = this.rows(own).length - 1; Snd.play('move'); } else this.confirm(s, d); }
   },
   tick() {
-    if (this.edit) { this.anim(); for (let n = 0; n < 2; n++) { const now = this.pad(n), was = this.prev['pad' + n] || {}, I = {}; for (const k of ['u', 'd', 'l', 'r', 'ok', 'back', 'any']) I[k] = now[k] && !was[k]; this.prev['pad' + n] = now; if (this.edit && this.edit.d === 'pad' + n) this.padEdit(I); } return; }
+    if (this.edit) {
+      this.anim(); for (let n = 0; n < 2; n++) {
+        const now = this.pad(n), was = this.prev['pad' + n] || {}, I = {}, E = this.edit; this.prev['pad' + n] = now; if (!E || E.d !== 'pad' + n) continue;
+        for (const k of ['u', 'd', 'l', 'r', 'L', 'H', 'ok', 'back', 'start']) I[k] = now[k] && !was[k];
+        for (const k of ['u', 'd', 'l', 'r', 'L']) { E.hold[k] = now[k] ? (E.hold[k] || 0) + 1 : 0; if (E.hold[k] > 20 && E.hold[k] % 5 === 0) I[k] = true; } // przytrzymanie powtarza
+        this.padEdit(I);
+      } return;
+    }
     const K = Keys.hit;
     this.anim();
     if (this.ready[0] && this.ready[1]) { if (++this.go > 62) { Game.newMatch(false); return; } } if (this.go > 40) return;
@@ -128,11 +159,12 @@ const Sel = {
         const v = r === 'who' ? (bot ? 'BOT' : 'GRACZ') : r === 'name' ? c.names[s] : r === 'ch' ? I.name : r === 'dev' ? SHORT[c.dev[s]] + (this.missing(s) ? ' (BRAK)' : '') : LEVELS[c.lvl[s]], k = r === 'lvl' ? LVCOL[c.lvl[s]] : on ? WHITE : col('#b8b4d0'); text(L, this.ready[s] ? v : r === 'name' ? v + (on ? ' •' : '') : `← ${v} →`, px + pw - 6, y, k, 1, 1);
         if (r === 'lvl') for (let q = 0; q < 3; q++) { L.rect(px + 77 + q * 6, y + 1, 5, 6, BLACK); L.rect(px + 78 + q * 6, y + 2, 3, 4, q <= c.lvl[s] ? k : col('#35305a')); }
       });
-      let ov = this.ready[s] ? (this.ready[1 - s] ? '' : 'CZEKA...') : bot && c.dev[1 - s] !== 'cpu' ? (this.want[s] > 1 ? 'DRUGI GRACZ: PODŁĄCZ PADA' : 'USTAW: ZEJDŹ NIŻEJ ↓') : KEYHINT[c.dev[s]]; if (bot && !rows.includes('go')) text(L, this.ready[s] ? 'BOT GOTOWY!' : 'STERUJE KOMPUTER', px + pw / 2, py + 48, this.ready[s] ? en[0] : GREY, 1, .5); const nm = act && rows[this.row[s]] === 'name'; if (this.edit && this.edit.i === s) ov = this.edit.pad ? '↑↓ LITERA → DALEJ  A = OK' : 'WPISZ NAZWĘ, ENTER = OK'; else if (nm) ov = 'OK = ZMIEŃ NAZWĘ'; const ms = this.missing(s); if (ms && !this.edit) ov = 'PAD ODŁĄCZONY, ZMIEŃ ← →'; text(L, ov, px + pw / 2, py + 62, (ms || this.want[s] > 1) && floor(T / 20) & 1 ? GOLD[1] : col('#8a84b0'), 1, .5);
+      let ov = this.ready[s] ? (this.ready[1 - s] ? '' : 'CZEKA...') : bot && c.dev[1 - s] !== 'cpu' ? (this.want[s] > 1 ? 'DRUGI GRACZ: PODŁĄCZ PADA' : 'USTAW: ZEJDŹ NIŻEJ ↓') : KEYHINT[c.dev[s]]; if (bot && !rows.includes('go')) text(L, this.ready[s] ? 'BOT GOTOWY!' : 'STERUJE KOMPUTER', px + pw / 2, py + 48, this.ready[s] ? en[0] : GREY, 1, .5); const nm = act && rows[this.row[s]] === 'name'; if (this.edit && this.edit.i === s) ov = 'WPISZ NAZWĘ, ENTER = OK'; else if (nm) ov = 'OK = ZMIEŃ NAZWĘ'; const ms = this.missing(s); if (ms && !this.edit) ov = 'PAD ODŁĄCZONY, ZMIEŃ ← →'; text(L, ov, px + pw / 2, py + 62, (ms || this.want[s] > 1) && floor(T / 20) & 1 ? GOLD[1] : col('#8a84b0'), 1, .5);
     }
     if (this.go) { if (this.go > 8) text(L, 'VS', 194, 84, [EN.fire[0], EN.fire[1], EN.fire[1], EN.fire[2], EN.fire[3]], this.go < 14 ? 8 : 6, .5); } else text(L, 'VS', 193, 92, GREY, 2, .5);
+    if (this.edit && this.edit.pad) this.drawKeys(L);
   },
   at(e) { const r = screen_.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H; const b = this.boxes.find(b => x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h); return b && { ...b, left: x - b.x < b.w * .62 }; },
-  hover(e) { const b = this.at(e); if (b && !this.edit && !this.ready[b.s]) this.row[b.s] = b.i; },
-  click(e) { const b = this.at(e); if (this.edit) { this.save(); return; } if (!b || this.go > 40) return; if (this.ready[b.s]) return this.back(b.s); this.row[b.s] = b.i; if (this.rows(b.s)[b.i] === 'go' || this.rows(b.s)[b.i] === 'name') this.confirm(b.s); else this.change(b.s, b.left ? -1 : 1); }
+  hover(e) { const b = this.at(e), E = this.edit; if (E && E.pad && b && b.r !== undefined) { E.r = b.r; E.c = b.c; } if (b && !E && !this.ready[b.s]) this.row[b.s] = b.i; },
+  click(e) { const b = this.at(e); if (this.edit) { if (!this.edit.pad || !b) this.save(); else if (b.r !== undefined) { this.edit.r = b.r; this.edit.c = b.c; this.press(); } return; } if (!b || this.go > 40) return; if (this.ready[b.s]) return this.back(b.s); this.row[b.s] = b.i; if (this.rows(b.s)[b.i] === 'go' || this.rows(b.s)[b.i] === 'name') this.confirm(b.s); else this.change(b.s, b.left ? -1 : 1); }
 };
