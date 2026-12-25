@@ -89,7 +89,7 @@ class Fighter {
     this.t += dt; this.inv -= dt; this.flash -= dt; this.ghost -= dt; if (this.lowT > 0) this.lowT--;
     const h = this.held, o = this.opp, g = this.grounded; let tgt = null, sp = .72;
     if (this.comboT > 0 && (this.comboT -= dt) <= 0) this.combo = 0;
-    if (Game.phase === 'fight') this.power = min(100, this.power + .045 * dt); const full = this.power >= 100; if (full && !this.full) Snd.play('ready', this.char); this.full = full;
+    if (Game.phase === 'fight') this.power = min(100, this.power + .045 * MAGIC[this.info.stat[2]] * dt); const full = this.power >= 100; if (full && !this.full) Snd.play('ready', this.char); this.full = full;
     if (this.st !== 'block' && this.st !== 'stun') this.guard = min(100, this.guard + .28 * dt);
     this.blockT += dt;
     if (FREE[this.st] && g) this.face = o.x >= this.x ? 1 : -1;

@@ -118,10 +118,12 @@ for (const c of ['vaelis', 'nekros', 'ankhar', 'kage', 'morgrath']) MOVES[c + 'V
   trail: [7, 15], ev: [[12, f => Cine.surge(f)]], hits: [{ s: 13, e: 36, grow: 21, x: [-110, 300], y: [-46, 4], dmg: MOVES[c + 'U'].hits[0].dmg, st: 40, kb: 7, vy: -6.5, kd: 1, big: 1, ult: 2, gd: 100, el: 1 }]
 };
 for (const c of ['vaelis', 'nekros', 'ankhar', 'kage', 'morgrath']) MOVES[c + 'W'] = { ...MOVES[c + 'V'], hits: [{ ...MOVES[c + 'V'].hits[0], ult: 3 }] };
+// stat = paski siła / szybkość / magia na ekranie wyboru; magia (trzecia liczba) działa naprawdę: ustala, jak szybko sama ładuje się moc
+const MAGIC = [0, .8, .87, .93, 1, 1.08];
 const CHARS = {
-  ankhar: { name: 'ANKHAR', title: 'STRAŻNIK PIASKÓW', el: 'sand', stat: [4, 3, 5], spd: 1.02, pw: 1, ult: ['GNIEW PUSTYNI', 'OKO SŁOŃCA', 'PIĘŚCI ANUBISA'], fin: ['WAGA DUSZ', 'GROBOWIEC'] },
-  vaelis: { name: 'VAELIS', title: 'RYCERZ BURZY', el: 'bolt', stat: [3, 5, 4], spd: 1.12, pw: .95, ult: ['GROM OSTATECZNY', 'SMOK BURZY', 'PRĘDKOŚĆ GROMU'], fin: ['SĄD BURZY', 'TYSIĄC CIĘĆ'] },
-  kage: { name: 'KAGE', title: 'OSTRZE ZMIERZCHU', el: 'petal', stat: [2, 5, 5], spd: 1.16, pw: .94, ult: ['TANIEC OSTRZY', 'DESZCZ OSTRZY', 'DZIEWIĘĆ OGONÓW'], fin: ['KWIAT WIŚNI', 'KSIĘŻYC CIENI'] },
+  ankhar: { name: 'ANKHAR', title: 'STRAŻNIK PIASKÓW', el: 'sand', stat: [4, 3, 3], spd: 1.02, pw: 1, ult: ['GNIEW PUSTYNI', 'OKO SŁOŃCA', 'PIĘŚCI ANUBISA'], fin: ['WAGA DUSZ', 'GROBOWIEC'] },
+  vaelis: { name: 'VAELIS', title: 'RYCERZ BURZY', el: 'bolt', stat: [3, 5, 5], spd: 1.12, pw: .95, ult: ['GROM OSTATECZNY', 'SMOK BURZY', 'PRĘDKOŚĆ GROMU'], fin: ['SĄD BURZY', 'TYSIĄC CIĘĆ'] },
+  kage: { name: 'KAGE', title: 'OSTRZE ZMIERZCHU', el: 'petal', stat: [2, 5, 4], spd: 1.16, pw: .94, ult: ['TANIEC OSTRZY', 'DESZCZ OSTRZY', 'DZIEWIĘĆ OGONÓW'], fin: ['KWIAT WIŚNI', 'KSIĘŻYC CIENI'] },
   nekros: { name: 'NEKROS', title: 'ŻNIWIARZ DUSZ', el: 'soul', stat: [3, 4, 5], spd: 1.04, pw: .98, ult: ['OSTATNIE ŻNIWA', 'KRÓL UMARŁYCH', 'DZIKI GON'], fin: ['WYRWANA DUSZA', 'BRAMA OTCHŁANI'] },
   morgrath: { name: 'MORGRATH', title: 'WŁADCA POŻOGI', el: 'fire', stat: [5, 3, 4], spd: .98, pw: 1.08, ult: ['PIEKIELNY WYROK', 'UPADEK GWIAZDY', 'LOT FENIKSA'], fin: ['SERCE POŻOGI', 'GNIEW ZAĆMIENIA'] }
 };

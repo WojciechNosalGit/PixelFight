@@ -38,7 +38,8 @@ Każda postać ma w kodzie i w plikach dźwiękowych tę samą nazwę co w grze,
 | Broń | miecz | kosa | włócznia | katana | ognisty miecz |
 | Mnożnik siły (`pw`) | 0,95 | 0,98 | 1,00 | 0,94 | 1,08 |
 | Mnożnik chodu (`spd`) | 1,12 | 1,04 | 1,02 | 1,16 | 0,98 |
-| Paski na ekranie wyboru (siła / szybkość / magia) | 3 / 5 / 4 | 3 / 4 / 5 | 4 / 3 / 5 | 2 / 5 / 5 | 5 / 3 / 4 |
+| Paski na ekranie wyboru (siła / szybkość / magia) | 3 / 5 / 5 | 3 / 4 / 5 | 4 / 3 / 3 | 2 / 5 / 4 | 5 / 3 / 4 |
+| Samoczynne ładowanie mocy (z paska magii) | ×1,08 | ×1,08 | ×0,93 | ×1,00 | ×1,00 |
 | Moc: sam przycisk | fala błyskawic | wracająca kosa | trąba piaskowa | trzy shurikeny | kula ognia |
 | Moc: do przodu | szarża z pchnięciem | teleport za plecy | przejście pod piaskiem | szarża z opóźnionym cięciem | szarża z wybuchem |
 | Moc: w dół | wybuch wokół siebie | ręce z ziemi, leczą | ruchome piaski | kontra | słupy ognia |
@@ -50,7 +51,7 @@ Każda postać ma w kodzie i w plikach dźwiękowych tę samą nazwę co w grze,
 | Finisher 1 | Sąd Burzy | Wyrwana Dusza | Waga Dusz | Kwiat Wiśni | Serce Pożogi |
 | Finisher 2 | Tysiąc Cięć | Brama Otchłani | Grobowiec | Księżyc Cieni | Gniew Zaćmienia |
 
-Paski na ekranie wyboru to tylko obrazek. O prawdziwej sile i szybkości decydują `pw` i `spd`.
+Pasek magii działa naprawdę: im wyższy, tym szybciej moc ładuje się sama (tabela `MAGIC` w `js/moves.js`). Paski siły i szybkości to tylko obrazek, a o prawdziwych wartościach decydują `pw` i `spd`.
 
 ---
 
@@ -142,7 +143,7 @@ Wszystkie postacie mają ten sam zestaw. Różnią się siłą, a Nekros i Ankha
 ### 3.5. Moc i superatak
 
 - Walkę zaczyna się z 30 mocy na 100. Moc przechodzi do następnej rundy.
-- Moc rośnie sama (ok. 2,7 na sekundę), za zadane i otrzymane obrażenia, za parady i starcia.
+- Moc rośnie sama (ok. 2,7 na sekundę, przy magii 5 o 8% szybciej, przy magii 3 o 7% wolniej), za zadane i otrzymane obrażenia, za parady i starcia.
 - Każda postać ma pięć mocy: sam przycisk, do przodu (w stronę rywala), do tyłu, w dół i w skoku.
 - Moc specjalna kosztuje 20, superatak wymaga pełnego paska i zużywa go całego.
 - Każda postać ma trzy superataki. Gra losuje je z puli: wylosowany odpada, następny jest losowany z pozostałych, a gdy pula się skończy, wszystko zaczyna się od nowa. Każdy gracz ma własną pulę, osobną dla każdej postaci. Pula przechodzi do kolejnych rund i meczów, a odświeżenie strony ją zeruje. Wszystkie trzy zadają tyle samo obrażeń.
