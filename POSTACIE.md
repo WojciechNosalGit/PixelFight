@@ -70,7 +70,7 @@ Paski na ekranie wyboru to tylko obrazek. O prawdziwej sile i szybkości decyduj
 | Cios ciężki | G | Y |
 | Moc specjalna | H | B |
 | Blok | R | LB |
-| Unik | T lub 2× kierunek | RB lub 2× kierunek |
+| Unik | T | RB |
 | Superatak | Y | A |
 | Pauza | Esc | Start |
 

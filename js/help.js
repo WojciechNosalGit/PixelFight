@@ -9,7 +9,7 @@ const Help = {
   NAME: { L: 'LEKKI', H: 'CIĘŻKI', S: 'MOC', B: 'BLOK', D: 'UNIK', U: 'SUPERATAK' },
   // przyciski po kolei; + = razem, / = albo; reszta to zwykły tekst
   LISTS: [['CIOSY I KOMBINACJE', [['SERIA CIOSÓW', 'L L L'], ['SERIA Z MOCĄ', 'L L L S'], ['PODCIĘCIE', 'd + H'], ['PODBICIE W GÓRĘ', 'd + L'], ['COMBO W POWIETRZU', 'd + L u L S'], ['CIOS W SKOKU', 'u L'], ['UDERZENIE O ZIEMIĘ', 'u H'], ['FINISHER 1 / 2', 'S / H']]],
-    ['MOCE I OBRONA', [['MOC', 'S'], ['MOC DO PRZODU', 'f + S'], ['MOC W DÓŁ', 'd + S'], ['MOC W SKOKU', 'u S'], ['SUPERATAK (PEŁNY PASEK)', 'U'], ['BLOK (TRZYMAJ)', 'B'], ['PARADA (TUŻ PRZED CIOSEM)', 'B'], ['UNIK', 'D / 2X f']]]],
+    ['MOCE I OBRONA', [['MOC', 'S'], ['MOC W STRONĘ WROGA', 'f + S'], ['MOC W DÓŁ', 'd + S'], ['MOC W SKOKU', 'u S'], ['SUPERATAK (PEŁNY PASEK)', 'U'], ['BLOK (TRZYMAJ)', 'B'], ['PARADA (TUŻ PRZED CIOSEM)', 'B'], ['UNIK', 'D']]]],
 
   open(from, src) { this.tab = src && src.startsWith('pad') ? 1 : 0; Game.back = from; Game.mode = 'help'; },
   close() { Game.mode = Game.back; Snd.play('ok', '', 1); },
