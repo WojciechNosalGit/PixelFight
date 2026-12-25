@@ -96,6 +96,22 @@ Object.assign(MOVES, {
   ankharA: { dur: 40, sp: 1, air: 1, hover: 24, keys: [[8, P({ ln: -.2, wx: 2, wy: -18, sw: -1.5, ox: 7, oy: -16 }, AIR)], [14, P({ ln: .4, wx: 15, wy: 5, sw: .9, ox: 14, oy: 8 }, AIR), 'in'], [40, AIR]], trail: [8, 17], ev: [[13, f => Game.spears(f)]] },
   ankharU: { ...MOVES.morgrathU, ev: [[2, CHARGE], [14, f => Game.dune(f)]], hits: [{ ...MOVES.morgrathU.hits[0], dmg: 31 }] }
 });
+// ── Moc do tyłu (<nazwa>B) ──
+Object.assign(MOVES, {
+  // Wznoszący Grom: wyskok z cięciem w górę; po trafieniu można bić dalej w powietrzu, po pudle twarde lądowanie
+  vaelisB: { dur: 90, sp: 1, rise: 1, keys: [[7, P({ hy: -11, ln: .6, wx: -6, wy: 13, sw: 2.3, sl: .7, ox: 9, oy: 6 }, CR)], [13, P({ hx: 3, hy: -27, ln: -.15, hd: -.35, fx: 7, fy: -10, fa: .4, bx: -5, by: -1, ba: .8, wx: 9, wy: -18, sw: -1.45, ox: -9, oy: 9 }), 'in'], [30, P({ hx: 2, hy: -27, ln: -.2, hd: -.3, fx: 7, fy: -8, fa: .4, bx: -6, by: -2, ba: .7, wx: 4, wy: -19, sw: -1.8, ox: -9, oy: 8 })], [60, POSE.fall]], trail: [7, 22],
+    ev: [[8, f => { f.vy = -8.8; f.y = -.1; f.vx = f.face * 1.8; f.airDash = 0; f.ghost = 20; Snd.play('rise'); Fx.crack(f.x, f.S.en, 36); Fx.debris(f.x, GROUND, 10, 5); Fx.ring(f.x, GROUND, f.S.en, 56, 16, .25); Game.shake(5); }], ...[9, 13, 17].map((t, i) => [t, f => { const x = f.x + f.face * 16; Fx.bolt(x + rnd(-10, 10), GROUND, x + rnd(-14, 14), f.gx - 100, f.S.en, 12, i ? 1 : 2); Fx.bolt(x - 16, GROUND, x + 16, f.gx - 60, f.S.en, 9, .8); Fx.ring(x, f.gx - 30, f.S.en, 34, 12, .3); }]), [27, f => { if (f.landedHit && f.opp.st === 'launched') f.set_('air'); }]],
+    hits: [{ s: 8, e: 24, x: [-12, 46], y: [-96, 4], dmg: 10, st: 34, kb: 1.4, vy: -8.6, kd: 1, big: 1, el: 1, gd: 20 }] },
+  // Głodna Dusza: duch sam goni rywala
+  nekrosB: { dur: 40, sp: 1, keys: [[10, P({ hx: -3, hy: -19, ln: -.1, wx: -9, wy: 6, sw: 2.7, ox: 2, oy: 12 })], [17, P({ hx: 2, hy: -23, ln: 0, hd: -.15, fx: 11, bx: -11, wx: -11, wy: 5, sw: 2.6, ox: 17, oy: -10 }), 'in'], [28, P({ hx: 2, hy: -23, ln: 0, hd: -.15, fx: 11, bx: -11, wx: -11, wy: 5, sw: 2.6, ox: 17, oy: -11 })], [40, STANCE]], ev: [[16, f => Game.hunter(f)]] },
+  // Bicz Pustyni: grow = bicz się rozwija, pull = szarpnięcie pod włócznię
+  ankharB: { dur: 46, sp: 1, whip: 1, keys: [[10, P({ hx: -4, hy: -20, ln: -.25, wx: -11, wy: 5, sw: 2.7, ox: -12, oy: -10 })], [15, P({ hx: 5, hy: -18, ln: .4, hd: -.15, fx: 16, bx: -13, wx: -11, wy: 6, sw: 2.6, ox: 20, oy: 0 }), 'in'], [23, P({ hx: 5, hy: -18, ln: .4, hd: -.15, fx: 16, bx: -13, wx: -11, wy: 6, sw: 2.6, ox: 20, oy: 1 })], [31, P({ hx: -4, hy: -18, ln: -.2, fx: 12, bx: -13, wx: -9, wy: 5, sw: 2.6, ox: 3, oy: 4 })], [46, STANCE]],
+    ev: [[11, f => { Snd.play('whip'); Fx.sand(f.x + f.face * 16, f.gx - 34, 16, f.S.en, 3, 1); }]], hits: [{ s: 14, e: 23, grow: 8, x: [8, 250], y: [-48, -20], dmg: 5.5, st: 38, kb: 0, el: 1, pull: 1, gd: 16 }] },
+  // Klon Cienia: odskok, a w miejscu Kage zostaje klon
+  kageB: { dur: 34, sp: 1, keys: [[4, IAI], [9, P({ hx: -4, hy: -24, ln: -.25, hd: .15, fx: 9, fy: -6, bx: -10, by: -3, wx: -7, wy: 8, sw: 2.7, ox: 14, oy: -4 }), 'in'], [20, POSE.bdash], [34, STANCE]], ev: [[4, f => { Game.clone(f); f.vy = -3.7; f.y = -.1; f.vx = -f.face * 5.6; f.ghost = 14; f.inv = 8; }]] },
+  // Żarowa Bomba: rzut łukiem, wybuch po chwili
+  morgrathB: { dur: 42, sp: 1, keys: [[11, P({ hx: -5, hy: -19, ln: -.3, hd: .1, wx: -9, wy: 9, sw: 2.6, ox: -13, oy: -9 })], [16, P({ hx: 5, hy: -19, ln: .35, fx: 15, bx: -12, wx: -10, wy: 9, sw: 2.6, ox: 18, oy: -11 }), 'in'], [26, P({ hx: 5, hy: -19, ln: .35, fx: 15, bx: -12, wx: -10, wy: 9, sw: 2.6, ox: 18, oy: -4 })], [42, STANCE]], ev: [[15, f => Game.lob(f)]] }
+});
 // ── Drugi (<nazwa>V) i trzeci (<nazwa>W) superatak: ta sama fala mocy po ziemi, inna scena po trafieniu (ults.js, ults3.js) ──
 for (const c of ['vaelis', 'nekros', 'ankhar', 'kage', 'morgrath']) MOVES[c + 'V'] = {
   dur: 60, ult: 1, sp: 1, keys: [[7, P({ hx: -4, hy: -24, ln: -.25, wx: 1, wy: -18, sw: -1.8, ox: 6, oy: -15 })], [12, P({ hx: 5, hy: -13, ln: .6, hd: -.2, fx: 15, bx: -14, wx: 13, wy: 10, sw: 1.3, sl: .6, ox: 14, oy: 9 }), 'in'], [40, P({ hx: 5, hy: -13, ln: .55, hd: -.2, fx: 15, bx: -14, wx: 13, wy: 10, sw: 1.3, sl: .6, ox: 14, oy: 9 })], [60, STANCE]],

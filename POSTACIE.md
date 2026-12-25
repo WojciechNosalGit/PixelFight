@@ -43,6 +43,7 @@ Każda postać ma w kodzie i w plikach dźwiękowych tę samą nazwę co w grze,
 | Moc: do przodu | szarża z pchnięciem | teleport za plecy | przejście pod piaskiem | szarża z opóźnionym cięciem | szarża z wybuchem |
 | Moc: w dół | wybuch wokół siebie | ręce z ziemi, leczą | ruchome piaski | kontra | słupy ognia |
 | Moc: w powietrzu | piorun z nieba | wirująca kosa | trzy włócznie z góry | shurikeny w dół | nurkowanie |
+| Moc: do tyłu | wyskok z cięciem w górę | duch, który goni rywala | bicz, który przyciąga | odskok i klon-pułapka | bomba rzucana łukiem |
 | Superatak 1 | Grom Ostateczny | Ostatnie Żniwa | Gniew Pustyni | Taniec Ostrzy | Piekielny Wyrok |
 | Superatak 2 | Smok Burzy | Król Umarłych | Oko Słońca | Deszcz Ostrzy | Upadek Gwiazdy |
 | Superatak 3 | Prędkość Gromu | Dziki Gon | Pięści Anubisa | Dziewięć Ogonów | Lot Feniksa |
@@ -142,6 +143,7 @@ Wszystkie postacie mają ten sam zestaw. Różnią się siłą, a Nekros i Ankha
 
 - Walkę zaczyna się z 30 mocy na 100. Moc przechodzi do następnej rundy.
 - Moc rośnie sama (ok. 2,7 na sekundę), za zadane i otrzymane obrażenia, za parady i starcia.
+- Każda postać ma pięć mocy: sam przycisk, do przodu (w stronę rywala), do tyłu, w dół i w skoku.
 - Moc specjalna kosztuje 20, superatak wymaga pełnego paska i zużywa go całego.
 - Każda postać ma trzy superataki. Gra losuje je z puli: wylosowany odpada, następny jest losowany z pozostałych, a gdy pula się skończy, wszystko zaczyna się od nowa. Każdy gracz ma własną pulę, osobną dla każdej postaci. Pula przechodzi do kolejnych rund i meczów, a odświeżenie strony ją zeruje. Wszystkie trzy zadają tyle samo obrażeń.
 - **Superatak 1** to szarża lub cios z bliska i pięć czarnych kadrów z cięciem.
@@ -215,6 +217,7 @@ W rozpiskach postaci te cztery momenty są pominięte.
 | Szarża (do przodu) | `vaelisF` | 9,6 | 11 / 42 | Błyskawiczne pchnięcie przez pół ekranu, przebiega przez rywala |
 | Wybuch gromu (w dół) | `vaelisD`, `Game.nova` | 10,5 | 16 / 48 | Pioruny dookoła, trafia z obu stron |
 | Piorun z nieba (w powietrzu) | `vaelisA`, `Game.skyBolt` | 9,6 | 28 / 40 | Zawisa w locie, piorun uderza tam, gdzie zmierza rywal |
+| Wznoszący Grom (do tyłu) | `vaelisB` | 8,7 | 8 / do ziemi | Wyskakuje z cięciem w górę i wybija rywala. Po trafieniu można bić dalej w powietrzu, po pudle ląduje ciężko i jest odsłonięty |
 
 | Moc | Na starcie | W trakcie | Przy trafieniu |
 |---|---|---|---|
@@ -222,6 +225,7 @@ W rozpiskach postaci te cztery momenty są pominięte.
 | Szarża | `zamach-ciezki-vaelis` + `prad` | `unik` + `szarza-blyskawic` | `prad` + `trafienie-ciezkie` + `ostrze-vaelis` |
 | Wybuch gromu | `zamach-ciezki-vaelis` + `prad` | `krag-gromow` + `piorun` (ciszej) | `prad` + `trafienie-ciezkie` + `ostrze-vaelis` |
 | Piorun z nieba | `zamach-ciezki-vaelis` + `prad` | `piorun` | `prad` + `trafienie-ciezkie` + `ostrze-vaelis` |
+| Wznoszący Grom | `zamach-ciezki-vaelis` + `prad` | `wznoszacy-grom` | `prad` + `trafienie-ciezkie` + `ostrze-vaelis` |
 
 ### Superatak 1: Grom Ostateczny (`vaelisU`)
 
@@ -302,6 +306,7 @@ Fala po ziemi i szybka scena w ruchu, 26,2 obrażeń.
 | Teleport (do przodu) | `nekrosF` | 9,9 | 21 / 50 | Znika na 9 klatek i tnie zza pleców rywala. Znikniętego nie da się trafić |
 | Ręce z ziemi (w dół) | `nekrosD`, `Game.hands` | 9,0 | 36 / 46 | Chwyta rywala z dowolnej odległości i leczy Nekrosa o 60% obrażeń (5,4) |
 | Wirująca kosa (w powietrzu) | `nekrosA` | 9,9 | 7 / 40 | Obrót z kosą w locie, trafia z obu stron |
+| Głodna Dusza (do tyłu) | `nekrosB`, `Game.hunter` | 6,3 | 16 / 40 | Duch sam goni rywala przez ok. 3 sekundy. Można go zablokować, odbić paradą albo rozbić ciosem lub pociskiem. Naraz tylko jeden |
 
 | Moc | Na starcie | W trakcie | Przy trafieniu |
 |---|---|---|---|
@@ -309,6 +314,7 @@ Fala po ziemi i szybka scena w ruchu, 26,2 obrażeń.
 | Teleport | `zamach-ciezki-nekros` + `dusza` | `teleport` (zniknięcie), `dusza` (pojawienie się) | `dusza` + `trafienie-ciezkie` + `ostrze-nekros` |
 | Ręce z ziemi | `zamach-ciezki-nekros` + `dusza` | `rece-z-ziemi` (wezwanie), potem `dusza` + `wybuch` + `wybuch-bas` | `dusza` + `trafienie-ciezkie` + `ostrze-nekros` |
 | Wirująca kosa | `zamach-ciezki-nekros` + `dusza` | `wirujaca-kosa` | `dusza` + `trafienie-ciezkie` + `ostrze-nekros` |
+| Głodna Dusza | `zamach-ciezki-nekros` + `dusza` | `glodna-dusza` | `dusza` + `trafienie-ciezkie` + `ostrze-nekros` + `ugryzienie-duszy` |
 
 ### Superatak 1: Ostatnie Żniwa (`nekrosU`)
 
@@ -389,6 +395,7 @@ Fala po ziemi i szybka scena w ruchu, 27,0 obrażeń.
 | Przejście pod piaskiem (do przodu) | `ankharF` | 10,1 | 19 / 50 | Znika na 12 klatek, wyskakuje przy rywalu i wybija go w górę. Ukrytego nie da się trafić |
 | Ruchome piaski (w dół) | `ankharD`, `Game.quicksand` | 5,5 | 38 / 44 | Unieruchamia na 56 klatek (ok. 0,9 s) z dowolnej odległości |
 | Włócznie z nieba (w powietrzu) | `ankharA`, `Game.spears` | 9,2 | 26 / 40 | Trzy włócznie wokół rywala, jedna po drugiej; trafić może tylko jedna |
+| Bicz Pustyni (do tyłu) | `ankharB` | 5,1 | 14 / 46 | Sięga 250 pikseli i przyciąga rywala pod włócznię; zdąży się go trafić serią. Można go przeskoczyć |
 
 | Moc | Na starcie | W trakcie | Przy trafieniu |
 |---|---|---|---|
@@ -396,6 +403,7 @@ Fala po ziemi i szybka scena w ruchu, 27,0 obrażeń.
 | Przejście pod piaskiem | `zamach-ciezki-ankhar` + `piasek` | `unik` (zanurzenie), `piasek` (wynurzenie) | `piasek` + `trafienie-ciezkie` + `ostrze-ankhar` |
 | Ruchome piaski | `zamach-ciezki-ankhar` + `piasek` | `piasek` | `piasek` + `trafienie-lekkie` + `ostrze-ankhar` |
 | Włócznie z nieba | `zamach-ciezki-ankhar` + `piasek` | 3× `wlocznia-z-piasku` | `piasek` + `trafienie-ciezkie` + `ostrze-ankhar` |
+| Bicz Pustyni | `zamach-ciezki-ankhar` + `piasek` | `bicz-pustyni` | `piasek` + `trafienie-lekkie` + `ostrze-ankhar` |
 
 ### Superatak 1: Gniew Pustyni (`ankharU`, `Game.dune`)
 
@@ -477,12 +485,14 @@ Fala po ziemi i szybka scena w ruchu, 28,5 obrażeń.
 | Iaido (do przodu) | `kageF` | 9,6 (2,6 + 7,0) | 9 / 48 | Błyskawiczne przejście przez rywala, prawdziwe cięcie dochodzi po chwili |
 | Kontra (w dół) | `kageD`, potem `kageC` | 11,2 | 3 / 44 | Od 3. do 30. klatki przyjmuje cios, znika i tnie zza pleców. Nie działa na superatak |
 | Shurikeny z góry (w powietrzu) | `kageA`, `Game.stars` | 9,4 za trzy | 11 / 36 | Zawisa i rzuca trzy shurikeny skośnie w dół |
+| Klon Cienia (do tyłu) | `kageB`, `Game.clone` | 6,9 | 4 / 34 | Odskakuje i zostawia klona na 2 sekundy. Kto go dotknie lub uderzy z bliska, obrywa serią cięć. Pociski przelatują przez klona, a superatak go zdmuchuje. Naraz tylko jeden |
 
 | Moc | Na starcie | W trakcie | Przy trafieniu |
 |---|---|---|---|
 | Shurikeny (obie wersje) | `zamach-ciezki-kage` + `ciecie` | `shurikeny` (rzut) | każdy: `ciecie` + `trafienie-lekkie` + `ostrze-kage` |
 | Iaido | `zamach-ciezki-kage` + `ciecie` | `unik` + `iaido` | najpierw `ciecie` + `trafienie-lekkie` + `ostrze-kage`, po chwili `ciecie` + `trafienie-ciezkie` + `ostrze-kage` |
 | Kontra | `zamach-ciezki-kage` + `ciecie` | `kontra` (przyjęcie pozycji), `parada` (przyjęcie ciosu), `zamach-ciezki-kage` + `ciecie` (odpowiedź) | `ciecie` + `trafienie-ciezkie` + `ostrze-kage` |
+| Klon Cienia | `zamach-ciezki-kage` + `ciecie` | `klon-cienia` (odskok), `ciecia-klona` (wybuch klona) | `ciecie` + `trafienie-ciezkie` + `ostrze-kage` |
 
 ### Superatak 1: Taniec Ostrzy (`kageU`)
 
@@ -559,6 +569,7 @@ Fala po ziemi i szybka scena w ruchu, 25,9 obrażeń.
 | Ognista szarża (do przodu) | `morgrathF` | 12,9 | 14 / 46 | Doskok z zamachem i wybuchem, najmocniej odrzuca |
 | Słupy ognia (w dół) | `morgrathD`, `Game.pillars` | 10,9 | 20 / 54 | Cztery słupy idą po ziemi do przodu; trafić może tylko jeden |
 | Nurkowanie (w powietrzu) | `morgrathA` | 11,9 | 9 / do ziemi | Spada skośnie na rywala i wybucha przy lądowaniu |
+| Żarowa Bomba (do tyłu) | `morgrathB`, `Game.lob` | 7,0 | 15 / 42 | Leci łukiem nad pociskami w miejsce, gdzie stoi rywal (90–220 pikseli), i wybucha ok. 0,4 s po upadku. Można ją zablokować albo odejść |
 
 | Moc | Na starcie | W trakcie | Przy trafieniu |
 |---|---|---|---|
@@ -566,6 +577,7 @@ Fala po ziemi i szybka scena w ruchu, 25,9 obrażeń.
 | Ognista szarża | `zamach-ciezki-morgrath` + `ogien` | `unik` + `ognista-szarza`, potem `wybuch` + `wybuch-bas` | `ogien` + `trafienie-ciezkie` + `ostrze-morgrath` |
 | Słupy ognia | `zamach-ciezki-morgrath` + `ogien` | `wybuch` + `wybuch-bas`, potem 4× `slup-ognia` | `ogien` + `trafienie-ciezkie` + `ostrze-morgrath` |
 | Nurkowanie | `zamach-ciezki-morgrath` + `ogien` | `nurkowanie`, potem `wybuch` + `wybuch-bas` (lądowanie) | `ogien` + `trafienie-ciezkie` + `ostrze-morgrath` |
+| Żarowa Bomba | `zamach-ciezki-morgrath` + `ogien` | `rzut-bomby`, `ladowanie` (upadek), `zarowa-bomba` + `wybuch-bas` | `ogien` + `trafienie-ciezkie` + `ostrze-morgrath` |
 
 ### Superatak 1: Piekielny Wyrok (`morgrathU`, `Game.inferno`)
 
@@ -625,7 +637,7 @@ Fala po ziemi i szybka scena w ruchu, 31,8 obrażeń.
 | Nazwę, tytuł, siłę, szybkość, paski, nazwy superataków i finisherów | `js/moves.js` | `const CHARS` |
 | Kolejność na ekranie wyboru | `js/moves.js` | `const ROSTER` |
 | Obrażenia, zasięg, tempo i animację ciosu | `js/moves.js` | nazwa w kodzie, np. `ankharF` |
-| Pociski i ataki z ziemi lub nieba | `js/game.js` | `shoot`, `stars`, `whirl`, `hands`, `quicksand`, `spears`, `skyBolt`, `pillars`, `nova` |
+| Pociski i ataki z ziemi lub nieba | `js/game.js` | `shoot`, `stars`, `whirl`, `hands`, `quicksand`, `spears`, `skyBolt`, `pillars`, `nova`, `hunter`, `clone`, `lob` |
 | Zasady bloku, parady, gardy, obrażeń | `js/game.js` | `strike(` i `hurt(` |
 | Wyrwanie się (koszt, siła odrzucenia) | `js/fighter.js` | `BREAK_COST`, `breakOut(` |
 | Koszt mocy, ładowanie, chodzenie, skok, bota | `js/fighter.js` | `act(`, `tick(`, `think(` |
@@ -654,6 +666,8 @@ Fala po ziemi i szybka scena w ruchu, 31,8 obrażeń.
 | `big: 1` | ciężkie trafienie: większy efekt i dźwięk `trafienie-ciezkie` |
 | `el: 1` | cios żywiołem: efekt i dźwięk żywiołu |
 | `drain: 1` | leczy atakującego |
+| `pull: 1` | przyciąga trafionego |
+| `grow` | obszar trafienia rośnie do pełnego zasięgu przez tyle klatek |
 
 ### Skąd w kodzie bierze się dźwięk
 
@@ -697,6 +711,14 @@ Kod nie używa nazw plików, tylko krótkich nazw zdarzeń. Zdarzenie z końców
 | `firedash` | `magia/ognista-szarza` | 0,6 |
 | `pillar` | `magia/slup-ognia` | 0,5 |
 | `dive` | `magia/nurkowanie` | 0,6 |
+| `rise` | `magia/wznoszacy-grom` | 0,6 |
+| `hunt` | `magia/glodna-dusza` | 0,55 |
+| `bite` | `magia/ugryzienie-duszy` | 0,6 |
+| `whip` | `magia/bicz-pustyni` | 0,7 |
+| `clone` | `magia/klon-cienia` | 0,5 |
+| `needles` | `magia/ciecia-klona` | 0,6 |
+| `lob` | `magia/rzut-bomby` | 0,5 |
+| `ember` | `magia/zarowa-bomba` + `magia/wybuch-bas` | 0,75 + 0,4 |
 | `charge` | `magia/ladowanie-mocy` | 0,65 |
 | `boom` | `magia/wybuch` + `magia/wybuch-bas` | 0,9 + 0,6 |
 | `shatter` | `magia/roztrzaskanie` | 1 |
@@ -742,7 +764,7 @@ Zdarzenia ogólne `swing` i `swing2` (bez postaci) to tylko zapas dla postaci be
 
 ## 10. Jak dodać nową postać
 
-1. `js/moves.js`: wpis w `CHARS`, nazwa w `ROSTER` oraz ruchy `<nazwa>S`, `F`, `D`, `A` i `U`. Trzeba też dopisać postać do dwóch list, z których powstają ruchy `<nazwa>V` i `<nazwa>W`.
+1. `js/moves.js`: wpis w `CHARS`, nazwa w `ROSTER` oraz ruchy `<nazwa>S`, `F`, `B`, `D`, `A` i `U`. Trzeba też dopisać postać do dwóch list, z których powstają ruchy `<nazwa>V` i `<nazwa>W`.
 2. `js/knight.js`: hełm w `HELM`, dwa zestawy kolorów w `STYLES`, broń w `drawSword`, szczegóły zbroi w `drawKnight`.
 3. `js/fx.js`: kolory energii w `EN` i ewentualne własne cząsteczki.
 4. `js/fighter.js`: dźwięk żywiołu w `get snd()` i wygląd energii na broni.

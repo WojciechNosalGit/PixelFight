@@ -52,14 +52,14 @@ class Fighter {
 
   // Próba wykonania akcji; cancel = anulowanie poprzedniego ciosu po trafieniu
   act(cancel) {
-    const h = this.held, fw = this.face > 0 ? h.r : h.l, g = this.grounded, c = this.char;
+    const h = this.held, fw = this.face > 0 ? h.r : h.l, bk = this.face > 0 ? h.l : h.r, g = this.grounded, c = this.char;
     if (Game.phase === 'finish' && !this.doomed && g && !cancel) {
       if (this.press.S > 0 || this.press.U > 0) { this.press = {}; Game.finisher(this, 0); return true; }
       if (this.press.H > 0) { this.press = {}; Game.finisher(this, 1); return true; }
     }
     if (this.press.U > 0 && g && this.power >= 100) { this.take('U'); this.power = 0; Game.ultStart(this); return true; }
     if (this.press.S > 0) {
-      if (this.power >= 20) { this.take('S'); this.power -= 20; this.start(c + (!g ? 'A' : h.d ? 'D' : fw ? 'F' : 'S')); return true; }
+      if (this.power >= 20) { this.take('S'); this.power -= 20; this.start(c + (!g ? 'A' : h.d ? 'D' : fw ? 'F' : bk ? 'B' : 'S')); return true; }
       if (this.press.S === 9 && !this.ai) { this.lowT = 30; Snd.play('deny'); }
     }
     if (this.take('H')) { this.start(!g ? 'aH' : h.d ? 'sweep' : 'H'); return true; }
@@ -175,6 +175,7 @@ class Fighter {
       this.vx = 0; this.start('land'); return;
     }
     Snd.play('land'); Snd.play('step', this.char); Fx.dust(this.x, GROUND, 5);
+    if (this.st === 'attack' && this.mv.rise) { this.vx = 0; this.start('land'); return; }
     if (this.st === 'air' || this.st === 'attack' || this.st === 'dash') this.set_('move');
     if (this.st === 'hit' && this.doomed) this.set_('dizzy');
   }
@@ -242,7 +243,7 @@ class Fighter {
   drawFx(F, B) {
     if (this.mc > .04) Fx.circle(B, this.x, this.gx - 32, 52, Game.time * .02 * this.face, this.S.en, this.mc);
     if (this.gc > .04) Fx.ground(B, this.x, GROUND + 2, 44, Game.time * .025, this.S.en, this.gc);
-    this.drawTrail(F);
+    this.drawTrail(F); if (this.mv && this.mv.whip && this.vis) this.drawWhip(F);
     if (this.blade > .05 && this.vis) {
       const b = this.wp(this.J.base), t = this.wp(this.J.tip), k = this.blade, c = this.S.en, dx = t[0] - b[0], dy = t[1] - b[1], T = [b[0] + dx * (1 + k * .45), b[1] + dy * (1 + k * .45)], l = hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l;
       if (this.elec) { L3(F, b, T, nx, ny, 5 * k, c[2]); L3(F, b, T, nx, ny, 3 * k, c[1]); L3(F, b, T, nx, ny, 1.6 * k, c[0]); drawBolt(F, jag(...b, ...T, 7), c, .4); drawBolt(F, jag(...b, T[0] + dx * .2, T[1] + dy * .2, 11), c, .9); }
@@ -251,6 +252,13 @@ class Fighter {
     }
     if (this.slice && this.vis) this.drawSlice(F);
     if (this.st === 'block' && this.vis) { const x = this.x + this.face * 21, y = this.gx - 32, c = this.blockT < 8 ? EN.gold : this.S.en; for (let i = -12; i <= 12; i++) { const a = i / 12 * 1.1; F.set(x + this.face * (cos(a) * 9 - 6), y + sin(a) * 25, c[this.blockT < 8 ? 0 : 2], this.blockT < 8 ? 16 : 6 + 4 * sin(Game.time * .2)); } }
+  }
+  // bicz z piasku ze złotym hakiem; po trafieniu hak trzyma się rywala
+  drawWhip(L) {
+    const t = this.t, o = this.opp, c = this.S.en, T = this.S.trim, d = this.face; if (t < 11 || t > 40) return; let l = 250 * (t < 22 ? clamp((t - 11) / 8, 0, 1) : 1 - clamp((t - 24) / 15, 0, 1)); if (this.landedHit) l = clamp(abs(o.x - this.x) - 24, 0, 250) * (t > 34 ? (40 - t) / 6 : 1); if (l < 6) return;
+    const x0 = this.x + d * 21, y0 = this.gx - 35, y1 = this.landedHit ? o.gx - 34 : y0, amp = this.landedHit ? 2 : 3 + 13 * (1 - min(1, l / 250)), n = max(4, round(l / 5)), Q = []; for (let i = 0; i <= n; i++) { const k = i / n; Q.push([x0 + d * l * k, lerp(y0, y1, k) + sin(k * 11 - t * .9) * amp * sin(k * PI)]); }
+    for (const [w, k] of [[5, 4], [3, 2], [1, 0]]) for (let i = 1; i <= n; i++) L.line(...Q[i - 1], ...Q[i], c[k], max(1, round(w * (1.15 - .45 * i / n)))); const [x, y] = Q[n]; for (const [g, k] of [[1.5, T[4]], [0, T[1]]]) { L.poly([[x - d * (4 + g), y - 3 - g], [x + d * (9 + g), y - 5 - g], [x + d * (13 + g), y + 1], [x + d * 7, y + 8 + g * 2], [x + d * 8, y + 1 + g], [x - d * (4 + g), y + 3 + g]], k); }
+    if (chance(.8)) { const p = pick(Q); Fx.sand(p[0], p[1], 1, c, 1.2, .3); }
   }
   // widmowe ostrze kosy z uwzględnieniem kierunku postaci
   fxScythe(L, a, s, c) { const h = this.J.hF, W2 = (o, u, v) => this.wp(at(o, a, u * s, v * s)); for (const [k, i] of [[1.25, 3], [1.08, 2], [.9, 1], [.6, 0]]) L.poly(SCYTHE.map(([u, v]) => W2(h, 36 + (u - 36) * k, v * k)), c[i]); }
@@ -274,11 +282,16 @@ class Fighter {
   }
 
   // ── Sztuczna inteligencja ──
+  // szansa bota na moc do tyłu w tej chwili
+  backIdea(d) {
+    const o = this.opp, mine = k => Game.shots.some(s => s[k] && s.own === this) || Game.zones.some(z => z.k === k && z.own === this); if (!this.grounded) return 0;
+    switch (this.char) { case 'vaelis': return d < 72 && o.y < -20 ? .4 : 0; case 'nekros': return d > 100 && !mine('hunt') ? .14 : 0; case 'ankhar': return d > 85 && d < 245 && o.grounded ? .13 : 0; case 'kage': return d < 85 && !mine('clone') ? .09 : 0; default: return d > 90 && !mine('bomb') ? .13 : 0; }
+  }
   think() {
     const a = this.ai, o = this.opp, L = Game.demo ? 1 : Game.cfg.lvl[this.side], d = abs(o.x - this.x), fw = o.x > this.x ? 'r' : 'l', bk = fw === 'r' ? 'l' : 'r', out = {};
     if (Game.phase === 'finish') { if (!this.doomed) { a.f = (a.f || 0) + 1; if (a.f > 70) { a.f = 0; return chance(.5) ? { S: 1 } : { H: 1 }; } } return {}; }
     if (!PINNED[this.st]) a.esc = 0; else if (!a.esc && this.power >= BREAK_COST && this.power < 100 && o.combo >= 2 && (this.x < 90 || this.x > SW - 90)) { a.esc = 1; if (chance([.1, .25, .45][L])) return { B: 1, D: 1 }; } // bot w rogu
-    const threat = (o.st === 'attack' && d < 88 && o.t < (o.mv.hits ? o.mv.hits[0].e : 20)) || Game.shots.some(s => s.own !== this && abs(s.x - this.x) < 60 && (s.vx > 0) === (this.x > s.x));
+    const threat = (o.st === 'attack' && d < 88 && o.t < (o.mv.hits ? o.mv.hits[0].e : 20)) || Game.shots.some(s => s.own !== this && abs(s.x - this.x) < 60 && (s.bomb ? s.land : (s.vx > 0) === (this.x > s.x)));
     if (threat && !a.seen) { a.seen = 1; if (chance([.22, .5, .78][L])) { a.held = chance(.85) ? { B: 1 } : { D: 1, [bk]: 1 }; a.t = irnd(12, 26); a.w = [9, 4, 1][L]; } } if (!threat) a.seen = 0;
     if (a.w > 0) { a.w--; return {}; }
     if (a.q) { if (--a.qt <= 0) { if (a.q.length) { a.cur = a.q.shift(); a.qt = a.cur.n || 7; a.hold = 4; } else a.q = null; } if (a.q) return a.hold-- > 0 ? a.cur : {}; }
@@ -288,6 +301,7 @@ class Fighter {
     if (o.st === 'down' || o.st === 'getup') { if (d < 60) out[bk] = 1; return out; }
     if (this.power >= 100 && d < 130 && chance([.2, .45, .75][L])) { out.U = 1; a.t = 3; return out; }
     if (o.st === 'launched' && d < 80) { chance(.5) ? seq({ L: 1 }, { L: 1, n: 8 }, { L: 1 }) : (out.H = 1, a.t = 3); return out; }
+    if (this.power >= 20 && chance([.6, 1, 1.3][L] * this.backIdea(d))) { out[bk] = 1; out.S = 1; a.t = 4; return out; }
     if (d > 135) { const r = rnd(); if (this.power >= 20 && r < .34) { out.S = 1; a.t = 3; } else if (r < .5) { out[fw] = 1; out.D = 1; a.t = 4; } else if (r < .62) { out[fw] = 1; out.u = 1; } else out[fw] = 1; }
     else if (d > 62) { const r = rnd(); if (this.power >= 20 && r < .16) { out[fw] = 1; out.S = 1; a.t = 4; } else if (this.power >= 20 && r < .24) { out.d = 1; out.S = 1; a.t = 4; } else if (r < .36) seq({ [fw]: 1, u: 1, n: 16 }, chance(.6) ? { L: 1, n: 10 } : { H: 1 }, this.power > 50 ? { S: 1 } : {}); else if (r < .46) { out[fw] = 1; out.H = 1; a.t = 4; } else if (r < .54) out[bk] = 1; else out[fw] = 1; }
     else { const r = rnd(); if (r < [.18, .34, .44][L]) seq({ L: 1, n: 8 }, { L: 1, n: 9 }, { L: 1, n: 10 }, this.power >= 20 ? { [fw]: 1, S: 1 } : {}); else if (r < .55) seq({ d: 1, L: 1, n: 13 }, { u: 1, n: 9 }, { L: 1, n: 9 }, { H: 1 }); else if (r < .66) { out.d = 1; out.H = 1; a.t = 4; } else if (r < .76) { out.H = 1; a.t = 4; } else if (r < .86) { out.B = 1; a.t = 18; } else { out[bk] = 1; if (chance(.4)) out.D = 1; } }

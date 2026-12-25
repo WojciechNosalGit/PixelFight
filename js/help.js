@@ -4,12 +4,12 @@ const Help = {
   tab: 0, boxes: [],
   TABS: ['KLAWIATURA', 'PAD'],
   // każda akcja ma jeden kolor na rysunku i w listach
-  COL: { L: col('#4fc3ff'), H: col('#ff9a3c'), S: col('#6fe07a'), B: col('#b79cff'), D: col('#ffe27a'), U: col('#ff6a5c'), u: col('#e8e4f4'), d: col('#e8e4f4'), f: col('#e8e4f4') },
-  KEY: [{ L: 'F', H: 'G', S: 'H', B: 'R', D: 'T', U: 'Y', u: 'W', d: 'S', f: 'A/D' }, { L: 'X', H: 'Y', S: 'B', B: 'LB', D: 'RB', U: 'A', u: '↑', d: '↓', f: '←/→' }],
+  COL: { L: col('#4fc3ff'), H: col('#ff9a3c'), S: col('#6fe07a'), B: col('#b79cff'), D: col('#ffe27a'), U: col('#ff6a5c'), u: col('#e8e4f4'), d: col('#e8e4f4'), l: col('#e8e4f4'), r: col('#e8e4f4') },
+  KEY: [{ L: 'F', H: 'G', S: 'H', B: 'R', D: 'T', U: 'Y', u: 'W', d: 'S', l: 'A', r: 'D' }, { L: 'X', H: 'Y', S: 'B', B: 'LB', D: 'RB', U: 'A', u: '↑', d: '↓', l: '←', r: '→' }],
   NAME: { L: 'LEKKI', H: 'CIĘŻKI', S: 'MOC', B: 'BLOK', D: 'UNIK', U: 'SUPERATAK' },
   // przyciski po kolei; + = razem, / = albo; reszta to zwykły tekst
   LISTS: [['CIOSY I KOMBINACJE', [['SERIA CIOSÓW', 'L L L'], ['SERIA Z MOCĄ', 'L L L S'], ['PODCIĘCIE', 'd + H'], ['PODBICIE W GÓRĘ', 'd + L'], ['COMBO W POWIETRZU', 'd + L u L S'], ['CIOS W SKOKU', 'u L'], ['UDERZENIE O ZIEMIĘ', 'u H'], ['FINISHER 1 / 2', 'S / H']]],
-    ['MOCE I OBRONA', [['MOC', 'S'], ['MOC W STRONĘ WROGA', 'f + S'], ['MOC W DÓŁ', 'd + S'], ['MOC W SKOKU', 'u S'], ['SUPERATAK (PEŁNY PASEK)', 'U'], ['BLOK (TRZYMAJ)', 'B'], ['PARADA (TUŻ PRZED CIOSEM)', 'B'], ['UNIK', 'D'], ['WYRWIJ SIĘ (40 MOCY)', 'B + D']]]],
+    ['MOCE I OBRONA', [['MOC', 'S'], ['MOC Z KIERUNKIEM', 'l / r / u / d + S'], ['SUPERATAK (PEŁNY PASEK)', 'U'], ['BLOK (TRZYMAJ)', 'B'], ['PARADA (TUŻ PRZED CIOSEM)', 'B'], ['UNIK', 'D'], ['WYRWIJ SIĘ (40 MOCY)', 'B + D']]]],
 
   open(from, src) { this.tab = src && src.startsWith('pad') ? 1 : 0; Game.back = from; Game.mode = 'help'; },
   close() { Game.mode = Game.back; Snd.play('ok', '', 1); },
@@ -30,8 +30,8 @@ const Help = {
   icon(L, a, x, y) { const s = this.KEY[this.tab][a], w = this.iconW(a), c = this.COL[a]; L.rect(x, y, w, 9, c); L.rect(x, y + 9, w, 1, col('#5a5480')); this.ink(L, s, x + w / 2, y + 1); },
   iconW(a) { return this.KEY[this.tab][a].length * 6 + 3; },
   combo(L, str, right, y) {
-    const T = str.split(' '), W1 = t => this.COL[t] ? this.iconW(t) : t.length * 6 - 1; let x = right - T.reduce((q, t) => q + W1(t), 0) - (T.length - 1) * 3;
-    for (const t of T) { if (this.COL[t]) this.icon(L, t, x, y); else text(L, t, x, y + 1, GREY); x += W1(t) + 3; }
+    const T = str.split(' '), W1 = t => this.COL[t] ? this.iconW(t) : t.length * 6 - 1; const gap = i => T[i] === '/' || T[i + 1] === '/' ? 1 : 3; /* ukośnik stoi ciaśniej */ let x = right - T.reduce((q, t, i) => q + W1(t) + (i < T.length - 1 ? gap(i) : 0), 0);
+    T.forEach((t, i) => { if (this.COL[t]) this.icon(L, t, x, y); else text(L, t, x, y + 1, GREY); x += W1(t) + gap(i); });
   },
 
   draw(L) {

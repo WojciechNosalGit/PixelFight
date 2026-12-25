@@ -79,6 +79,14 @@ Każdy plik nazywa się tak jak to, za co odpowiada. Jeden plik = jeden dźwięk
 | `ognista-szarza.wav` | Morgrath: ognista szarża | DSGNMisc_SKILL RELEASE-Flare Gun |
 | `slup-ognia.wav` | Morgrath: każdy słup ognia, także w superataku | DSGNImpt_EXPLOSION-Small Flare |
 | `nurkowanie.wav` | Morgrath: nurkowanie | DSGNImpt_EXPLOSION-Exploding Movement |
+| `wznoszacy-grom.wav` | Vaelis: Wznoszący Grom (moc do tyłu) | DSGNTonl_SKILL RELEASE-Rising Lasers |
+| `glodna-dusza.wav` | Nekros: wezwanie Głodnej Duszy (moc do tyłu) | MAGSpel_CAST-Noise Summon |
+| `ugryzienie-duszy.wav` | Nekros: Głodna Dusza gryzie rywala | DSGNMisc_HIT-Gore Pierce |
+| `bicz-pustyni.wav` | Ankhar: strzał Bicza Pustyni (moc do tyłu) | DSGNMisc_HIT-Swish Clap |
+| `klon-cienia.wav` | Kage: odskok i pojawienie się Klona Cienia (moc do tyłu) | MAGSpel_CAST-Teleport Downer |
+| `ciecia-klona.wav` | Kage: klon zmienia się w serię cięć | DSGNMisc_SKILL RELEASE-Thousand Needles |
+| `rzut-bomby.wav` | Morgrath: rzut Żarową Bombą (moc do tyłu) | DSGNMisc_SKILL RELEASE-Fire Sphere |
+| `zarowa-bomba.wav` | Morgrath: wybuch Żarowej Bomby | DSGNImpt_EXPLOSION-Eruption |
 | `ladowanie-mocy.wav` | Początek superataku i finishera | MAGSpel_CAST-Energy Riser |
 | `wybuch.wav` | Wybuchy, K.O. | DSGNImpt_EXPLOSION-Cruncher |
 | `wybuch-bas.wav` | Niski dół pod każdym wybuchem | DSGNImpt_EXPLOSION-Bass Hit |
