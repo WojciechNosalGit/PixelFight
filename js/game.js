@@ -7,7 +7,7 @@ vctx.imageSmoothingEnabled = false;
 const GOLD = EN.gold, GREY = col('#8a86a8'), DARK = col('#14122a'), RED = col('#ff5040');
 
 const Game = {
-  mode: 'menu', demo: true, cfg: { dev: ['kbA', 'cpu'], ch: ['azur', 'ignis'], need: 2, lvl: [1, 1], names: ['GRACZ 1', 'GRACZ 2'] }, f: [], shots: [], zones: [], tweens: [], time: 0, ts: 1, tsT: 0, stop: 0,
+  mode: 'menu', demo: true, cfg: { dev: ['kbA', 'cpu'], ch: ['vaelis', 'morgrath'], need: 2, lvl: [1, 1], names: ['GRACZ 1', 'GRACZ 2'] }, f: [], shots: [], zones: [], tweens: [], time: 0, ts: 1, tsT: 0, stop: 0,
   phase: 'intro', pt: 0, round: 1, clock: 90, cine: null, wait: 0, hook: null, paint: null, ink: null, dim: 0, dimT: 0, bars: 0, barK: 0, hudK: 1, hudT: 1, fl: 0, flc: '#fff', shk: 0, msg: null, sub: '', sel: 0,
 
   // ── pomocnicze ──
@@ -124,7 +124,7 @@ const Game = {
       if (f.done[i] || f.t < h.s || f.t >= h.e) return; const r = f.box(h), b = o.hurt(); if (!hit(r, b)) return;
       // starcie ostrzy
       const m2 = o.mv, h2 = m2 && m2.hits && m2.hits[0]; if (o.st === 'attack' && h2 && !o.done[0] && !h.ult && !h2.ult && o.t > h2.s - 4 && o.t < h2.e && o.face !== f.face && hit(o.box(h2), f.hurt())) return this.clash(f, o, i);
-      f.done[i] = 1; const dir = m === MOVES.azurD ? (o.x >= f.x ? 1 : -1) : f.face; const t = f.wp(f.J.tip); this.strike(f, o, h, [lerp(o.x, clamp(t[0], o.x - 12, o.x + 12), .6), clamp(t[1], b.y + 8, b.y + b.h - 6)], dir);
+      f.done[i] = 1; const dir = m === MOVES.vaelisD ? (o.x >= f.x ? 1 : -1) : f.face; const t = f.wp(f.J.tip); this.strike(f, o, h, [lerp(o.x, clamp(t[0], o.x - 12, o.x + 12), .6), clamp(t[1], b.y + 8, b.y + b.h - 6)], dir);
     });
   },
   clash(a, b, i) {

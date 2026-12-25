@@ -1,5 +1,5 @@
 'use strict';
-// ───────── Rycerz: szkielet + cieniowany rasteryzator części ─────────
+// ───────── Postać: szkielet + cieniowany rasteryzator części ─────────
 const FW = 230, FH = 190, FX0 = 115, FY0 = 140; // bufor postaci i jego punkt zerowy (stopy)
 
 class PartBuf extends Layer {
@@ -60,7 +60,7 @@ function solve(p) {
 
 // ───────── Hełmy (mapy pikseli) ─────────
 const HELM = {
-  azur: { ox: 12, oy: 18, map: [
+  vaelis: { ox: 12, oy: 18, map: [
     '............cCC.........',
     '...........ccCW.........',
     '......MLLLLLcCCLL.......',
@@ -79,7 +79,7 @@ const HELM = {
     '....KDDMMMMDMKMKMKMM....',
     '.....KDDDMMMDMMMMMM.....',
     '......KKDDDDDDDDD.......'] },
-  ignis: { ox: 11, oy: 19, map: [
+  morgrath: { ox: 11, oy: 19, map: [
     'g..........G..........', 'Gg.........GG.......G.', 'GGg...g...gHG......gG.', '.GGg..gG..gHGg....gGG.', '.gHGg.gHG.GWHG...gGHg.', '..GHHgGGHGGHWHGggGHGg.', '..gGHHGgGHGGRHGGGHHg..', '...gGGHHGGGRWRGHHGgg..',
     '...DgGGGGGGRRRGGGgg...', '..KDMMggGGGHRHGgMML...', '..KDMMMMgggGGGgMLLWL..', '..KDMMMMMMMgGgKKKKKKK.', '..KDDMMMMMMMMKeeeKeeK.', '...KDMMMMMMMMMKKKKKKK.', '...KDDMMGGMMMMLLLLLL..', '...KKDDMMGGMMDKMKMKM..', '....KKDDMMGGGMKMKMKM..', '.....KKDDDDMGGGGGGG...', '.......KKKDDDDDDD.....'] }
 };
@@ -102,16 +102,16 @@ HELM.ankhar = { ox: 9, oy: 18, map: [
 // ───────── Style (paleta podstawowa i alternatywna na pojedynki lustrzane) ─────────
 const css = c => `rgb(${c & 255},${c >> 8 & 255},${c >> 16 & 255})`;
 function mkStyle(kind, arm, cloth, trim, eye, en, out, cape = cloth) {
-  const g = kind === 'ignis', n = kind === 'nekros';
+  const g = kind === 'morgrath', n = kind === 'nekros';
   return { kind, cape, ghost: css(en[2]), flash: css(en[1]), arm, cloth, trim, en, out, map: HELM[kind], pal: { W: arm[0], L: arm[1], M: arm[2], D: arm[3], K: n ? out : arm[4], C: n ? cape[0] : cloth[0], c: n ? cape[1] : cloth[2], d: cape[3], G: trim[1], g: trim[2], H: trim[0], R: g ? cloth[1] : cloth[0], e: eye } };
 }
 const STYLES = {
-  azur: [
-    mkStyle('azur', ramp('#eef8ff', '#b4c8de', '#7990b4', '#46587f', '#28325a'), ramp('#6ff2ff', '#28b8f0', '#1670c4', '#15489a', '#142c66'), ramp('#ffe9a0', '#ffc04a', '#d8822a', '#8a4a28', '#4a2830'), col('#8ffaff'), EN.blue, col('#0c0f26')),
-    mkStyle('azur', ramp('#fbfff0', '#ccd4c0', '#8f9e90', '#556a66', '#2c3f46'), ramp('#d4ff9a', '#5fe070', '#1f9e58', '#14684c', '#103c3c'), ramp('#ffe9a0', '#ffc04a', '#d8822a', '#8a4a28', '#4a2830'), col('#d8ffb0'), EN.green, col('#0a1a1c'))],
-  ignis: [
-    mkStyle('ignis', ramp('#ffb27a', '#c07050', '#81463f', '#552e36', '#321c2a'), ramp('#ff9a30', '#f04a28', '#c8202c', '#8a1630', '#4c102a'), ramp('#fff0a0', '#ffc83a', '#e08a20', '#96481e', '#5a2420'), col('#ffe070'), EN.fire, col('#170a18')),
-    mkStyle('ignis', ramp('#e8d0ff', '#9a80c0', '#5e4a8a', '#3c2e60', '#241c40'), ramp('#ff9cff', '#d048e8', '#8a28c0', '#58188a', '#30105a'), ramp('#ffffff', '#d8d8f0', '#9a98c0', '#5c5888', '#383460'), col('#ffb0ff'), EN.violet, col('#100a20'))],
+  vaelis: [
+    mkStyle('vaelis', ramp('#eef8ff', '#b4c8de', '#7990b4', '#46587f', '#28325a'), ramp('#6ff2ff', '#28b8f0', '#1670c4', '#15489a', '#142c66'), ramp('#ffe9a0', '#ffc04a', '#d8822a', '#8a4a28', '#4a2830'), col('#8ffaff'), EN.blue, col('#0c0f26')),
+    mkStyle('vaelis', ramp('#fbfff0', '#ccd4c0', '#8f9e90', '#556a66', '#2c3f46'), ramp('#d4ff9a', '#5fe070', '#1f9e58', '#14684c', '#103c3c'), ramp('#ffe9a0', '#ffc04a', '#d8822a', '#8a4a28', '#4a2830'), col('#d8ffb0'), EN.green, col('#0a1a1c'))],
+  morgrath: [
+    mkStyle('morgrath', ramp('#ffb27a', '#c07050', '#81463f', '#552e36', '#321c2a'), ramp('#ff9a30', '#f04a28', '#c8202c', '#8a1630', '#4c102a'), ramp('#fff0a0', '#ffc83a', '#e08a20', '#96481e', '#5a2420'), col('#ffe070'), EN.fire, col('#170a18')),
+    mkStyle('morgrath', ramp('#e8d0ff', '#9a80c0', '#5e4a8a', '#3c2e60', '#241c40'), ramp('#ff9cff', '#d048e8', '#8a28c0', '#58188a', '#30105a'), ramp('#ffffff', '#d8d8f0', '#9a98c0', '#5c5888', '#383460'), col('#ffb0ff'), EN.violet, col('#100a20'))],
   ankhar: [
     mkStyle('ankhar', ramp('#b4c0e4', '#6c76a6', '#474e78', '#2e3354', '#1c1f38'), ramp('#9cf8e4', '#2ec8b4', '#158c8c', '#0f5e6c', '#0c384a'), ramp('#fff4b8', '#ffd24a', '#d0922a', '#84541e', '#4a2e1c'), col('#fff07a'), EN.sand, col('#0a0a18')),
     mkStyle('ankhar', ramp('#ffffff', '#e2dace', '#aea496', '#766c66', '#4a4246'), ramp('#ffa8a0', '#e44c4c', '#a42642', '#6a183a', '#3c102a'), ramp('#fff4b8', '#ffd24a', '#d0922a', '#84541e', '#4a2e1c'), col('#7afff0'), EN.nile, col('#160c16'))],
@@ -128,7 +128,7 @@ const SCYTHE = [[32, -5], [39, -4], [44, 3], [43, 12], [38, 20], [28, 27], [34, 
 function scytheFx(L, o, a, s, c, f = 1) { const m = k => SCYTHE.map(([u, v]) => at(o, a, (36 + (u - 36) * k) * s, v * k * s * f)); L.line(...at(o, a, -10 * s, 0), ...at(o, a, 36 * s, 0), c[2], 2); L.poly(m(1.22), c[3]); L.poly(m(1.08), c[2]); L.poly(m(.92), c[1]); L.poly(m(.66), c[0]); }
 function drawSword(L, S, J, hot, en) {
   const a = J.sw, h = J.hF, k = J.sl, q = (u, v) => at(h, a, u > 6 ? 6 + (u - 6) * k : u, v), T = S.trim, A = S.arm, C = hot ? en : null;
-  if (S.kind === 'azur') {
+  if (S.kind === 'vaelis') {
     L.poly([q(6, -3), q(35, -2.6), q(43, 0), q(35, 2.6), q(6, 3)], C ? C[1] : col('#8fb4d8'));
     L.poly([q(6, -3), q(35, -2.6), q(43, 0), q(6, 0)], C ? C[0] : col('#f4fcff'));
     const e = C ? C[1] : S.cloth[1]; L.line(...q(7, 0), ...q(33, 0), e); L.line(...q(8, 2.4), ...q(35, 2), C ? C[2] : col('#4a78b8')); L.end(hot ? en[3] : L.out);
@@ -174,7 +174,7 @@ function drawRibbon(L, c, w0, w1, C, t, rag, trim) {
 }
 
 function drawKnight(L, J, S, o) {
-  const A = S.arm, C = S.cloth, T = S.trim, red = S.kind === 'ignis', bone = S.kind === 'nekros', sam = S.kind === 'kage', sun = S.kind === 'ankhar', sl = bone ? .8 : sam || sun ? .9 : 1, D = [A[1], A[2], A[3], A[4], A[4]], hip = J.hip, a = J.ln;
+  const A = S.arm, C = S.cloth, T = S.trim, red = S.kind === 'morgrath', bone = S.kind === 'nekros', sam = S.kind === 'kage', sun = S.kind === 'ankhar', sl = bone ? .8 : sam || sun ? .9 : 1, D = [A[1], A[2], A[3], A[4], A[4]], hip = J.hip, a = J.ln;
   L.clear(); L.out = o.glow ? S.en[3] : S.out;
   if (sam) { drawRibbon(L, o.cape.map((p, i) => [p[0], p[1] + 5 + sin(o.t * .1 - i) * 2]), 1.6, 3, D[2] ? C : C, o.t + 30, .8); drawRibbon(L, o.cape, 2, 3.6, C, o.t, .9); }
   else drawRibbon(L, o.cape, bone ? 6 : 4, red ? 11 : bone ? 12 : sun ? 7.5 : 10, S.cape, o.t, bone ? 1.5 : .8, red ? T[1] : S.cape[0]);

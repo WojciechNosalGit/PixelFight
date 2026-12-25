@@ -26,15 +26,7 @@ Zbiorczy opis wszystkich postaci w grze Pixel Fight: kim są, co robią ich cios
 - **Dźwięki** to nazwy plików z folderu `assets/sounds`, bez końcówki `.wav`. Znak „+” oznacza, że pliki grają razem.
 - **Nazwa w kodzie** pozwala znaleźć dany ruch wyszukiwarką w folderze `js`.
 
-Trzy postacie mają w kodzie lub plikach dźwiękowych inną nazwę niż w grze:
-
-| Postać | Nazwa w kodzie | Końcówka plików dźwiękowych |
-|---|---|---|
-| Vaelis | `azur` | `-rycerz` |
-| Nekros | `nekros` | `-nekros` |
-| Ankhar | `ankhar` | `-ankhar` |
-| Kage | `kage` | `-kage` |
-| Morgrath | `ignis` | `-morgrath` |
+Każda postać ma w kodzie i w plikach dźwiękowych tę samą nazwę co w grze, tylko małymi literami: `vaelis`, `nekros`, `ankhar`, `kage`, `morgrath`. Ruchy to nazwa z literą na końcu, np. `vaelisS`, a dźwięki to nazwa po myślniku, np. `krok-vaelis`.
 
 ---
 
@@ -105,7 +97,7 @@ Wszystkie postacie mają ten sam zestaw. Różnią się siłą, a Nekros i Ankha
 | Lekki z powietrza | 5,2 | 5,4 | 5,5 | 5,2 | 6,0 |
 | Ciężki z powietrza | 8,7 | 9,0 | 9,2 | 8,6 | 9,9 |
 
-**Dźwięki zwykłych ciosów.** W miejsce `…` wchodzi końcówka danej postaci z rozdziału 1.
+**Dźwięki zwykłych ciosów.** W miejsce `…` wchodzi nazwa postaci, np. `zamach-lekki-kage`.
 
 | Moment | Pliki |
 |---|---|
@@ -199,45 +191,45 @@ W rozpiskach postaci te cztery momenty są pominięte.
 
 | Rola | Plik |
 |---|---|
-| Zamach lekki / ciężki | `bron/zamach-lekki-rycerz` / `bron/zamach-ciezki-rycerz` |
-| Broń przy trafieniu | `bron/ostrze-rycerz` |
-| Kroki | `ruch/krok-rycerz` |
+| Zamach lekki / ciężki | `bron/zamach-lekki-vaelis` / `bron/zamach-ciezki-vaelis` |
+| Broń przy trafieniu | `bron/ostrze-vaelis` |
+| Kroki | `ruch/krok-vaelis` |
 | Żywioł | `magia/prad`; duże pioruny `magia/piorun` |
 
 ### Moce specjalne
 
 | Moc | Nazwa w kodzie | Obrażenia | Start / całość | Co robi |
 |---|---|---|---|---|
-| Fala błyskawic (sam przycisk) | `azurS`, `Game.shoot` | 7,9 | 15 / 38 | Szybki pocisk. Odrzuca, nie przewraca |
-| Szarża (do przodu) | `azurF` | 9,6 | 11 / 42 | Błyskawiczne pchnięcie przez pół ekranu, przebiega przez rywala |
-| Wybuch gromu (w dół) | `azurD`, `Game.nova` | 10,5 | 16 / 48 | Pioruny dookoła, trafia z obu stron |
-| Piorun z nieba (w powietrzu) | `azurA`, `Game.skyBolt` | 9,6 | 28 / 40 | Zawisa w locie, piorun uderza tam, gdzie zmierza rywal |
+| Fala błyskawic (sam przycisk) | `vaelisS`, `Game.shoot` | 7,9 | 15 / 38 | Szybki pocisk. Odrzuca, nie przewraca |
+| Szarża (do przodu) | `vaelisF` | 9,6 | 11 / 42 | Błyskawiczne pchnięcie przez pół ekranu, przebiega przez rywala |
+| Wybuch gromu (w dół) | `vaelisD`, `Game.nova` | 10,5 | 16 / 48 | Pioruny dookoła, trafia z obu stron |
+| Piorun z nieba (w powietrzu) | `vaelisA`, `Game.skyBolt` | 9,6 | 28 / 40 | Zawisa w locie, piorun uderza tam, gdzie zmierza rywal |
 
 | Moc | Na starcie | W trakcie | Przy trafieniu |
 |---|---|---|---|
-| Fala błyskawic | `zamach-ciezki-rycerz` + `prad` | `fala-blyskawic` (wystrzał) | `prad` + `trafienie-ciezkie` + `ostrze-rycerz` + `wybuch` + `wybuch-bas` |
-| Szarża | `zamach-ciezki-rycerz` + `prad` | `unik` + `szarza-blyskawic` | `prad` + `trafienie-ciezkie` + `ostrze-rycerz` |
-| Wybuch gromu | `zamach-ciezki-rycerz` + `prad` | `krag-gromow` + `piorun` (ciszej) | `prad` + `trafienie-ciezkie` + `ostrze-rycerz` |
-| Piorun z nieba | `zamach-ciezki-rycerz` + `prad` | `piorun` | `prad` + `trafienie-ciezkie` + `ostrze-rycerz` |
+| Fala błyskawic | `zamach-ciezki-vaelis` + `prad` | `fala-blyskawic` (wystrzał) | `prad` + `trafienie-ciezkie` + `ostrze-vaelis` + `wybuch` + `wybuch-bas` |
+| Szarża | `zamach-ciezki-vaelis` + `prad` | `unik` + `szarza-blyskawic` | `prad` + `trafienie-ciezkie` + `ostrze-vaelis` |
+| Wybuch gromu | `zamach-ciezki-vaelis` + `prad` | `krag-gromow` + `piorun` (ciszej) | `prad` + `trafienie-ciezkie` + `ostrze-vaelis` |
+| Piorun z nieba | `zamach-ciezki-vaelis` + `prad` | `piorun` | `prad` + `trafienie-ciezkie` + `ostrze-vaelis` |
 
-### Superatak: Grom Ostateczny (`azurU`)
+### Superatak: Grom Ostateczny (`vaelisU`)
 
 Długa szarża przez ponad pół areny, 26,2 obrażeń. Dźwięki według wspólnego przebiegu z punktu 3.5, żywioł `magia/prad`.
 
-### Finisher 1: Sąd Burzy (`azur0`)
+### Finisher 1: Sąd Burzy (`vaelis0`)
 
 | Co się dzieje | Dźwięki |
 |---|---|
 | Unosi miecz i zbiera moc | `ladowanie-mocy` |
 | Trzy pioruny uderzają w miecz | 3× `piorun` |
-| Przebiega przez rywala | `unik` + `zamach-ciezki-rycerz` |
+| Przebiega przez rywala | `unik` + `zamach-ciezki-vaelis` |
 | Cięcia na czarnym tle | 3× kadr cięcia |
 | Cisza, klęka plecami do rywala | `bicie-serca` |
 | Rywal rozsuwa się na pół | `ciecie` |
 | Pioruny rozrywają górną połowę | `piorun` |
 | Dolna połowa się rozpada | `roztrzaskanie` |
 
-### Finisher 2: Tysiąc Cięć (`azur1`)
+### Finisher 2: Tysiąc Cięć (`vaelis1`)
 
 | Co się dzieje | Dźwięki |
 |---|---|
@@ -455,10 +447,10 @@ Najszybsza szarża w grze, w chmurze płatków, 25,9 obrażeń. Dźwięki wedłu
 
 | Moc | Nazwa w kodzie | Obrażenia | Start / całość | Co robi |
 |---|---|---|---|---|
-| Kula ognia (sam przycisk) | `ignisS`, `Game.shoot` | 10,9 | 16 / 40 | Wolniejsza niż fala Vaelisa, ale mocniejsza i przewraca |
-| Ognista szarża (do przodu) | `ignisF` | 12,9 | 14 / 46 | Doskok z zamachem i wybuchem, najmocniej odrzuca |
-| Słupy ognia (w dół) | `ignisD`, `Game.pillars` | 10,9 | 20 / 54 | Cztery słupy idą po ziemi do przodu; trafić może tylko jeden |
-| Nurkowanie (w powietrzu) | `ignisA` | 11,9 | 9 / do ziemi | Spada skośnie na rywala i wybucha przy lądowaniu |
+| Kula ognia (sam przycisk) | `morgrathS`, `Game.shoot` | 10,9 | 16 / 40 | Wolniejsza niż fala Vaelisa, ale mocniejsza i przewraca |
+| Ognista szarża (do przodu) | `morgrathF` | 12,9 | 14 / 46 | Doskok z zamachem i wybuchem, najmocniej odrzuca |
+| Słupy ognia (w dół) | `morgrathD`, `Game.pillars` | 10,9 | 20 / 54 | Cztery słupy idą po ziemi do przodu; trafić może tylko jeden |
+| Nurkowanie (w powietrzu) | `morgrathA` | 11,9 | 9 / do ziemi | Spada skośnie na rywala i wybucha przy lądowaniu |
 
 | Moc | Na starcie | W trakcie | Przy trafieniu |
 |---|---|---|---|
@@ -467,11 +459,11 @@ Najszybsza szarża w grze, w chmurze płatków, 25,9 obrażeń. Dźwięki wedłu
 | Słupy ognia | `zamach-ciezki-morgrath` + `ogien` | `wybuch` + `wybuch-bas`, potem 4× `slup-ognia` | `ogien` + `trafienie-ciezkie` + `ostrze-morgrath` |
 | Nurkowanie | `zamach-ciezki-morgrath` + `ogien` | `nurkowanie`, potem `wybuch` + `wybuch-bas` (lądowanie) | `ogien` + `trafienie-ciezkie` + `ostrze-morgrath` |
 
-### Superatak: Piekielny Wyrok (`ignisU`, `Game.inferno`)
+### Superatak: Piekielny Wyrok (`morgrathU`, `Game.inferno`)
 
 Szarża z ogromnym cięciem, 31,8 obrażeń, najwięcej w grze. Dźwięki według punktu 3.5, żywioł `magia/ogien`. Po ostatnim cięciu (a także po chybieniu i bloku) wokół wybuchają słupy ognia: `wybuch` + `wybuch-bas` + kilka razy `slup-ognia`.
 
-### Finisher 1: Serce Pożogi (`ignis0`)
+### Finisher 1: Serce Pożogi (`morgrath0`)
 
 | Co się dzieje | Dźwięki |
 |---|---|
@@ -481,7 +473,7 @@ Szarża z ogromnym cięciem, 31,8 obrażeń, najwięcej w grze. Dźwięki wedłu
 | Ogień pełznie po ostrzu | 4× `ogien` |
 | Rywal wybucha od środka | kadr cięcia, `wybuch` + `wybuch-bas` |
 
-### Finisher 2: Gniew Zaćmienia (`ignis1`)
+### Finisher 2: Gniew Zaćmienia (`morgrath1`)
 
 | Co się dzieje | Dźwięki |
 |---|---|
@@ -535,7 +527,7 @@ Kod nie używa nazw plików, tylko krótkich nazw zdarzeń. Zdarzenie z końców
 | Zdarzenie | Pliki | Głośność |
 |---|---|---|
 | `swing` | `bron/zamach-lekki-nekros` | 0,3 |
-| `swing2` | `bron/zamach-ciezki-rycerz` | 0,45 |
+| `swing2` | `bron/zamach-ciezki-vaelis` | 0,45 |
 | `hit` | `walka/trafienie-lekkie` | 0,75 |
 | `heavy` | `walka/trafienie-ciezkie` | 1 |
 | `slice` | `bron/ciecie` | 0,7 |
@@ -582,11 +574,11 @@ Kod nie używa nazw plików, tylko krótkich nazw zdarzeń. Zdarzenie z końców
 | `deny` | `sygnaly/brak-mocy` | 0,9 |
 | `move` | `menu/przesuniecie` | 0,9 |
 | `ok` | `menu/zatwierdzenie` | 0,5 |
-| `swing:azur` | `bron/zamach-lekki-rycerz` | 0,4 |
-| `swing2:azur` | `bron/zamach-ciezki-rycerz` | 0,5 |
-| `step:azur` | `ruch/krok-rycerz` | 0,2 |
-| `hit:azur` | `walka/trafienie-lekkie` + `bron/ostrze-rycerz` | 0,75 + 0,4 |
-| `heavy:azur` | `walka/trafienie-ciezkie` + `bron/ostrze-rycerz` | 1 + 0,55 |
+| `swing:vaelis` | `bron/zamach-lekki-vaelis` | 0,4 |
+| `swing2:vaelis` | `bron/zamach-ciezki-vaelis` | 0,5 |
+| `step:vaelis` | `ruch/krok-vaelis` | 0,2 |
+| `hit:vaelis` | `walka/trafienie-lekkie` + `bron/ostrze-vaelis` | 0,75 + 0,4 |
+| `heavy:vaelis` | `walka/trafienie-ciezkie` + `bron/ostrze-vaelis` | 1 + 0,55 |
 | `swing:kage` | `bron/zamach-lekki-kage` | 0,4 |
 | `swing2:kage` | `bron/zamach-ciezki-kage` | 0,5 |
 | `step:kage` | `ruch/krok-kage` | 0,2 |
@@ -597,11 +589,11 @@ Kod nie używa nazw plików, tylko krótkich nazw zdarzeń. Zdarzenie z końców
 | `step:nekros` | `ruch/krok-nekros` | 0,2 |
 | `hit:nekros` | `walka/trafienie-lekkie` + `bron/ostrze-nekros` | 0,75 + 0,4 |
 | `heavy:nekros` | `walka/trafienie-ciezkie` + `bron/ostrze-nekros` | 1 + 0,55 |
-| `swing:ignis` | `bron/zamach-lekki-morgrath` | 0,4 |
-| `swing2:ignis` | `bron/zamach-ciezki-morgrath` | 0,5 |
-| `step:ignis` | `ruch/krok-morgrath` | 0,2 |
-| `hit:ignis` | `walka/trafienie-lekkie` + `bron/ostrze-morgrath` | 0,75 + 0,4 |
-| `heavy:ignis` | `walka/trafienie-ciezkie` + `bron/ostrze-morgrath` | 1 + 0,55 |
+| `swing:morgrath` | `bron/zamach-lekki-morgrath` | 0,4 |
+| `swing2:morgrath` | `bron/zamach-ciezki-morgrath` | 0,5 |
+| `step:morgrath` | `ruch/krok-morgrath` | 0,2 |
+| `hit:morgrath` | `walka/trafienie-lekkie` + `bron/ostrze-morgrath` | 0,75 + 0,4 |
+| `heavy:morgrath` | `walka/trafienie-ciezkie` + `bron/ostrze-morgrath` | 1 + 0,55 |
 | `swing:ankhar` | `bron/zamach-lekki-ankhar` | 0,4 |
 | `swing2:ankhar` | `bron/zamach-ciezki-ankhar` | 0,5 |
 | `step:ankhar` | `ruch/krok-ankhar` | 0,2 |
@@ -645,7 +637,7 @@ Ekran wyboru sam ustawia portrety na środku.
 |---|---|
 | Superatak Ankhara i Morgratha chybiał, gdy rywal stał tuż obok | Szarża hamuje przed rywalem i trafia także z bliska |
 | Fala piachu i słupy ognia pojawiały się tylko po chybieniu lub bloku | Pojawiają się też po trafieniu, zaraz po ostatnim cięciu |
-| Zamach rycerza było słychać u Nekrosa, Kage i Morgratha | Każdy ma własny zamach także w finisherach, a rzuty dostały osobne dźwięki |
+| Zamach Vaelisa było słychać u Nekrosa, Kage i Morgratha | Każdy ma własny zamach także w finisherach, a rzuty dostały osobne dźwięki |
 | `ostrze-kage` i `ciecie` były tym samym nagraniem | `ostrze-kage` ma inne nagranie |
 | W finisherze Tysiąc Cięć przy teleportach grały kroki i lądowanie | Słychać same cięcia |
 | Prawie wszystkie moce czterech postaci używały jednego dźwięku żywiołu | Doszło 14 nowych plików w `assets/sounds/magia` |

@@ -28,17 +28,17 @@ const Cine = {
     Game.ink = null; Game.flash('#ffffff', .9); Fx.boom(v.x, v.gx - 32, a.S.en, 1.7); Snd.play('boom'); Game.shake(14); Fx.crack(v.x, a.S.en, 60); Fx.debris(v.x, GROUND, 24, 7);
     if (a.elec) for (let i = 0; i < 4; i++) Fx.bolt(v.x + rnd(-80, 80), SKY, v.x + rnd(-14, 14), GROUND, a.S.en, 18, 2); else if (a.sand) Fx.sand(v.x, GROUND - 34, 150, a.S.en, 6, 3); else for (let i = 0; i < 26; i++) Fx.flame(v.x + rnd(-24, 24), GROUND - rnd(70), 1, 2, a.S.en, 10);
     a.face = d; a.x = clamp(v.x - d * 40, 24, SW - 24); this.end(a); this.end(v); a.set_('move'); a.flash = 0; Cam.tgt = null; Game.bars = 0; Game.dimT = 0; Game.hudT = 1; Game.phase = Game.phaseBack || 'fight';
-    if (a.sand) Game.dune(a); else if (a.char === 'ignis') Game.inferno(a); // fala piachu / słupy ognia po ostatnim cięciu
+    if (a.sand) Game.dune(a); else if (a.char === 'morgrath') Game.inferno(a); // fala piachu / słupy ognia po ostatnim cięciu
     Game.hurt(a, v, h, d); Game.slow(.3, 34);
   },
 
-  // ── AZUR 1: Sąd Burzy — piorun w miecz, cięcie na pół ──
-  *azur0(a, v) {
+  // ── VAELIS 1: Sąd Burzy — piorun w miecz, cięcie na pół ──
+  *vaelis0(a, v) {
     const d = a.face, y = GROUND - 44;
     this.cam((a.x + v.x) / 2, y, 1.6, -d * .03); a.play([[18, POSE.win, 'back']]); a.aura = 1; a.mcT = a.gcT = 1; Snd.play('charge'); yield 44;
     this.tipBolt(a); a.bladeT = .6; yield 16; this.tipBolt(a); a.bladeT = 1; yield 13; this.tipBolt(a, 1); yield 34;
-    this.cam((a.x + v.x) / 2, GROUND - 52, 1.3); a.mcT = 0; a.play([[14, MOVES.azurF.keys[0][1]]]); yield 30;
-    Game.ts = .5; this.cam(v.x, y, 1.7, 0, .3); a.play([[4, MOVES.azurF.keys[1][1]]]); a.ghost = 40; const x1 = clamp(v.x + d * 86, -60, SW + 60); Game.tween(a, { x: x1 }, 6, 'in'); Snd.play('dash'); Snd.play('swing2', a.char); yield 5;
+    this.cam((a.x + v.x) / 2, GROUND - 52, 1.3); a.mcT = 0; a.play([[14, MOVES.vaelisF.keys[0][1]]]); yield 30;
+    Game.ts = .5; this.cam(v.x, y, 1.7, 0, .3); a.play([[4, MOVES.vaelisF.keys[1][1]]]); a.ghost = 40; const x1 = clamp(v.x + d * 86, -60, SW + 60); Game.tween(a, { x: x1 }, 6, 'in'); Snd.play('dash'); Snd.play('swing2', a.char); yield 5;
     Game.ts = 1; for (const [q, n] of [[.3, 13], [-.62, 10], [.3, 24]]) { this.ink(a, v, q * d); yield n; }
     Game.ink = null; Game.flash('#ffffff', 1); a.x = x1; a.ghost = 0; a.bladeT = 0; a.aura = 0; a.gcT = 0; a.trail.length = 0; a.play([[1, MOVES.H.keys[2][1]], [70, POSE.kneel, 'io']]); v.play([[4, POSE.hit]]);
     this.cam(v.x + d * 34, GROUND - 38, 2.1, d * .04, .3); yield 24; Snd.play('heart'); yield 26;
@@ -47,10 +47,10 @@ const Cine = {
     for (let i = 0; i < 3; i++) Fx.bolt(v.x + rnd(-40, 40), SKY, v.x + rnd(-8, 8), GROUND - 25, a.S.en, 16, 2); Snd.play('thunder'); Game.flash('#bff4ff', .8); Game.shake(10); v.shatter({ up: true, v: 5, vy: -1.5, hot: .4 }); yield 22;
     Snd.play('shatter'); Fx.boom(v.x, GROUND - 14, a.S.en, 1); v.shatter({ up: false, v: 3.6, vy: -1.6, hot: .5 }); v.vis = false; yield 34;
   },
-  // ── AZUR 2: Tysiąc Cięć — teleporty, lód, roztrzaskanie ──
-  *azur1(a, v) {
+  // ── VAELIS 2: Tysiąc Cięć — teleporty, lód, roztrzaskanie ──
+  *vaelis1(a, v) {
     const d = a.face, en = a.S.en; a.fix = true; // teleporty bez lądowania i kroków
-    this.cam((a.x + v.x) / 2, GROUND - 48, 1.45); a.play([[12, MOVES.azurF.keys[0][1]]]); a.aura = 1; a.gcT = 1; Snd.play('charge'); yield 38;
+    this.cam((a.x + v.x) / 2, GROUND - 48, 1.45); a.play([[12, MOVES.vaelisF.keys[0][1]]]); a.aura = 1; a.gcT = 1; Snd.play('charge'); yield 38;
     a.addGhost(); a.vis = false; a.aura = 0; a.gcT = 0; Fx.ring(a.x, GROUND - 30, en, 50); Fx.sparks(a.x, GROUND - 30, en, 24, 5); Snd.play('zap'); this.cam(v.x, GROUND - 42, 1.95, 0, .16); yield 24;
     v.play([[4, POSE.hit]]);
     for (let i = 0; i < 17; i++) {
@@ -63,8 +63,8 @@ const Cine = {
     v.tint = EN.ice; v.tintK = 0; v.freezeCape = true; Game.tween(v, { tintK: 1 }, 26); Snd.play('zap'); this.cam(v.x + d * 26, GROUND - 40, 1.75, 0, .08); yield 34; Snd.play('heart'); yield 30;
     Game.ts = .5; Game.flash('#ffffff', .9); Snd.play('shatter'); Snd.play('boom'); Game.shake(12); Fx.ring(v.x, v.gx - 32, EN.ice, 90, 26); Fx.star(v.x, v.gx - 32, EN.ice, 60); v.shatter({ v: 6, vy: -1, c: EN.ice, hot: .2, g: .12 }); yield 36; Snd.play('shatter'); yield 14;
   },
-  // ── IGNIS 1: Serce Pożogi — przebicie, uniesienie, spopielenie od środka ──
-  *ignis0(a, v) {
+  // ── MORGRATH 1: Serce Pożogi — przebicie, uniesienie, spopielenie od środka ──
+  *morgrath0(a, v) {
     const d = a.face, en = a.S.en; this.cam((a.x + v.x) / 2, GROUND - 48, 1.5); a.play([[14, MOVES.L3.keys[0][1]]]); a.aura = 1; a.gcT = 1; a.bladeT = .4; this.jets(a, 9); yield 36;
     a.ghost = 24; const x1 = v.x - d * 30; Game.tween(a, { x: v.x - d * 30 }, 8, 'in'); a.play([[8, MOVES.L3.keys[1][1], 'in']]); Snd.play('dash'); yield 8;
     this.ink(a, v, 0, v.x, GROUND - 34); yield 20; Game.ink = null; a.ghost = 0; Game.flash('#ffb050', .8); Fx.boom(v.x, GROUND - 34, en, .9); Snd.play('heavy'); a.bladeT = 0; a.gcT = 0;
@@ -76,8 +76,8 @@ const Cine = {
     this.ink(a, v, -1.0 * d, v.x, v.gx - 32); yield 16; Game.ink = null; Game.ts = .5; Game.flash('#fff0b0', 1); Fx.boom(v.x, v.gx - 32, en, 2); Snd.play('boom'); Game.shake(14); for (let i = 0; i < 30; i++) Fx.flame(v.x, v.gx - 32, 1, 5, en, 10);
     v.shatter({ v: 4.5, vy: -1.2, g: -.012, drag: .95, c: en, hot: .55, life: 1.3 }); Game.hook = null; a.bladeT = 0; a.mcT = 0; yield 44;
   },
-  // ── IGNIS 2: Gniew Zaćmienia — ostrze spada z nieba ──
-  *ignis1(a, v) {
+  // ── MORGRATH 2: Gniew Zaćmienia — ostrze spada z nieba ──
+  *morgrath1(a, v) {
     const d = a.face, en = a.S.en; this.cam((a.x + v.x) / 2, GROUND - 48, 1.6); a.play([[16, POSE.win, 'back']]); a.aura = 1; a.mcT = a.gcT = 1; a.bladeT = 1; this.jets(a, 16); Snd.play('charge'); yield 50;
     const ex = () => ECL.x + Cam.ox - floor(Cam.ox * .1); this.cam(ex(), ECL.y + 8, 1.9, 0, .09, 1); let k = 0, sy = -90, on = 0; const S = { r: 0 };
     Game.paint = (F, B) => {
@@ -106,7 +106,7 @@ const Cine = {
   // ── NEKROS 2: Brama Otchłani ──
   *nekros1(a, v) {
     const d = a.face, en = a.S.en, G = { r: 0, h: 0, s: 0, y: 40 }; if (abs(v.x - a.x) < 74) a.x = clamp(v.x - d * 82, -60, SW + 60);
-    this.cam((a.x + v.x) / 2, GROUND - 48, 1.6); a.play([[16, POSE.win, 'back']]); a.aura = 1; a.mcT = a.gcT = 1; a.bladeT = .8; Snd.play('charge'); yield 42; a.play([[8, MOVES.azurD.keys[1][1], 'in']]); yield 8; Snd.play('boom'); Fx.boom(a.x + d * 20, GROUND, en, .8); Game.shake(8); a.mcT = 0; a.bladeT = 0; a.aura = 0;
+    this.cam((a.x + v.x) / 2, GROUND - 48, 1.6); a.play([[16, POSE.win, 'back']]); a.aura = 1; a.mcT = a.gcT = 1; a.bladeT = .8; Snd.play('charge'); yield 42; a.play([[8, MOVES.vaelisD.keys[1][1], 'in']]); yield 8; Snd.play('boom'); Fx.boom(a.x + d * 20, GROUND, en, .8); Game.shake(8); a.mcT = 0; a.bladeT = 0; a.aura = 0;
     Game.paint = (F, B) => {
       const t = Game.time, r = G.r; if (G.s > 0) Fx.skull(B, v.x + sin(t * .05) * 2, GROUND - 70 + G.y, 8.5, en, G.s * 9);
       if (r > 2) { B.disc(v.x, GROUND + 2, r + 3, en[3], 16, (r + 3) * .24); B.disc(v.x, GROUND + 2, r, en[1], 16, r * .24); B.disc(v.x, GROUND + 3, r - 2, BLACK, 16, (r - 2) * .22); B.ring(v.x, GROUND + 3, r * .66, en[3], r * .14, 4, t * .05); B.ring(v.x, GROUND + 3, r * .36, en[2], r * .07, 3, -t * .08); }

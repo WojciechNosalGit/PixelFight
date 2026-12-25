@@ -25,7 +25,7 @@ const Snd = {
   },
   gain(v, base) { return base * pow(v / 7, 1.5); },
   volume(k, d) { // k: 'mv' | 'sv'
-    this[k] = clamp(this[k] + d, 0, 10); if (this.ctx) { this.mus.gain.value = this.gain(this.mv, .2); this.sfx.gain.value = this.smp.gain.value = this.gain(this.sv, .5); } if (k === 'sv') this.play('hit', 'azur', 1); this.save();
+    this[k] = clamp(this[k] + d, 0, 10); if (this.ctx) { this.mus.gain.value = this.gain(this.mv, .2); this.sfx.gain.value = this.smp.gain.value = this.gain(this.sv, .5); } if (k === 'sv') this.play('hit', 'vaelis', 1); this.save();
   },
   save() { try { localStorage.setItem('pixelfight-dzwiek', JSON.stringify({ mv: this.mv, sv: this.sv, need: Game.cfg.need })); } catch (e) { } },
   load() { try { const o = JSON.parse(localStorage.getItem('pixelfight-dzwiek')) || {}; for (const k of ['mv', 'sv']) if (Number.isInteger(o[k])) this[k] = clamp(o[k], 0, 10); if ([1, 2, 3].includes(o.need)) Game.cfg.need = o.need; } catch (e) { } },

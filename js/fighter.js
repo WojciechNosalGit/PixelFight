@@ -15,7 +15,7 @@ class Fighter {
     this.held = {}; this.prev = {}; this.press = {}; this.trail = []; this.vis = true; this.tint = null; this.tintK = 0; this.slice = null; this.airDash = 0; this.grav = 1;
     this.mc = 0; this.mcT = 0; this.gc = 0; this.gcT = 0; this.blade = 0; this.bladeT = 0; this.aura = 0; this.hot = false; this.lock = false; this.doomed = false; this.cried = this.dead = this.freeze = this.fix = this.noSword = false; this.rushT = 0; this.bounced = 0; this.lowT = 0; this.flashC = null; this.sink = false; this.ghost = 0; this.ghosts.length = 0; this.shakeX = 0;
     const mk = (n, p) => Array.from({ length: n }, (_, i) => ({ x: this.x - this.face * (6 + i * p), y: GROUND - 38 + i, vx: 0, vy: 0 }));
-    this.cape = mk(8, 5.4); this.plume = this.char === 'azur' ? mk(7, 4) : null;
+    this.cape = mk(8, 5.4); this.plume = this.char === 'vaelis' ? mk(7, 4) : null;
   }
   get opp() { return Game.f[1 - this.side]; }
   get gx() { return GROUND + this.y; } // y ujemne = w powietrzu
@@ -58,7 +58,7 @@ class Fighter {
   get sand() { return this.char === 'ankhar'; }
   get soul() { return this.char === 'nekros'; }
   get snd() { return { bolt: 'zap', fire: 'fire', soul: 'soul', petal: 'slice', sand: 'sand' }[this.info.el]; }
-  get elec() { return this.char === 'azur'; }
+  get elec() { return this.char === 'vaelis'; }
   dash() {
     const h = this.held, d = h.l ? -1 : h.r ? 1 : this.face; this.set_('dash'); this.dd = d; this.vx = d * 6.6; if (!this.grounded) this.vy = -1; this.inv = max(this.inv, 9);
     Snd.play('dash'); if (this.grounded) Fx.dust(this.x, GROUND, 6, -d); this.ghost = 12;

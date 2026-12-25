@@ -11,17 +11,17 @@ Każdy plik nazywa się tak jak to, za co odpowiada. Jeden plik = jeden dźwięk
 
 | Plik | Kiedy słychać | Oryginał w paczce |
 |---|---|---|
-| `zamach-lekki-rycerz.wav` | Lekki cios rycerza (Vaelis) | WHSH_MOVEMENT-Simple Whoosh |
+| `zamach-lekki-vaelis.wav` | Lekki cios Vaelisa | WHSH_MOVEMENT-Simple Whoosh |
 | `zamach-lekki-kage.wav` | Lekki cios Kage | SWSH_MOVEMENT-Bamboo Whip |
 | `zamach-lekki-nekros.wav` | Lekki cios Nekrosa, lecąca kosa | DSGNMisc_MOVEMENT-Whoosh Sweep |
 | `zamach-lekki-morgrath.wav` | Lekki cios Morgratha | WHSH_MOVEMENT-Noise Zap |
 | `zamach-lekki-ankhar.wav` | Lekki cios Ankhara | WHSH_MOVEMENT-Wind Sweep Swish |
-| `zamach-ciezki-rycerz.wav` | Ciężki cios i moce rycerza, zamach w finisherze Sąd Burzy | WHSH_MOVEMENT-Windy Swipy |
+| `zamach-ciezki-vaelis.wav` | Ciężki cios i moce Vaelisa, zamach w finisherze Sąd Burzy | WHSH_MOVEMENT-Windy Swipy |
 | `zamach-ciezki-kage.wav` | Ciężki cios i moce Kage | DSGNMisc_MELEE-Bit Sword |
 | `zamach-ciezki-nekros.wav` | Ciężki cios i moce Nekrosa | WHSH_MOVEMENT-Windy Passby |
 | `zamach-ciezki-morgrath.wav` | Ciężki cios i moce Morgratha | DSGNMisc_SKILL RELEASE-Flame Ball |
 | `zamach-ciezki-ankhar.wav` | Ciężki cios i moce Ankhara | WHSH_MOVEMENT-Sand Swipe |
-| `ostrze-rycerz.wav` | Dodatek do trafienia: stal rycerza | DSGNMisc_MELEE-Sword Reflect |
+| `ostrze-vaelis.wav` | Dodatek do trafienia: stal Vaelisa | DSGNMisc_MELEE-Sword Reflect |
 | `ostrze-kage.wav` | Dodatek do trafienia: katana Kage | FGHTImpt_MELEE-Swish Hit |
 | `ostrze-nekros.wav` | Dodatek do trafienia: kosa Nekrosa | FGHTImpt_MELEE-Crunch Kick |
 | `ostrze-morgrath.wav` | Dodatek do trafienia: ognisty miecz Morgratha | DSGNImpt_EXPLOSION-Pyro Burst |
@@ -46,7 +46,7 @@ Każdy plik nazywa się tak jak to, za co odpowiada. Jeden plik = jeden dźwięk
 | `skok.wav` | Skok | DSGNMisc_MOVEMENT-Pierce Jump |
 | `ladowanie.wav` | Lądowanie i upadek | FEETMisc_STEP-Hard Step |
 | `unik.wav` | Unik i doskok | DSGNMisc_MOVEMENT-Zap Noise Sweep |
-| `krok-rycerz.wav` | Kroki rycerza | FEETMisc_STEP-Boots on Metal |
+| `krok-vaelis.wav` | Kroki Vaelisa | FEETMisc_STEP-Boots on Metal |
 | `krok-kage.wav` | Kroki Kage | FEETMisc_STEP-Sandals on Ground |
 | `krok-nekros.wav` | Kroki Nekrosa | DSGNMisc_STEP-Critter Step |
 | `krok-morgrath.wav` | Kroki Morgratha | FEETMisc_STEP-Boots on Concrete Dungeon |
@@ -56,8 +56,8 @@ Każdy plik nazywa się tak jak to, za co odpowiada. Jeden plik = jeden dźwięk
 
 | Plik | Kiedy słychać | Oryginał w paczce |
 |---|---|---|
-| `piorun.wav` | Pioruny rycerza i na arenie | DSGNImpt_EXPLOSION-Voltaic Blast |
-| `prad.wav` | Moce elektryczne rycerza | DSGNMisc_HIT-Zap Clap |
+| `piorun.wav` | Pioruny Vaelisa i na arenie | DSGNImpt_EXPLOSION-Voltaic Blast |
+| `prad.wav` | Moce elektryczne Vaelisa | DSGNMisc_HIT-Zap Clap |
 | `ogien.wav` | Moce ognia Morgratha | DSGNImpt_EXPLOSION-Fire Hit |
 | `dusza.wav` | Moce Nekrosa | MAGSpel_CAST-Hollow Spell |
 | `piasek.wav` | Moce piasku Ankhara | DSGNImpt_EXPLOSION-Sand Impact |

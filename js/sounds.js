@@ -1,9 +1,9 @@
 'use strict';
 // ───────── Efekty z plików assets/sounds (opis plików: assets/sounds/LISTA.md) ─────────
 // zdarzenie: lista plików grających razem: [plik, głośność 0..1, opóźnienie w s, wysokość]; 'nazwa:postać' ma pierwszeństwo przed 'nazwa'
-const HERO = { azur: 'rycerz', kage: 'kage', nekros: 'nekros', ignis: 'morgrath', ankhar: 'ankhar' };
+const HERO = ['vaelis', 'nekros', 'ankhar', 'kage', 'morgrath'];
 const SOUNDS = {
-  swing: [['bron/zamach-lekki-nekros', .3]], swing2: [['bron/zamach-ciezki-rycerz', .45]],
+  swing: [['bron/zamach-lekki-nekros', .3]], swing2: [['bron/zamach-ciezki-vaelis', .45]],
   hit: [['walka/trafienie-lekkie', .75]], heavy: [['walka/trafienie-ciezkie', 1]], slice: [['bron/ciecie', .7]],
   block: [['walka/blok', 1]], parry: [['walka/parada', 1]], clash: [['walka/starcie-ostrzy', 1]], break: [['walka/garda-zlamana', .8]],
   jump: [['ruch/skok', .3]], land: [['ruch/ladowanie', .4]], dash: [['ruch/unik', .35]],
@@ -19,9 +19,9 @@ const SOUNDS = {
   tick: [['sygnaly/tykanie', .8]], tick2: [['sygnaly/tykanie-koniec', .9]], combo: [['sygnaly/combo', .45]], deny: [['sygnaly/brak-mocy', .9]],
   move: [['menu/przesuniecie', .9]], ok: [['menu/zatwierdzenie', .5]]
 };
-for (const c in HERO) {
-  const h = HERO[c]; SOUNDS['swing:' + c] = [['bron/zamach-lekki-' + h, .4]]; SOUNDS['swing2:' + c] = [['bron/zamach-ciezki-' + h, .5]]; SOUNDS['step:' + c] = [['ruch/krok-' + h, .2]];
-  SOUNDS['hit:' + c] = [...SOUNDS.hit, ['bron/ostrze-' + h, .4]]; SOUNDS['heavy:' + c] = [...SOUNDS.heavy, ['bron/ostrze-' + h, .55]];
+for (const c of HERO) {
+  SOUNDS['swing:' + c] = [['bron/zamach-lekki-' + c, .4]]; SOUNDS['swing2:' + c] = [['bron/zamach-ciezki-' + c, .5]]; SOUNDS['step:' + c] = [['ruch/krok-' + c, .2]];
+  SOUNDS['hit:' + c] = [...SOUNDS.hit, ['bron/ostrze-' + c, .4]]; SOUNDS['heavy:' + c] = [...SOUNDS.heavy, ['bron/ostrze-' + c, .55]];
 }
 
 const Files = {
