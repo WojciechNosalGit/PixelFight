@@ -85,9 +85,10 @@ Object.assign(Cine, {
   // wspólna rama: ustawienie, scena postaci, wybuch i obrażenia
   *ultBig(a, v, h) {
     const d = v.x >= a.x ? 1 : -1, en = a.S.en; a.face = d; v.face = -d; Game.shots = []; Game.zones = []; Game.hudT = 0; Game.bars = 1; Game.dimT = .8; v.freeze = false; v.vx = v.vy = a.vx = 0; v.fix = a.fix = true; a.trail.length = 0; v.play([[6, POSE.hit]]); Game.tween(v, { y: 0 }, 8, 'in'); jolt(a, v, 0, 1);
-    a.gcT = 1; a.aura = 1; a.bladeT = 1; yield* this['+' + a.char](a, v, d, en);
+    a.gcT = 1; a.aura = 1; a.bladeT = 1; yield* this['+' + a.char + (h.ult === 3 ? 3 : '')](a, v, d, en);
+    v.x = clamp(v.x, 24, SW - 24); if (abs(a.x - v.x) < 40) a.x = v.x + (v.x < 90 ? 44 : v.x > SW - 90 ? -44 : -d * 44); a.y = 0; a.vis = true; a.ghost = 0; a.trail.length = 0; a.face = v.x >= a.x ? 1 : -1; v.face = -a.face;
     Game.paint = Game.hook = Game.ink = null; Game.ts = 1; v.tint = null; v.tintK = 0; v.vis = true; v.y = 0; Game.flash('#ffffff', .95); Snd.play('boom'); Game.shake(18); Fx.boom(v.x, GROUND - 30, en, 2.2); Fx.crack(v.x, en, 90); Fx.debris(v.x, GROUND, 34, 8); Fx.ring(v.x, GROUND, en, 190, 30, .2); Fx.ring(v.x, GROUND - 30, en, 120, 26);
-    this.end(a); this.end(v); a.set_('move'); Cam.tgt = null; Game.bars = 0; Game.dimT = 0; Game.hudT = 1; Game.phase = Game.phaseBack || 'fight'; Game.hurt(a, v, h, d); Game.slow(.3, 34);
+    this.end(a); this.end(v); a.set_('move'); Cam.tgt = null; Game.bars = 0; Game.dimT = 0; Game.hudT = 1; Game.phase = Game.phaseBack || 'fight'; Game.hurt(a, v, h, a.face); Game.slow(.3, 34);
   },
   // kadr na całą scenę
   wide(a, v, z = 1.08, spd = .1) { this.cam(clamp((a.x + v.x) / 2, v.x - 90, v.x + 90), GROUND - 80, z, 0, spd); },

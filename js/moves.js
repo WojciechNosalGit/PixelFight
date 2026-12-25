@@ -96,17 +96,18 @@ Object.assign(MOVES, {
   ankharA: { dur: 40, sp: 1, air: 1, hover: 24, keys: [[8, P({ ln: -.2, wx: 2, wy: -18, sw: -1.5, ox: 7, oy: -16 }, AIR)], [14, P({ ln: .4, wx: 15, wy: 5, sw: .9, ox: 14, oy: 8 }, AIR), 'in'], [40, AIR]], trail: [8, 17], ev: [[13, f => Game.spears(f)]] },
   ankharU: { ...MOVES.morgrathU, ev: [[2, CHARGE], [14, f => Game.dune(f)]], hits: [{ ...MOVES.morgrathU.hits[0], dmg: 31 }] }
 });
-// ── Drugi superatak każdej postaci (<nazwa>V): fala mocy po ziemi; scena po trafieniu jest w ults.js ──
+// ── Drugi (<nazwa>V) i trzeci (<nazwa>W) superatak: ta sama fala mocy po ziemi, inna scena po trafieniu (ults.js, ults3.js) ──
 for (const c of ['vaelis', 'nekros', 'ankhar', 'kage', 'morgrath']) MOVES[c + 'V'] = {
   dur: 60, ult: 1, sp: 1, keys: [[7, P({ hx: -4, hy: -24, ln: -.25, wx: 1, wy: -18, sw: -1.8, ox: 6, oy: -15 })], [12, P({ hx: 5, hy: -13, ln: .6, hd: -.2, fx: 15, bx: -14, wx: 13, wy: 10, sw: 1.3, sl: .6, ox: 14, oy: 9 }), 'in'], [40, P({ hx: 5, hy: -13, ln: .55, hd: -.2, fx: 15, bx: -14, wx: 13, wy: 10, sw: 1.3, sl: .6, ox: 14, oy: 9 })], [60, STANCE]],
   trail: [7, 15], ev: [[12, f => Cine.surge(f)]], hits: [{ s: 13, e: 36, grow: 21, x: [-110, 300], y: [-46, 4], dmg: MOVES[c + 'U'].hits[0].dmg, st: 40, kb: 7, vy: -6.5, kd: 1, big: 1, ult: 2, gd: 100, el: 1 }]
 };
+for (const c of ['vaelis', 'nekros', 'ankhar', 'kage', 'morgrath']) MOVES[c + 'W'] = { ...MOVES[c + 'V'], hits: [{ ...MOVES[c + 'V'].hits[0], ult: 3 }] };
 const CHARS = {
-  ankhar: { name: 'ANKHAR', title: 'STRAŻNIK PIASKÓW', el: 'sand', stat: [4, 3, 5], spd: 1.02, pw: 1, ult: ['GNIEW PUSTYNI', 'OKO SŁOŃCA'], fin: ['WAGA DUSZ', 'GROBOWIEC'] },
-  vaelis: { name: 'VAELIS', title: 'RYCERZ BURZY', el: 'bolt', stat: [3, 5, 4], spd: 1.12, pw: .95, ult: ['GROM OSTATECZNY', 'SMOK BURZY'], fin: ['SĄD BURZY', 'TYSIĄC CIĘĆ'] },
-  kage: { name: 'KAGE', title: 'OSTRZE ZMIERZCHU', el: 'petal', stat: [2, 5, 5], spd: 1.16, pw: .94, ult: ['TANIEC OSTRZY', 'DESZCZ OSTRZY'], fin: ['KWIAT WIŚNI', 'KSIĘŻYC CIENI'] },
-  nekros: { name: 'NEKROS', title: 'ŻNIWIARZ DUSZ', el: 'soul', stat: [3, 4, 5], spd: 1.04, pw: .98, ult: ['OSTATNIE ŻNIWA', 'KRÓL UMARŁYCH'], fin: ['WYRWANA DUSZA', 'BRAMA OTCHŁANI'] },
-  morgrath: { name: 'MORGRATH', title: 'WŁADCA POŻOGI', el: 'fire', stat: [5, 3, 4], spd: .98, pw: 1.08, ult: ['PIEKIELNY WYROK', 'UPADEK GWIAZDY'], fin: ['SERCE POŻOGI', 'GNIEW ZAĆMIENIA'] }
+  ankhar: { name: 'ANKHAR', title: 'STRAŻNIK PIASKÓW', el: 'sand', stat: [4, 3, 5], spd: 1.02, pw: 1, ult: ['GNIEW PUSTYNI', 'OKO SŁOŃCA', 'PIĘŚCI ANUBISA'], fin: ['WAGA DUSZ', 'GROBOWIEC'] },
+  vaelis: { name: 'VAELIS', title: 'RYCERZ BURZY', el: 'bolt', stat: [3, 5, 4], spd: 1.12, pw: .95, ult: ['GROM OSTATECZNY', 'SMOK BURZY', 'PRĘDKOŚĆ GROMU'], fin: ['SĄD BURZY', 'TYSIĄC CIĘĆ'] },
+  kage: { name: 'KAGE', title: 'OSTRZE ZMIERZCHU', el: 'petal', stat: [2, 5, 5], spd: 1.16, pw: .94, ult: ['TANIEC OSTRZY', 'DESZCZ OSTRZY', 'DZIEWIĘĆ OGONÓW'], fin: ['KWIAT WIŚNI', 'KSIĘŻYC CIENI'] },
+  nekros: { name: 'NEKROS', title: 'ŻNIWIARZ DUSZ', el: 'soul', stat: [3, 4, 5], spd: 1.04, pw: .98, ult: ['OSTATNIE ŻNIWA', 'KRÓL UMARŁYCH', 'DZIKI GON'], fin: ['WYRWANA DUSZA', 'BRAMA OTCHŁANI'] },
+  morgrath: { name: 'MORGRATH', title: 'WŁADCA POŻOGI', el: 'fire', stat: [5, 3, 4], spd: .98, pw: 1.08, ult: ['PIEKIELNY WYROK', 'UPADEK GWIAZDY', 'LOT FENIKSA'], fin: ['SERCE POŻOGI', 'GNIEW ZAĆMIENIA'] }
 };
 const ROSTER = ['vaelis', 'nekros', 'ankhar', 'kage', 'morgrath'];
 function evalKeys(from, keys, t, out) {

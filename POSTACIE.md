@@ -45,6 +45,7 @@ Każda postać ma w kodzie i w plikach dźwiękowych tę samą nazwę co w grze,
 | Moc: w powietrzu | piorun z nieba | wirująca kosa | trzy włócznie z góry | shurikeny w dół | nurkowanie |
 | Superatak 1 | Grom Ostateczny | Ostatnie Żniwa | Gniew Pustyni | Taniec Ostrzy | Piekielny Wyrok |
 | Superatak 2 | Smok Burzy | Król Umarłych | Oko Słońca | Deszcz Ostrzy | Upadek Gwiazdy |
+| Superatak 3 | Prędkość Gromu | Dziki Gon | Pięści Anubisa | Dziewięć Ogonów | Lot Feniksa |
 | Finisher 1 | Sąd Burzy | Wyrwana Dusza | Waga Dusz | Kwiat Wiśni | Serce Pożogi |
 | Finisher 2 | Tysiąc Cięć | Brama Otchłani | Grobowiec | Księżyc Cieni | Gniew Zaćmienia |
 
@@ -142,9 +143,10 @@ Wszystkie postacie mają ten sam zestaw. Różnią się siłą, a Nekros i Ankha
 - Walkę zaczyna się z 30 mocy na 100. Moc przechodzi do następnej rundy.
 - Moc rośnie sama (ok. 2,7 na sekundę), za zadane i otrzymane obrażenia, za parady i starcia.
 - Moc specjalna kosztuje 20, superatak wymaga pełnego paska i zużywa go całego.
-- Każda postać ma dwa superataki. Gra losuje je z puli: wylosowany odpada, następny jest losowany z pozostałych, a gdy pula się skończy, wszystko zaczyna się od nowa. Każdy gracz ma własną pulę, osobną dla każdej postaci. Pula przechodzi do kolejnych rund i meczów, a odświeżenie strony ją zeruje. Oba zadają tyle samo obrażeń.
+- Każda postać ma trzy superataki. Gra losuje je z puli: wylosowany odpada, następny jest losowany z pozostałych, a gdy pula się skończy, wszystko zaczyna się od nowa. Każdy gracz ma własną pulę, osobną dla każdej postaci. Pula przechodzi do kolejnych rund i meczów, a odświeżenie strony ją zeruje. Wszystkie trzy zadają tyle samo obrażeń.
 - **Superatak 1** to szarża lub cios z bliska i pięć czarnych kadrów z cięciem.
 - **Superatak 2** to fala mocy, która biegnie po ziemi na ok. 300 pikseli. Można ją przeskoczyć. Po trafieniu zaczyna się wielkie przyzwanie na cały ekran, a życie schodzi na jego końcu.
+- **Superatak 3** zaczyna się taką samą falą mocy. Po trafieniu następuje szybka scena w ruchu: seria ciosów z wielu stron, a kamera goni akcję. Życie też schodzi na końcu.
 - Superataku nie da się sparować ani skontrować. Można go zablokować, ale garda pęka.
 - Dźwięki: `sygnaly/superatak-gotowy` przy pełnym pasku, `sygnaly/brak-mocy` przy próbie bez mocy.
 
@@ -158,7 +160,7 @@ Wszystkie postacie mają ten sam zestaw. Różnią się siłą, a Nekros i Ankha
 | Pięć czarnych kadrów z cięciem | 5× **kadr cięcia** (opis niżej) |
 | Wybuch na końcu | `magia/wybuch` + `magia/wybuch-bas` + dźwięk żywiołu + `walka/trafienie-ciezkie` + `bron/ostrze-…` |
 
-**Przebieg dźwięków superataku 2:** początek jest taki sam (krąg i dwa błyski mocy). Fala po ziemi to `wybuch` + `wybuch-bas` + dźwięk żywiołu, a każde trafienie w trakcie sceny to `trafienie-lekkie` lub `trafienie-ciezkie` + `ostrze-…`. Na końcu gra wybuch jak w superataku 1. Pozostałe dźwięki są opisane przy postaciach.
+**Przebieg dźwięków superataków 2 i 3:** początek jest taki sam (krąg i dwa błyski mocy). Fala po ziemi to `wybuch` + `wybuch-bas` + dźwięk żywiołu, a każde trafienie w trakcie sceny to `trafienie-lekkie` lub `trafienie-ciezkie` + `ostrze-…`. Na końcu gra wybuch jak w superataku 1. Pozostałe dźwięki są opisane przy postaciach.
 
 **Kadr cięcia** to czarny ekran z samymi konturami. Zawsze gra `bron/ciecie` + `walka/trafienie-ciezkie` + `bron/ostrze-…`. Pojawia się także w finisherach.
 
@@ -238,6 +240,18 @@ Fala po ziemi i przyzwanie, 26,2 obrażeń.
 | Odlatuje w chmury | `ladowanie-mocy` |
 | Spada na rywala z nieba | `piorun` + `krag-gromow`, 5 trafień |
 
+### Superatak 3: Prędkość Gromu (`vaelisW`, scena `+vaelis3`)
+
+Fala po ziemi i szybka scena w ruchu, 26,2 obrażeń.
+
+| Co się dzieje | Dźwięki |
+|---|---|
+| Szarża wybija rywala w powietrze | `szarza-blyskawic` + `piorun` |
+| Vaelis ściga go jako błyskawica, coraz szybciej | 19 trafień, na zmianę `prad` i `zamach-lekki-vaelis` |
+| Miecz zmienia się w olbrzymie ostrze | `ladowanie-mocy` + `krag-gromow` + `piorun` |
+| Wbija rywala w ziemię | `szarza-blyskawic`, potem `piorun` + `wybuch` |
+| Pioruny rozchodzą się na boki | `prad` |
+
 ### Finisher 1: Sąd Burzy (`vaelis0`)
 
 | Co się dzieje | Dźwięki |
@@ -311,6 +325,18 @@ Fala po ziemi i przyzwanie, 27,0 obrażeń.
 | Przez ekran pędzą czaszki | `dusza` + `teleport`, 9 trafień |
 | Trzy cięcia wielkiej kosy | 3× `rzut-kosa` + `zamach-ciezki-nekros` + `ciecie` |
 | Dusze uchodzą z rywala | `bicie-serca` |
+
+### Superatak 3: Dziki Gon (`nekrosW`, scena `+nekros3`)
+
+Fala po ziemi i szybka scena w ruchu, 27,0 obrażeń.
+
+| Co się dzieje | Dźwięki |
+|---|---|
+| Nekros wzywa jeźdźców | `gong` + `rece-z-ziemi`, potem `dusza` + `teleport` |
+| Trzy fale widmowych jeźdźców, każda z innej strony niż poprzednia | 18 trafień, `zamach-ciezki-nekros` lub `dusza`, a na początku drugiej i trzeciej fali `rzut-kosa` |
+| Nekros dosiada olbrzymiego konia | `ladowanie-mocy` + `wybuch`, potem `bicie-serca` |
+| Cięcie kosą w galopie | `rzut-kosa`, potem `ciecie` |
+| Niesie rywala przez arenę i ciska nim o ziemię | `roztrzaskanie` + `dusza` |
 
 ### Finisher 1: Wyrwana Dusza (`nekros0`)
 
@@ -388,6 +414,17 @@ Fala po ziemi i przyzwanie, 28,5 obrażeń.
 | Promień spada na rywala | `waga-dusz` + `ogien`, w trakcie `piasek` |
 | Obeliski wybuchają | `roztrzaskanie` |
 
+### Superatak 3: Pięści Anubisa (`ankharW`, scena `+ankhar3`)
+
+Fala po ziemi i szybka scena w ruchu, 28,5 obrażeń.
+
+| Co się dzieje | Dźwięki |
+|---|---|
+| Z piasku wyrasta głowa Anubisa | `gong` + `wir-piasku`, potem `ladowanie-mocy` |
+| Grad 38 pięści z piasku, coraz szybszy | na zmianę `wybuch` i `piasek` |
+| Dwie wielkie pięści zgniatają rywala | `waga-dusz`, potem `sarkofag` + `wybuch` |
+| Największa pięść spada z góry | `bicie-serca`, `nurkowanie`, potem `wybuch` + `roztrzaskanie` |
+
 ### Finisher 1: Waga Dusz (`ankhar0`)
 
 | Co się dzieje | Dźwięki |
@@ -463,6 +500,18 @@ Fala po ziemi i przyzwanie, 25,9 obrażeń.
 | Cisza, Kage chowa miecz | `bicie-serca`, potem `parada` |
 | Wszystkie ostrza rozbłyskują cięciami | `ciecie` + `roztrzaskanie` |
 
+### Superatak 3: Dziewięć Ogonów (`kageW`, scena `+kage3`)
+
+Fala po ziemi i szybka scena w ruchu, 25,9 obrażeń.
+
+| Co się dzieje | Dźwięki |
+|---|---|
+| Za Kage pojawia się olbrzymi duch lisa | `gong` + `kontra`, potem `ladowanie-mocy` |
+| Lis skacze po rywalu z boku na bok | 8 skoków, na zmianę `iaido` i `unik`, przy trafieniu `ciecie` |
+| Dziewięć ogonów spada jak włócznie | `kontra`, potem na zmianę `zamach-ciezki-kage` i `wlocznia-z-piasku` |
+| Lis znika w górze, Kage chowa miecz | `teleport`, potem `bicie-serca` |
+| Lis spada, a Kage tnie w tej samej chwili | `iaido`, potem `ciecie` + `roztrzaskanie` |
+
 ### Finisher 1: Kwiat Wiśni (`kage0`)
 
 | Co się dzieje | Dźwięki |
@@ -533,6 +582,18 @@ Fala po ziemi i przyzwanie, 31,8 obrażeń.
 | Nadlatuje ogromny meteor | `bicie-serca` + `nurkowanie`, potem `ognista-szarza` |
 | Uderzenie i kula ognia na pół ekranu | `wybuch` + `wybuch-bas` + `roztrzaskanie` + `ogien` |
 
+### Superatak 3: Lot Feniksa (`morgrathW`, scena `+morgrath3`)
+
+Fala po ziemi i szybka scena w ruchu, 31,8 obrażeń.
+
+| Co się dzieje | Dźwięki |
+|---|---|
+| Morgrath zmienia się w ognistego ptaka | `gong` + `ladowanie-mocy`, potem `kula-ognia` + `ognista-szarza` |
+| Dwa razy przelatuje przez rywala | `ognista-szarza`, przy trafieniu `wybuch` + `ogien` |
+| Za trzecim razem porywa go w powietrze | `gong`, potem trafienia z `ogien` |
+| Spada z nim z chmur | `bicie-serca`, `nurkowanie`, potem `wybuch` + `roztrzaskanie` |
+| Ściany ognia rozchodzą się na boki | `slup-ognia` |
+
 ### Finisher 1: Serce Pożogi (`morgrath0`)
 
 | Co się dzieje | Dźwięki |
@@ -570,6 +631,7 @@ Fala po ziemi i przyzwanie, 31,8 obrażeń.
 | Koszt mocy, ładowanie, chodzenie, skok, bota | `js/fighter.js` | `act(`, `tick(`, `think(` |
 | Finishery i scenę superataku 1 | `js/cinema.js` | np. `*ankhar0`, `*ultIn`, `*ultHit` |
 | Sceny superataku 2 | `js/ults.js` | np. `+vaelis`; rysunki (smok, żniwiarz, meteor) w `const Big` |
+| Sceny superataku 3 | `js/ults3.js` | np. `+vaelis3`; rysunki (koń, pięść, Anubis, lis, feniks) w `Object.assign(Big` |
 | Losowanie superataku | `js/game.js` | `ultDraw(` |
 | Kolory, hełm, broń, zbroję | `js/knight.js` | `STYLES`, `HELM`, `drawSword`, `drawKnight` |
 | Efekty: iskry, ogień, piasek, kolory energii | `js/fx.js` | `const EN`, `const Fx` |
@@ -680,12 +742,12 @@ Zdarzenia ogólne `swing` i `swing2` (bez postaci) to tylko zapas dla postaci be
 
 ## 10. Jak dodać nową postać
 
-1. `js/moves.js`: wpis w `CHARS`, nazwa w `ROSTER` oraz ruchy `<nazwa>S`, `F`, `D`, `A` i `U`. Trzeba też dopisać postać do listy, z której powstaje ruch `<nazwa>V`.
+1. `js/moves.js`: wpis w `CHARS`, nazwa w `ROSTER` oraz ruchy `<nazwa>S`, `F`, `D`, `A` i `U`. Trzeba też dopisać postać do dwóch list, z których powstają ruchy `<nazwa>V` i `<nazwa>W`.
 2. `js/knight.js`: hełm w `HELM`, dwa zestawy kolorów w `STYLES`, broń w `drawSword`, szczegóły zbroi w `drawKnight`.
 3. `js/fx.js`: kolory energii w `EN` i ewentualne własne cząsteczki.
 4. `js/fighter.js`: dźwięk żywiołu w `get snd()` i wygląd energii na broni.
 5. `js/game.js`: własne pociski lub ataki z ziemi, jeśli moce ich potrzebują.
-6. `js/cinema.js`: dwa finishery, `*<nazwa>0` i `*<nazwa>1`. W `js/ults.js` scena drugiego superataku `+<nazwa>`.
+6. `js/cinema.js`: dwa finishery, `*<nazwa>0` i `*<nazwa>1`. W `js/ults.js` scena drugiego superataku `+<nazwa>`, a w `js/ults3.js` trzeciego, `+<nazwa>3`.
 7. `js/sounds.js`: wpis w `HERO` i zdarzenie żywiołu w `SOUNDS`.
 8. `assets/sounds`: cztery obowiązkowe pliki, `bron/zamach-lekki-…`, `bron/zamach-ciezki-…`, `bron/ostrze-…`, `ruch/krok-…`, oraz dźwięki własnych mocy.
 9. `js/voice.js`: wpisy w `VOX` i `CRY`, żeby gra działała po ponownym włączeniu głosów.
@@ -702,7 +764,7 @@ Ekran wyboru sam ustawia portrety na środku.
 | Co | Szczegóły |
 |---|---|
 | Głosy postaci | Celowo wyłączone. Włącza je `on: true` w `js/voice.js` |
-| Zasięg superataków | Superatak 2 każdej postaci sięga ok. 300 pikseli. Superatak 1: ataki Ankhara i Morgratha sięgają ok. 260 pikseli, z większej odległości chybiają. Pozostałe trzy sięgają dalej, co najmniej 330 pikseli |
+| Zasięg superataków | Superataki 2 i 3 każdej postaci sięgają ok. 300 pikseli. Superatak 1: ataki Ankhara i Morgratha sięgają ok. 260 pikseli, z większej odległości chybiają. Pozostałe trzy sięgają dalej, co najmniej 330 pikseli |
 | Własne dźwięki mocy | Każda moc ma własny dźwięk. Wyjątkami są piorun z nieba Vaelisa (`piorun`) oraz przejście pod piaskiem i ruchome piaski Ankhara (`piasek`) |
 
 ### Poprawione 25.12.2026

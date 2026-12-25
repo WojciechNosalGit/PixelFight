@@ -14,11 +14,11 @@ const Cine = {
     const o = a.opp; Game.dimT = .72; Game.hudT = 0; Game.bars = 1; o.freeze = true; a.vx = 0; this.cam(a.x + a.face * 8, GROUND - 46, 1.95, -a.face * .03, .2);
     a.play([[14, POSE.win, 'back']]); a.mcT = a.gcT = 1; a.aura = 1; Snd.play('charge'); Game.banner(a.info.ult[n], 62, a.S.en, 2, 168);
     yield 20; if (a.elec) { this.tipBolt(a); a.bladeT = 1; yield 12; this.tipBolt(a, 1); } else { this.jets(a, 10); a.bladeT = 1; yield 12; this.jets(a, 18); Game.flash(a.S.flash, .4); }
-    yield 26; a.mcT = 0; a.aura = 0; o.freeze = false; Game.hudT = 1; Cam.tgt = null; Game.bars = 0; Game.dimT = .45; a.start(a.char + 'UV'[n]); a.hot = true;
+    yield 26; a.mcT = 0; a.aura = 0; o.freeze = false; Game.hudT = 1; Cam.tgt = null; Game.bars = 0; Game.dimT = .45; a.start(a.char + 'UVW'[n]); a.hot = true;
   },
   // Trafienie superatakiem: seria klatek uderzeniowych
   *ultHit(a, v, h) {
-    if (h.ult === 2) return yield* this.ultBig(a, v, h); // drugi superatak: ults.js
+    if (h.ult > 1) return yield* this.ultBig(a, v, h); // drugi i trzeci superatak: ults.js, ults3.js
     const d = a.face; Game.hudT = 0; Game.bars = 1; Game.dimT = .8; v.freeze = false; v.y = min(v.y, 0); v.vx = v.vy = 0; v.fix = a.fix = true; a.trail.length = 0; v.face = -d; v.play([[6, POSE.hit]]);
     this.cam((a.x + v.x) / 2, GROUND - 42, 1.6, 0, .3); a.bladeT = 1;
     const cuts = a.soul ? [PI / 2, .5, -.8, .15, -.4] : a.elec ? [.28, -.5, .9, -.12, .3] : [-.75, .6, -.2, 1.1, -.45], ps = [MOVES.L1, MOVES.L2, MOVES.H, MOVES.L2, MOVES.H];
