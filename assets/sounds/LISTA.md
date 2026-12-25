@@ -16,13 +16,13 @@ Każdy plik nazywa się tak jak to, za co odpowiada. Jeden plik = jeden dźwięk
 | `zamach-lekki-nekros.wav` | Lekki cios Nekrosa, lecąca kosa | DSGNMisc_MOVEMENT-Whoosh Sweep |
 | `zamach-lekki-morgrath.wav` | Lekki cios Morgratha | WHSH_MOVEMENT-Noise Zap |
 | `zamach-lekki-ankhar.wav` | Lekki cios Ankhara | WHSH_MOVEMENT-Wind Sweep Swish |
-| `zamach-ciezki-rycerz.wav` | Ciężki cios i moce rycerza, zamachy w finisherach | WHSH_MOVEMENT-Windy Swipy |
+| `zamach-ciezki-rycerz.wav` | Ciężki cios i moce rycerza, zamach w finisherze Sąd Burzy | WHSH_MOVEMENT-Windy Swipy |
 | `zamach-ciezki-kage.wav` | Ciężki cios i moce Kage | DSGNMisc_MELEE-Bit Sword |
 | `zamach-ciezki-nekros.wav` | Ciężki cios i moce Nekrosa | WHSH_MOVEMENT-Windy Passby |
 | `zamach-ciezki-morgrath.wav` | Ciężki cios i moce Morgratha | DSGNMisc_SKILL RELEASE-Flame Ball |
 | `zamach-ciezki-ankhar.wav` | Ciężki cios i moce Ankhara | WHSH_MOVEMENT-Sand Swipe |
 | `ostrze-rycerz.wav` | Dodatek do trafienia: stal rycerza | DSGNMisc_MELEE-Sword Reflect |
-| `ostrze-kage.wav` | Dodatek do trafienia: katana Kage | DSGNMisc_MELEE-Sword Slash |
+| `ostrze-kage.wav` | Dodatek do trafienia: katana Kage | FGHTImpt_MELEE-Swish Hit |
 | `ostrze-nekros.wav` | Dodatek do trafienia: kosa Nekrosa | FGHTImpt_MELEE-Crunch Kick |
 | `ostrze-morgrath.wav` | Dodatek do trafienia: ognisty miecz Morgratha | DSGNImpt_EXPLOSION-Pyro Burst |
 | `ostrze-ankhar.wav` | Dodatek do trafienia: włócznia Ankhara | DSGNMisc_HIT-Hit Rattle |
@@ -65,6 +65,20 @@ Każdy plik nazywa się tak jak to, za co odpowiada. Jeden plik = jeden dźwięk
 | `wlocznia-z-piasku.wav` | Włócznie z piasku spadające z góry i w finisherze | MAGSpel_CAST-Pierce |
 | `sarkofag.wav` | Zatrzaśnięcie sarkofagu (finisher Grobowiec) | DSGNImpt_EXPLOSION-Forced Shutdown |
 | `waga-dusz.wav` | Przechylenie wagi (finisher Waga Dusz) | DSGNSynth_BUFF-Execute On Hit |
+| `fala-blyskawic.wav` | Vaelis: wystrzał fali błyskawic | DSGNTonl_SKILL RELEASE-Electric Sphere |
+| `szarza-blyskawic.wav` | Vaelis: szarża | DSGNMisc_MOVEMENT-Laser Zapswish |
+| `krag-gromow.wav` | Vaelis: wybuch gromu (razem z cichszym `piorun`) | DSGNMisc_HIT-Laser Electric Zap |
+| `rzut-kosa.wav` | Nekros: rzut kosą | DSGNMisc_SKILL RELEASE-Flying Blades |
+| `teleport.wav` | Nekros: zniknięcie przy teleporcie | DSGNTonl_SKILL RELEASE-Dark Energy Sphere |
+| `rece-z-ziemi.wav` | Nekros: wezwanie rąk z ziemi | DSGNMisc_PROJECTILE-Hollow Point |
+| `wirujaca-kosa.wav` | Nekros: wirująca kosa w powietrzu | DSGNMisc_PROJECTILE-High Whoosh |
+| `shurikeny.wav` | Kage: rzut shurikenami | DSGNTonl_SKILL RELEASE-Ricochet 2 |
+| `iaido.wav` | Kage: szarża iaido | DSGNTonl_MOVEMENT-Arcane Slap |
+| `kontra.wav` | Kage: przyjęcie pozycji do kontry | DSGNSynth_BUFF-Metallic Dodge Chance |
+| `kula-ognia.wav` | Morgrath: wystrzał kuli ognia | DSGNImpt_EXPLOSION-Phoenix Spark |
+| `ognista-szarza.wav` | Morgrath: ognista szarża | DSGNMisc_SKILL RELEASE-Flare Gun |
+| `slup-ognia.wav` | Morgrath: każdy słup ognia, także w superataku | DSGNImpt_EXPLOSION-Small Flare |
+| `nurkowanie.wav` | Morgrath: nurkowanie | DSGNImpt_EXPLOSION-Exploding Movement |
 | `ladowanie-mocy.wav` | Początek superataku i finishera | MAGSpel_CAST-Energy Riser |
 | `wybuch.wav` | Wybuchy, K.O. | DSGNImpt_EXPLOSION-Cruncher |
 | `wybuch-bas.wav` | Niski dół pod każdym wybuchem | DSGNImpt_EXPLOSION-Bass Hit |

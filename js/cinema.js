@@ -28,6 +28,7 @@ const Cine = {
     Game.ink = null; Game.flash('#ffffff', .9); Fx.boom(v.x, v.gx - 32, a.S.en, 1.7); Snd.play('boom'); Game.shake(14); Fx.crack(v.x, a.S.en, 60); Fx.debris(v.x, GROUND, 24, 7);
     if (a.elec) for (let i = 0; i < 4; i++) Fx.bolt(v.x + rnd(-80, 80), SKY, v.x + rnd(-14, 14), GROUND, a.S.en, 18, 2); else if (a.sand) Fx.sand(v.x, GROUND - 34, 150, a.S.en, 6, 3); else for (let i = 0; i < 26; i++) Fx.flame(v.x + rnd(-24, 24), GROUND - rnd(70), 1, 2, a.S.en, 10);
     a.face = d; a.x = clamp(v.x - d * 40, 24, SW - 24); this.end(a); this.end(v); a.set_('move'); a.flash = 0; Cam.tgt = null; Game.bars = 0; Game.dimT = 0; Game.hudT = 1; Game.phase = Game.phaseBack || 'fight';
+    if (a.sand) Game.dune(a); else if (a.char === 'ignis') Game.inferno(a); // fala piachu / słupy ognia po ostatnim cięciu
     Game.hurt(a, v, h, d); Game.slow(.3, 34);
   },
 
@@ -37,7 +38,7 @@ const Cine = {
     this.cam((a.x + v.x) / 2, y, 1.6, -d * .03); a.play([[18, POSE.win, 'back']]); a.aura = 1; a.mcT = a.gcT = 1; Snd.play('charge'); yield 44;
     this.tipBolt(a); a.bladeT = .6; yield 16; this.tipBolt(a); a.bladeT = 1; yield 13; this.tipBolt(a, 1); yield 34;
     this.cam((a.x + v.x) / 2, GROUND - 52, 1.3); a.mcT = 0; a.play([[14, MOVES.azurF.keys[0][1]]]); yield 30;
-    Game.ts = .5; this.cam(v.x, y, 1.7, 0, .3); a.play([[4, MOVES.azurF.keys[1][1]]]); a.ghost = 40; const x1 = clamp(v.x + d * 86, -60, SW + 60); Game.tween(a, { x: x1 }, 6, 'in'); Snd.play('dash'); Snd.play('swing2'); yield 5;
+    Game.ts = .5; this.cam(v.x, y, 1.7, 0, .3); a.play([[4, MOVES.azurF.keys[1][1]]]); a.ghost = 40; const x1 = clamp(v.x + d * 86, -60, SW + 60); Game.tween(a, { x: x1 }, 6, 'in'); Snd.play('dash'); Snd.play('swing2', a.char); yield 5;
     Game.ts = 1; for (const [q, n] of [[.3, 13], [-.62, 10], [.3, 24]]) { this.ink(a, v, q * d); yield n; }
     Game.ink = null; Game.flash('#ffffff', 1); a.x = x1; a.ghost = 0; a.bladeT = 0; a.aura = 0; a.gcT = 0; a.trail.length = 0; a.play([[1, MOVES.H.keys[2][1]], [70, POSE.kneel, 'io']]); v.play([[4, POSE.hit]]);
     this.cam(v.x + d * 34, GROUND - 38, 2.1, d * .04, .3); yield 24; Snd.play('heart'); yield 26;
@@ -48,7 +49,8 @@ const Cine = {
   },
   // ── AZUR 2: Tysiąc Cięć — teleporty, lód, roztrzaskanie ──
   *azur1(a, v) {
-    const d = a.face, en = a.S.en; this.cam((a.x + v.x) / 2, GROUND - 48, 1.45); a.play([[12, MOVES.azurF.keys[0][1]]]); a.aura = 1; a.gcT = 1; Snd.play('charge'); yield 38;
+    const d = a.face, en = a.S.en; a.fix = true; // teleporty bez lądowania i kroków
+    this.cam((a.x + v.x) / 2, GROUND - 48, 1.45); a.play([[12, MOVES.azurF.keys[0][1]]]); a.aura = 1; a.gcT = 1; Snd.play('charge'); yield 38;
     a.addGhost(); a.vis = false; a.aura = 0; a.gcT = 0; Fx.ring(a.x, GROUND - 30, en, 50); Fx.sparks(a.x, GROUND - 30, en, 24, 5); Snd.play('zap'); this.cam(v.x, GROUND - 42, 1.95, 0, .16); yield 24;
     v.play([[4, POSE.hit]]);
     for (let i = 0; i < 17; i++) {
@@ -57,7 +59,7 @@ const Cine = {
       v.pose = { ...(i & 1 ? POSE.hit : POSE.hit2) }; v.play([[20, v.pose]]); v.flash = 2; v.flashC = en[1]; Snd.play(i % 3 ? 'slice' : 'hit'); Game.shake(4); Cam.tgt.roll = s * .035;
       if (i === 8 || i === 14) { a.vis = true; this.ink(a, v, q); yield 8; Game.ink = null; a.vis = false; } yield max(2, 9 - i * .6);
     }
-    v.flashC = null; a.y = 0; a.x = clamp(v.x + d * 74, -60, SW + 60); a.face = d; a.vis = true; a.trail.length = 0; a.pose = { ...MOVES.H.keys[2][1] }; a.play([[50, POSE.kneel, 'io']]); Fx.ring(a.x, GROUND - 30, en, 40);
+    v.flashC = null; a.fix = false; a.y = 0; a.x = clamp(v.x + d * 74, -60, SW + 60); a.face = d; a.vis = true; a.trail.length = 0; a.pose = { ...MOVES.H.keys[2][1] }; a.play([[50, POSE.kneel, 'io']]); Fx.ring(a.x, GROUND - 30, en, 40);
     v.tint = EN.ice; v.tintK = 0; v.freezeCape = true; Game.tween(v, { tintK: 1 }, 26); Snd.play('zap'); this.cam(v.x + d * 26, GROUND - 40, 1.75, 0, .08); yield 34; Snd.play('heart'); yield 30;
     Game.ts = .5; Game.flash('#ffffff', .9); Snd.play('shatter'); Snd.play('boom'); Game.shake(12); Fx.ring(v.x, v.gx - 32, EN.ice, 90, 26); Fx.star(v.x, v.gx - 32, EN.ice, 60); v.shatter({ v: 6, vy: -1, c: EN.ice, hot: .2, g: .12 }); yield 36; Snd.play('shatter'); yield 14;
   },
@@ -84,7 +86,7 @@ const Cine = {
     };
     Game.tween(S, { r: 1 }, 40); Snd.play('gong'); yield 24; for (let i = 0; i < 40; i++) { const q = rnd(TAU); Fx.add({ k: 'fire', x: ex() + cos(q) * 40, y: ECL.y + sin(q) * 40, vx: cos(q) * rnd(1.5), vy: sin(q) * rnd(1.5), life: rnd(16, 34), s: rnd(3, 6), c: en }); } Snd.play('fire'); Game.flash('#ff7030', .4); Game.shake(6); yield 34;
     this.cam(v.x, GROUND - 62, 1.25, 0, .14); v.play([[20, P({ ln: -.3, hd: -.6, wx: 4, wy: 13, sw: 1, ox: 3, oy: 14 })]]); on = 1; Snd.play('heart'); const B = { y: -20 }; Game.hook = () => { sy = B.y; if (chance(.9)) Fx.flame(v.x + rnd(-14, 14), sy - rnd(70), 2, 1.4, en, 7); }; Game.tween(B, { y: 100 }, 46, 'out'); yield 56;
-    Game.ts = .6; Game.tween(B, { y: GROUND - 6 }, 8, 'in'); Snd.play('swing2'); yield 7; Game.ts = 1; a.vis = true; this.ink(a, v, PI / 2, v.x, GROUND - 30); yield 22; Game.ink = null;
+    Game.ts = .6; Game.tween(B, { y: GROUND - 6 }, 8, 'in'); Snd.play('swing2', a.char); yield 7; Game.ts = 1; a.vis = true; this.ink(a, v, PI / 2, v.x, GROUND - 30); yield 22; Game.ink = null;
     Game.flash('#ffffff', 1); Snd.play('boom'); Snd.play('thunder'); Game.shake(20); Fx.boom(v.x, GROUND - 10, en, 2.6); Fx.crack(v.x, en, 95); Fx.debris(v.x, GROUND, 40, 9); Fx.ring(v.x, GROUND, en, 180, 34, .22); v.tint = EN.ash; v.tintK = 1; for (let i = 0; i < 44; i++) Fx.flame(v.x + rnd(-34, 34), GROUND - rnd(110), 1, 2, en, 12); this.cam(v.x, GROUND - 50, 1.35, 0, .2); yield 20;
     on = 0; Game.hook = null; a.aura = 0; a.mcT = a.gcT = 0; a.bladeT = 0; Game.tween(S, { r: 0 }, 60); a.play([[30, STANCE]]); this.cam(v.x, GROUND - 40, 2.1, 0, .07); for (let i = 0; i < 8; i++) { v.smolder(3); yield 6; } Snd.play('heart'); yield 22;
     Snd.play('break'); v.shatter({ v: .7, vx: d * .5, vy: -.1, g: .05, c: en, hot: .12, sweep: .75, life: 1.2 }); yield 74; Game.paint = null;
@@ -96,7 +98,7 @@ const Cine = {
     v.fix = true; v.play([[26, P({ ln: -.4, hd: -.6, fx: 4, fy: 3, fa: .6, bx: -4, by: 2, ba: .7, wx: -9, wy: 9, sw: 1.8, ox: -7, oy: 10 })]]); Game.tween(v, { y: -14 }, 50, 'io'); Snd.play('soul'); this.cam(v.x - d * 14, GROUND - 66, 1.3, -d * .03, .07);
     Game.paint = F => { if (G.k <= 0) return; const s = sin(Game.time * .09) * 2; v.eachPx((x, y, p) => { const l = (p & 255) * .35 + (p >> 8 & 255) * .45 + (p >> 16 & 255) * .2, hi = y < -34, X = v.x + x * v.face + s * (1 - y / 60) + (hi ? d : -d) * G.cut * 14; F.set(X, v.gx + y - G.up - (hi ? G.cut * 6 : -G.cut * 4), en[l > 150 ? 0 : l > 80 ? 1 : l > 35 ? 2 : 3], G.k * 13); }); };
     Game.tween(G, { k: 1, up: 38 }, 74, 'io'); v.tint = EN.dust; Game.tween(v, { tintK: 1 }, 74, 'lin'); for (let i = 0; i < 9; i++) { Fx.souls(v.x, v.gx - 34, 3, en, a); if (i % 3 === 0) Snd.play('soul'); Game.shake(2); yield 9; }
-    a.play([[14, MOVES.H.keys[0][1]]]); a.bladeT = 1; a.mcT = 0; yield 24; Game.ts = .5; a.ghost = 20; Game.tween(a, { x: v.x - d * 40 }, 8, 'in'); a.play([[8, MOVES.H.keys[1][1], 'in']], [0, 8]); Snd.play('swing2'); yield 7; Game.ts = 1;
+    a.play([[14, MOVES.H.keys[0][1]]]); a.bladeT = 1; a.mcT = 0; yield 24; Game.ts = .5; a.ghost = 20; Game.tween(a, { x: v.x - d * 40 }, 8, 'in'); a.play([[8, MOVES.H.keys[1][1], 'in']], [0, 8]); Snd.play('swing2', a.char); yield 7; Game.ts = 1;
     this.ink(a, v, .55 * d, v.x, v.gx - 62); yield 13; this.ink(a, v, -.4 * d, v.x, v.gx - 70); yield 18; Game.ink = null; a.trail.length = 0; a.bladeT = 0; a.aura = 0; a.gcT = 0; Game.flash(a.S.flash, .9); Snd.play('slice'); Fx.add({ k: 'slash', x: v.x, y: v.gx - 78, a: .3 * d, s: 100, w: 5, life: 22, c: en });
     Game.ts = .6; Game.tween(G, { cut: 1 }, 26); yield 28; Snd.play('shatter'); Snd.play('soul'); Game.paint = null; Fx.star(v.x, v.gx - 70, en, 46); Fx.ring(v.x, v.gx - 70, en, 80, 24); Fx.souls(v.x, v.gx - 70, 34, en, a); Fx.sparks(v.x, v.gx - 70, en, 50, 6); Game.shake(9); yield 34;
     Game.ts = 1; Game.tween(v, { y: 0 }, 10, 'in'); v.play([[10, POSE.kneel, 'in']]); a.play([[30, STANCE]]); yield 10; Snd.play('land'); Fx.dust(v.x, GROUND, 12); this.cam(v.x, GROUND - 40, 1.75); yield 30; Snd.play('heart'); yield 18; Snd.play('break'); v.shatter({ v: .7, vx: d * .6, vy: -.1, g: .05, c: en, hot: .1, sweep: .7, life: 1.1 }); yield 70;
@@ -136,7 +138,7 @@ const Cine = {
       if (G.cut > 0) v.eachPx((x, y, p) => { const q = y + 32, h = abs(x) > abs(q), e = abs(abs(x) - abs(q)), c = G.cut; F.set(v.x + x * v.face + (h ? sign(x) * v.face * c * 17 : 0), v.gx + y + (h ? c * c * 8 : q < 0 ? -c * 15 : c * 2), e < 1.3 ? en[0] : p); });
     };
     Game.tween(G, { m: 1 }, 40, 'back'); yield 26; Game.tween(G, { k: 1 }, 24); Snd.play('gong'); for (const s of seat) Fx.ring(v.x + s * G.r, GROUND - 32, en, 40); v.play([[14, POSE.hit]]); yield 50;
-    a.build(); Game.tween(G, { r: 8 }, 9, 'in'); Snd.play('dash'); Snd.play('swing2'); yield 9; G.k = 0;
+    a.build(); Game.tween(G, { r: 8 }, 9, 'in'); Snd.play('dash'); Snd.play('swing2', a.char); yield 9; G.k = 0;
     for (const q of [.785, -.785]) { this.ink(a, v, q, v.x, GROUND - 32); yield 13; } this.ink(a, v, .785, v.x, GROUND - 32); yield 8; Game.ink = null; Game.flash('#ffffff', 1); Game.shake(12); Snd.play('boom');
     v.build(); v.vis = false; G.cut = .01; a.x = v.x - d * 78; a.trail.length = 0; a.vis = true; a.play([[1, MOVES.H.keys[2][1]], [50, POSE.kneel, 'io']]); this.cam(v.x - d * 16, GROUND - 50, 1.5); yield 28; Snd.play('heart'); Game.ts = .6; Snd.play('slice'); Game.tween(G, { cut: 1 }, 44, 'io'); yield 48;
     Game.paint = null; Snd.play('shatter'); Fx.star(v.x, GROUND - 32, en, 60); Fx.ring(v.x, GROUND - 32, en, 100, 30); v.shatter({ v: 4.5, vy: -1.4, c: en, hot: .5 }); Fx.petals(v.x, GROUND - 32, 130, en); Game.shake(9); yield 42;
