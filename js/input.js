@@ -1,12 +1,11 @@
 'use strict';
-// ───────── Wejście: 2 zestawy klawiszy + pady ─────────
+// ───────── Wejście: klawiatura (WSAD) + pady ─────────
 const Keys = { down: new Set(), hit: new Set() };
 const KB = {
-  kbA: { l: ['KeyA'], r: ['KeyD'], u: ['KeyW'], d: ['KeyS'], L: ['KeyF'], H: ['KeyG'], S: ['KeyH'], B: ['KeyR'], D: ['KeyT'], U: ['KeyY'] },
-  kbB: { l: ['ArrowLeft'], r: ['ArrowRight'], u: ['ArrowUp'], d: ['ArrowDown'], L: ['Numpad1', 'KeyJ'], H: ['Numpad2', 'KeyK'], S: ['Numpad3', 'KeyL'], B: ['Numpad4', 'KeyU'], D: ['Numpad5', 'KeyI'], U: ['Numpad6', 'KeyO'] }
+  kbA: { l: ['KeyA'], r: ['KeyD'], u: ['KeyW'], d: ['KeyS'], L: ['KeyF'], H: ['KeyG'], S: ['KeyH'], B: ['KeyR'], D: ['KeyT'], U: ['KeyY'] }
 };
-const DEVICES = ['kbA', 'kbB', 'pad0', 'pad1', 'cpu'];
-const DEVNAME = { kbA: 'KLAWIATURA WSAD', kbB: 'KLAWIATURA STRZAŁKI', pad0: 'PAD 1', pad1: 'PAD 2', cpu: 'KOMPUTER' };
+const DEVICES = ['kbA', 'pad0', 'pad1', 'cpu'];
+const DEVNAME = { kbA: 'KLAWIATURA', pad0: 'PAD 1', pad1: 'PAD 2', cpu: 'KOMPUTER' };
 const ACT = ['l', 'r', 'u', 'd', 'L', 'H', 'S', 'B', 'D', 'U'];
 
 addEventListener('keydown', e => {
@@ -45,8 +44,8 @@ const Pads = {
     const p = this.get(n), o = {}; if (!p) return o;
     const M = PADMAP[p.mapping === 'standard' ? 'standard' : /054c|sony|dualshock|dualsense/i.test(p.id) ? 'sony' : /045e|xbox/i.test(p.id) && p.buttons.length > 11 ? 'xbox' : 'standard'];
     const b = i => this.on(p.buttons[M[i]]), x = p.axes[0] || 0, y = p.axes[1] || 0, h = this.hat(p), H = (...a) => a.includes(h);
-    o.l = b(11) || H(5, 6, 7) || x < -.4; o.r = b(12) || H(1, 2, 3) || x > .4; o.d = b(10) || H(3, 4, 5) || y > .55; o.nu = b(9) || H(7, 0, 1) || y < -.7; o.u = o.nu || b(0);
-    o.L = b(2); o.H = b(3); o.S = b(1); o.B = b(4) || b(6); o.D = b(5); o.U = b(7);
+    o.l = b(11) || H(5, 6, 7) || x < -.4; o.r = b(12) || H(1, 2, 3) || x > .4; o.d = b(10) || H(3, 4, 5) || y > .55; o.nu = b(9) || H(7, 0, 1) || y < -.7; o.u = o.nu;
+    o.L = b(2); o.H = b(3); o.S = b(1); o.B = b(4); o.D = b(5); o.U = b(0);
     o.start = b(8); o.ok = b(0); o.back = b(1); o.any = p.buttons.some(q => this.on(q)); return o;
   },
   rumble(dev, s, ms) {

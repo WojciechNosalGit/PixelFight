@@ -63,15 +63,20 @@ Paski na ekranie wyboru to tylko obrazek. O prawdziwej sile i szybkości decyduj
 
 ### 3.1. Sterowanie
 
-| Akcja | Klawisze WSAD | Klawisze strzałki | Pad |
-|---|---|---|---|
-| Ruch, skok, kucnięcie | A D, W, S | strzałki | krzyżak lub gałka (skok też A) |
-| Cios lekki | F | J lub Num 1 | X |
-| Cios ciężki | G | K lub Num 2 | Y |
-| Moc specjalna | H | L lub Num 3 | B |
-| Blok | R | U lub Num 4 | LB lub LT |
-| Unik | T lub 2× kierunek | I lub Num 5, lub 2× kierunek | RB |
-| Superatak | Y | O lub Num 6 | RT |
+| Akcja | Klawiatura | Pad |
+|---|---|---|
+| Ruch, skok, kucnięcie | A D, W, S | krzyżak lub gałka |
+| Cios lekki | F | X |
+| Cios ciężki | G | Y |
+| Moc specjalna | H | B |
+| Blok | R | LB |
+| Unik | T lub 2× kierunek | RB lub 2× kierunek |
+| Superatak | Y | A |
+| Pauza | Esc | Start |
+
+Klawiatura ma jeden układ, więc obsługuje jednego gracza. Drugi gracz potrzebuje pada, inaczej jego miejsce zajmuje bot. W menu działają też strzałki i Enter, a na padzie A zatwierdza i B cofa. LT i RT są wolne.
+
+W grze pokazuje to okno „Sterowanie i ciosy” z zakładkami Klawiatura i Pad. Wciśnięte klawisze i przyciski zapalają się tam na rysunku.
 
 ### 3.2. Zwykłe ciosy
 
@@ -504,6 +509,8 @@ Szarża z ogromnym cięciem, 31,8 obrażeń, najwięcej w grze. Dźwięki wedłu
 | Kolory, hełm, broń, zbroję | `js/knight.js` | `STYLES`, `HELM`, `drawSword`, `drawKnight` |
 | Efekty: iskry, ogień, piasek, kolory energii | `js/fx.js` | `const EN`, `const Fx` |
 | Przypisanie i głośność dźwięków | `js/sounds.js` | `const SOUNDS` |
+| Klawisze i przyciski pada | `js/input.js` | `const KB`, `Pads.read` |
+| Okno „Sterowanie i ciosy” | `js/help.js` | `KEY` (oznaczenia przycisków), `LISTS` (lista ciosów) |
 | Sam dźwięk | `assets/sounds` | podmień plik `.wav` pod tą samą nazwą |
 
 **Najważniejsze wartości w opisie ciosu (`hits`)**
