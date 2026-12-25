@@ -91,11 +91,12 @@ const Game = {
     const f = z.own, o = f.opp, y = GROUND - 32; z.done = 1; z.t = z.delay + z.dur - 9; for (let i = 0; i < 9; i++) Fx.add({ k: 'slash', x: lerp(z.x, o.x, .5) + rnd(-16, 16), y: y + rnd(-22, 18), a: rnd(PI), s: rnd(40, 82), w: 3, life: 10 + i * 1.5, c: f.S.en }); Fx.petals(z.x, y, 60, f.S.en); Fx.ring(z.x, y, f.S.en, 62, 18); Snd.play('needles'); this.shake(6);
     if (abs(o.x - z.x) < 95 && o.gx > GROUND - 90) this.strike(f, o, { dmg: 8, st: 34, kb: 4, vy: -4.8, kd: 1, big: 1, el: 1, gd: 22 }, [o.x, o.gx - 32], o.x >= z.x ? 1 : -1, true);
   },
-  // Żarowa Bomba: leci łukiem w miejsce, w którym stoi rywal (90-220 pikseli), i wybucha po chwili
+  // Żarowa Bomba: leci łukiem w miejsce, w którym stoi rywal (90-220 pikseli), i wybucha po chwili; fuse = klatki od upadku do wybuchu, r = zasięg wybuchu w pikselach w każdą stronę
+  bomb: { fuse: 12, r: 64 },
   lob(f) { const x = f.x + f.face * 18, y = f.gx - 46, to = clamp(f.x + f.face * clamp(abs(f.opp.x - f.x), 90, 220), 26, SW - 26); this.shots.push({ own: f, x, y, vx: (to - x) / 37, vy: -5.2, t: 0, bomb: 1, r: 7 }); Fx.flame(x, y, 10, 1.6, f.S.en, 6); Snd.play('lob'); },
   bombBurst(s) {
-    const f = s.own, o = f.opp, en = f.S.en, y = GROUND - 8; s.dead = 1; Fx.boom(s.x, y, en, 1.3); Fx.crack(s.x, en, 46); Fx.debris(s.x, GROUND, 16, 6); Fx.ring(s.x, GROUND, en, 70, 18, .25); for (let i = 0; i < 16; i++) Fx.add({ k: 'fire', x: s.x + rnd(-14, 14), y: GROUND - rnd(8), vx: rnd(-1.6, 1.6), vy: -rnd(3, 8), drag: .94, life: rnd(14, 28), s: rnd(4, 9), c: en }); Snd.play('ember'); this.shake(8); this.flash('#ffb050', .2);
-    if (hit({ x: s.x - 44, y: GROUND - 66, w: 88, h: 70 }, o.hurt())) this.strike(f, o, { dmg: 7, st: 32, kb: 3, vy: -5.6, kd: 1, big: 1, el: 1, gd: 22 }, [o.x, o.gx - 26], o.x >= f.x ? 1 : -1, true); // kierunek od rzucającego, żeby blok zawsze działał
+    const f = s.own, o = f.opp, en = f.S.en, y = GROUND - 8, R = this.bomb.r; s.dead = 1; Fx.boom(s.x, y, en, 1.7); Fx.crack(s.x, en, R); Fx.debris(s.x, GROUND, 20, 7); Fx.ring(s.x, GROUND, en, R * 1.5, 18, .25); for (let i = 0; i < 26; i++) Fx.add({ k: 'fire', x: s.x + rnd(-R, R) * .75, y: GROUND - rnd(8), vx: rnd(-1.6, 1.6), vy: -rnd(3, 8), drag: .94, life: rnd(14, 28), s: rnd(4, 9), c: en }); Snd.play('ember'); this.shake(8); this.flash('#ffb050', .2);
+    if (hit({ x: s.x - R, y: GROUND - 74, w: R * 2, h: 78 }, o.hurt())) this.strike(f, o, { dmg: 7, st: 32, kb: 3, vy: -5.6, kd: 1, big: 1, el: 1, gd: 22 }, [o.x, o.gx - 26], o.x >= f.x ? 1 : -1, true); // kierunek od rzucającego, żeby blok zawsze działał
   },
 
   strike(a, v, h, pt, dir, shot) {
@@ -121,13 +122,13 @@ const Game = {
     this.hurt(a, v, h, dir, pt); if (!shot) a.landedHit = true; return true;
   },
   hurt(a, v, h, dir, pt = [v.x, v.gx - 34]) {
-    const chain = v.st === 'hit' || v.st === 'launched'; a.combo = chain && a.comboT > 0 ? a.combo + 1 : 1; Snd.combo(a.combo); a.comboT = 95; a.comboDmg = a.combo === 1 ? 0 : a.comboDmg;
+    const chain = v.st === 'hit' || v.st === 'launched' || (FREE[v.st] && v.freeT <= COMBO_GAP); a.combo = chain && a.comboT > 0 ? a.combo + 1 : 1; Snd.combo(a.combo); a.comboT = 95; a.comboDmg = a.combo === 1 ? 0 : a.comboDmg;
     const dmg = h.dmg * .92 * a.info.pw * pow(.9, a.combo - 1), en = h.el ? a.S.en : GOLD; v.hp -= dmg; a.comboDmg += dmg; a.power = min(100, a.power + dmg * (h.el ? .4 : 1.15)); v.power = min(100, v.power + dmg * .7);
     const fin = this.phase === 'finish', lethal = v.hp <= 0 || fin; v.hp = max(0, v.hp);
     v.flash = h.big ? 5 : 3; v.flashC = null; v.vx = dir * abs(h.kb); if (h.kb < 0) v.vx = dir * .8; v.mv = null; v.rushT = 0; v.hot = false;
     const air = !v.grounded, vy = h.vy || (air ? h.avy || -3.6 : 0);
     if (h.kd || air) { v.juggle++; v.grav = 1 + v.juggle * .1; v.bounced = 0; v.set_('launched'); v.vy = vy; v.y = min(v.y, -.1); }
-    else { v.set_('hit'); v.dur = h.st; v.hitP = chance(.5) ? POSE.hit : POSE.hit2; }
+    else { v.set_('hit'); v.dur = h.st * clamp(1 - .12 * (a.combo - COMBO_FULL), .3, 1); v.hitP = chance(.5) ? POSE.hit : POSE.hit2; }
     if (h.pull) { const D = max(0, abs(v.x - a.x) - 44), q = a.x >= v.x ? 1 : -1; v.vx = q * (v.st === 'hit' ? D * .136 : min(3.3, D / 20)); Fx.dust(v.x, GROUND, 10, q); } // tarcie w stanie „hit” zatrzyma go tuż przed atakującym
     // jatka wizualna
     const [x, y] = pt; Fx.star(x, y, en, h.big ? 30 : 18); Fx.sparks(x, y, en, h.big ? 26 : 12, h.big ? 7 : 5, dir > 0 ? -.3 : PI + .3, 2.2); Fx.add({ k: 'slash', x, y, a: rnd(-.9, .9), s: h.big ? 46 : 28, w: 3, life: 10, c: a.S.en });
@@ -162,7 +163,7 @@ const Game = {
       }
       else if (s.bomb) {
         if (!s.land) { s.vy += .34 * dt; Fx.flame(s.x, s.y, chance(dt) ? 1 : 0, .7, en, 5); if (s.y >= GROUND - 7 && s.vy > 0) { s.y = GROUND - 7; s.vx = s.vy = 0; s.land = s.t; Fx.dust(s.x, GROUND, 6); Fx.debris(s.x, GROUND, 5, 3); Snd.play('land'); this.shake(3); } }
-        else { if (chance(.6 * dt)) Fx.add({ k: 'ember', x: s.x + rnd(-6, 6), y: s.y - 5, vx: rnd(-.8, .8), vy: -rnd(1, 2.4), life: 30, c: en }); if (this.cine) s.land += dt; else if (s.t > s.land + 22) this.bombBurst(s); }
+        else { if (chance(.6 * dt)) Fx.add({ k: 'ember', x: s.x + rnd(-6, 6), y: s.y - 5, vx: rnd(-.8, .8), vy: -rnd(1, 2.4), life: 30, c: en }); if (this.cine) s.land += dt; else if (s.t > s.land + this.bomb.fuse) this.bombBurst(s); }
       }
       else if (s.star) { if (chance(.3 * dt)) Fx.petals(s.x, s.y, 1, en); if (s.y > GROUND) { s.dead = 1; Fx.sparks(s.x, GROUND, en, 7, 3); } }
       else if (s.whirl) { if (chance(.9 * dt)) Fx.sand(s.x + rnd(-10, 10), GROUND - rnd(6), 2, en, 1.6, 2.2); if (s.t > 85) { s.dead = 1; Fx.sand(s.x, s.y, 24, en, 2); } }
@@ -258,7 +259,7 @@ const Game = {
         const f = s.vx < 0 ? -1 : 1, k = min(1, t / 10, (190 - t) / 14), j = 1.5 + 1.5 * sin(t * .35); B.disc(s.x, s.y, 19 * k, c[3], 5); for (let i = 9; i > 0; i--) { const X = s.x - s.vx * i * 2.6 - f * i, Y = s.y - s.vy * i * 2 + sin(t * .25 - i * .7) * (i * .55); F.disc(X, Y, (8.5 - i * .75) * k, c[i > 5 ? 3 : 2]); } F.disc(s.x, s.y, 9.5 * k, c[3]); F.disc(s.x, s.y - 1, 8 * k, c[1]); F.disc(s.x - f, s.y - 2.5, 5 * k, c[0]);
         for (const u of [-.5, 5]) F.disc(s.x + f * u, s.y - 1.5, 2.2, c[4]); F.poly([[s.x - f * 3, s.y + 3], [s.x + f * 8, s.y + 2], [s.x + f * 6, s.y + 5 + j], [s.x - f, s.y + 5 + j]], c[4]); for (const u of [0, 3, 6]) F.rect(s.x + f * u, s.y + 3, 1, 2, c[0]); for (const e of [-1, 1]) F.line(s.x - f * 2, s.y + 5, s.x + f * (9 + sin(t * .2 + e)), s.y + 8 + e * 3, c[2], 2);
       }
-      else if (s.bomb) { const p = s.land ? 1 + sin((t - s.land) * (.5 + (t - s.land) * .03)) * .22 : 1, r = 7.5 * p, h = s.land && (t - s.land) % 6 < 3; B.disc(s.x, s.y, 17 * p, c[3], 5); if (s.land) B.ring(s.x, GROUND + 2, 44, c[h ? 1 : 2], 9, 4, t * .06); const q = s.land ? .4 : t * .2 * (d || 1), R = (k, j) => Array.from({ length: 8 }, (_, i) => at([s.x, s.y], q + i * TAU / 8, r * k * (1 + ((i * 5 + j) % 3 - 1) * .13), 0)), m = (u, v) => at([s.x, s.y], q, u * r, v * r); F.poly(R(1.4, 0), c[h ? 0 : 3]); F.poly(R(1.22, 0), c[h ? 0 : 1]); F.poly(R(1.02, 0), h ? c[1] : col('#3a2030')); if (!h) F.poly([m(-.7, -.5), m(-.1, -.8), m(.2, -.2), m(-.4, .1)], col('#6a3a40')); /* skała z pęknięciami */ for (const [u, v, x, y] of [[-.9, .3, -.1, .1], [-.1, .1, .3, -.8], [-.1, .1, .5, .4], [.5, .4, .9, .1], [.5, .4, .2, .9]]) F.line(...m(u, v), ...m(x, y), c[h ? 0 : 1], s.land ? 2 : 1); }
+      else if (s.bomb) { const p = s.land ? 1 + sin((t - s.land) * (.5 + (t - s.land) * .03)) * .22 : 1, r = 7.5 * p, h = s.land && (t - s.land) % 6 < 3; B.disc(s.x, s.y, 17 * p, c[3], 5); if (s.land) B.ring(s.x, GROUND + 2, this.bomb.r, c[h ? 1 : 2], 9, 4, t * .06); const q = s.land ? .4 : t * .2 * (d || 1), R = (k, j) => Array.from({ length: 8 }, (_, i) => at([s.x, s.y], q + i * TAU / 8, r * k * (1 + ((i * 5 + j) % 3 - 1) * .13), 0)), m = (u, v) => at([s.x, s.y], q, u * r, v * r); F.poly(R(1.4, 0), c[h ? 0 : 3]); F.poly(R(1.22, 0), c[h ? 0 : 1]); F.poly(R(1.02, 0), h ? c[1] : col('#3a2030')); if (!h) F.poly([m(-.7, -.5), m(-.1, -.8), m(.2, -.2), m(-.4, .1)], col('#6a3a40')); /* skała z pęknięciami */ for (const [u, v, x, y] of [[-.9, .3, -.1, .1], [-.1, .1, .3, -.8], [-.1, .1, .5, .4], [.5, .4, .9, .1], [.5, .4, .2, .9]]) F.line(...m(u, v), ...m(x, y), c[h ? 0 : 1], s.land ? 2 : 1); }
       else if (s.star) { const P4 = []; for (let i = 0; i < 8; i++) { const a = t * .5 * d + i * PI / 4, r = i & 1 ? 2.6 : 8; P4.push([s.x + cos(a) * r, s.y + sin(a) * r]); } F.line(s.x - s.vx * 3, s.y - (s.vy || 0) * 3, s.x, s.y, c[3], 3, 0, 9); F.poly(P4, c[1]); F.disc(s.x, s.y, 2.6, c[0]); F.set(s.x, s.y, c[4]); }
       else if (s.whirl) { const k = min(1, t / 10, (92 - t) / 8); Fx.twister(F, s.x, GROUND + 2, 62 * k, 19 * k, c, t * 1.6); }
       else if (s.boom) { const a = t * .42 * s.dir; for (let i = 2; i >= 0; i--) { const q = a - i * .45 * s.dir, o = at([s.x, s.y], q, -14, 0); if (i) F.line(...at([s.x, s.y], q, 12, 0), ...at([s.x, s.y], q, 20, 14 * s.dir), c[3], 3, 0, 10); else scytheFx(F, o, q, .78, c, s.dir); } }

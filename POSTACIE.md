@@ -15,6 +15,8 @@ Zbiorczy opis wszystkich postaci w grze Pixel Fight: kim są, co robią ich cios
 9. [Gdzie co zmienić](#9-gdzie-co-zmienić)
 10. [Jak dodać nową postać](#10-jak-dodać-nową-postać)
 11. [Rzeczy, o których warto wiedzieć](#11-rzeczy-o-których-warto-wiedzieć)
+12. [Wyniki testów](#12-wyniki-testów)
+13. [Pomysły na później](#13-pomysły-na-później)
 
 ---
 
@@ -32,24 +34,24 @@ Każda postać ma w kodzie i w plikach dźwiękowych tę samą nazwę co w grze,
 
 ## 2. Porównanie postaci
 
-| | Vaelis | Nekros | Ankhar | Kage | Morgrath |
-|---|---|---|---|---|---|
-| Żywioł | błyskawice | dusze | piasek | płatki wiśni | ogień |
-| Broń | miecz | kosa | włócznia | katana | ognisty miecz |
-| Mnożnik siły (`pw`) | 0,95 | 0,98 | 1,00 | 0,94 | 1,08 |
-| Mnożnik chodu (`spd`) | 1,12 | 1,04 | 1,02 | 1,16 | 0,98 |
-| Paski na ekranie wyboru (siła / szybkość / magia) | 3 / 5 / 5 | 3 / 4 / 5 | 4 / 3 / 3 | 2 / 5 / 4 | 5 / 3 / 4 |
-| Samoczynne ładowanie mocy (z paska magii) | ×1,08 | ×1,08 | ×0,93 | ×1,00 | ×1,00 |
-| Moc: sam przycisk | fala błyskawic | wracająca kosa | trąba piaskowa | trzy shurikeny | kula ognia |
-| Moc: do przodu | szarża z pchnięciem | teleport za plecy | przejście pod piaskiem | szarża z opóźnionym cięciem | szarża z wybuchem |
-| Moc: w dół | wybuch wokół siebie | ręce z ziemi, leczą | ruchome piaski | kontra | słupy ognia |
-| Moc: w powietrzu | piorun z nieba | wirująca kosa | trzy włócznie z góry | shurikeny w dół | nurkowanie |
-| Moc: do tyłu | wyskok z cięciem w górę | duch, który goni rywala | bicz, który przyciąga | odskok i klon-pułapka | bomba rzucana łukiem |
-| Superatak 1 | Grom Ostateczny | Ostatnie Żniwa | Gniew Pustyni | Taniec Ostrzy | Piekielny Wyrok |
-| Superatak 2 | Smok Burzy | Król Umarłych | Oko Słońca | Deszcz Ostrzy | Upadek Gwiazdy |
-| Superatak 3 | Prędkość Gromu | Dziki Gon | Pięści Anubisa | Dziewięć Ogonów | Lot Feniksa |
-| Finisher 1 | Sąd Burzy | Wyrwana Dusza | Waga Dusz | Kwiat Wiśni | Serce Pożogi |
-| Finisher 2 | Tysiąc Cięć | Brama Otchłani | Grobowiec | Księżyc Cieni | Gniew Zaćmienia |
+|                                                      | Vaelis                     | Nekros                   | Ankhar                  | Kage                            | Morgrath              |
+| ---------------------------------------------------- | -------------------------- | ------------------------ | ----------------------- | ------------------------------- | --------------------- |
+| Żywioł                                             | błyskawice                | dusze                    | piasek                  | płatki wiśni                  | ogień                |
+| Broń                                                | miecz                      | kosa                     | włócznia              | katana                          | ognisty miecz         |
+| Mnożnik siły (`pw`)                              | 0,95                       | 0,98                     | 1,00                    | 0,94                            | 1,08                  |
+| Mnożnik chodu (`spd`)                             | 1,12                       | 1,04                     | 1,02                    | 1,16                            | 0,98                  |
+| Paski na ekranie wyboru (siła / szybkość / magia) | 3 / 5 / 5                  | 3 / 4 / 5                | 4 / 3 / 3               | 2 / 5 / 4                       | 5 / 3 / 4             |
+| Samoczynne ładowanie mocy (z paska magii)           | ×1,08                     | ×1,08                   | ×0,93                  | ×1,00                          | ×1,00                |
+| Moc: sam przycisk                                    | fala błyskawic            | wracająca kosa          | trąba piaskowa         | trzy shurikeny                  | kula ognia            |
+| Moc: do przodu                                       | szarża z pchnięciem      | teleport za plecy        | przejście pod piaskiem | szarża z opóźnionym cięciem | szarża z wybuchem    |
+| Moc: w dół                                         | wybuch wokół siebie      | ręce z ziemi, leczą    | ruchome piaski          | kontra                          | słupy ognia          |
+| Moc: w powietrzu                                     | piorun z nieba             | wirująca kosa           | trzy włócznie z góry | shurikeny w dół               | nurkowanie            |
+| Moc: do tyłu                                        | wyskok z cięciem w górę | duch, który goni rywala | bicz, który przyciąga | odskok i klon-pułapka          | bomba rzucana łukiem |
+| Superatak 1                                          | Grom Ostateczny            | Ostatnie Żniwa          | Gniew Pustyni           | Taniec Ostrzy                   | Piekielny Wyrok       |
+| Superatak 2                                          | Smok Burzy                 | Król Umarłych          | Oko Słońca            | Deszcz Ostrzy                   | Upadek Gwiazdy        |
+| Superatak 3                                          | Prędkość Gromu          | Dziki Gon                | Pięści Anubisa        | Dziewięć Ogonów              | Lot Feniksa           |
+| Finisher 1                                           | Sąd Burzy                 | Wyrwana Dusza            | Waga Dusz               | Kwiat Wiśni                    | Serce Pożogi         |
+| Finisher 2                                           | Tysiąc Cięć             | Brama Otchłani          | Grobowiec               | Księżyc Cieni                 | Gniew Zaćmienia      |
 
 Pasek magii działa naprawdę: im wyższy, tym szybciej moc ładuje się sama (tabela `MAGIC` w `js/moves.js`). Paski siły i szybkości to tylko obrazek, a o prawdziwych wartościach decydują `pw` i `spd`.
 
@@ -59,17 +61,17 @@ Pasek magii działa naprawdę: im wyższy, tym szybciej moc ładuje się sama (t
 
 ### 3.1. Sterowanie
 
-| Akcja | Klawiatura | Pad |
-|---|---|---|
-| Ruch, skok, kucnięcie | A D, W, S | krzyżak lub gałka |
-| Cios lekki | F | X |
-| Cios ciężki | G | Y |
-| Moc specjalna | H | B |
-| Blok | R | LB |
-| Unik | T | RB |
-| Wyrwanie się | R + T | LB + RB |
-| Superatak | Y | A |
-| Pauza | Esc | Start |
+| Akcja                  | Klawiatura | Pad                 |
+| ---------------------- | ---------- | ------------------- |
+| Ruch, skok, kucnięcie | A D, W, S  | krzyżak lub gałka |
+| Cios lekki             | F          | X                   |
+| Cios ciężki          | G          | Y                   |
+| Moc specjalna          | H          | B                   |
+| Blok                   | R          | LB                  |
+| Unik                   | T          | RB                  |
+| Wyrwanie się          | R + T      | LB + RB             |
+| Superatak              | Y          | A                   |
+| Pauza                  | Esc        | Start               |
 
 Klawiatura ma jeden układ, więc obsługuje jednego gracza. Drugi gracz potrzebuje pada, inaczej jego miejsce zajmuje bot. W menu działają też strzałki i Enter, a na padzie A zatwierdza i B cofa. LT i RT są wolne.
 
@@ -79,38 +81,38 @@ W grze pokazuje to okno „Sterowanie i ciosy” z zakładkami Klawiatura i Pad.
 
 Wszystkie postacie mają ten sam zestaw. Różnią się siłą, a Nekros i Ankhar mają własny trzeci cios lekki.
 
-| Cios | Jak wykonać | Nazwa w kodzie | Start / całość | Co robi |
-|---|---|---|---|---|
-| Lekki 1 | lekki | `L1` | 6 / 21 | Początek serii |
-| Lekki 2 | lekki, lekki | `L2` | 6 / 21 | Drugi cios serii |
-| Lekki 3 | lekki ×3 | `L3` | 9 / 30 | Pchnięcie, odrzuca |
-| Ciężki | ciężki | `H` | 15 / 40 | Mocny, wolny, odrzuca, mocno osłabia gardę |
-| Podcięcie | dół + ciężki | `sweep` | 11 / 32 | Przewraca |
-| Podrzut | dół + lekki | `launch` | 9 / 36 | Wybija w górę; skok po trafieniu pozwala bić dalej w powietrzu |
-| Lekki z powietrza | lekki w skoku | `aL` | 5 / 24 | Szybki cios w locie |
-| Ciężki z powietrza | ciężki w skoku | `aH` | 10 / do ziemi | Spada ostrzem w dół, rani też przy lądowaniu |
+| Cios                 | Jak wykonać     | Nazwa w kodzie | Start / całość | Co robi                                                           |
+| -------------------- | ---------------- | -------------- | ----------------- | ----------------------------------------------------------------- |
+| Lekki 1              | lekki            | `L1`         | 6 / 21            | Początek serii                                                   |
+| Lekki 2              | lekki, lekki     | `L2`         | 6 / 21            | Drugi cios serii                                                  |
+| Lekki 3              | lekki ×3        | `L3`         | 9 / 30            | Pchnięcie, odrzuca                                               |
+| Ciężki             | ciężki         | `H`          | 15 / 40           | Mocny, wolny, odrzuca, mocno osłabia gardę                      |
+| Podcięcie           | dół + ciężki | `sweep`      | 11 / 32           | Przewraca                                                         |
+| Podrzut              | dół + lekki    | `launch`     | 9 / 36            | Wybija w górę; skok po trafieniu pozwala bić dalej w powietrzu |
+| Lekki z powietrza    | lekki w skoku    | `aL`         | 5 / 24            | Szybki cios w locie                                               |
+| Ciężki z powietrza | ciężki w skoku | `aH`         | 10 / do ziemi     | Spada ostrzem w dół, rani też przy lądowaniu                  |
 
 **Obrażenia zwykłych ciosów**
 
-| Cios | Vaelis | Nekros | Ankhar | Kage | Morgrath |
-|---|---|---|---|---|---|
-| Lekki 1 i 2 | 3,5 | 3,6 | 3,7 | 3,5 | 4,0 |
-| Lekki 3 | 6,1 | 6,3 | 6,4 | 6,1 | 7,0 |
-| Ciężki | 9,6 | 9,9 | 10,1 | 9,5 | 10,9 |
-| Podcięcie | 6,1 | 6,3 | 6,4 | 6,1 | 7,0 |
-| Podrzut | 7,0 | 7,2 | 7,4 | 6,9 | 7,9 |
-| Lekki z powietrza | 5,2 | 5,4 | 5,5 | 5,2 | 6,0 |
-| Ciężki z powietrza | 8,7 | 9,0 | 9,2 | 8,6 | 9,9 |
+| Cios                 | Vaelis | Nekros | Ankhar | Kage | Morgrath |
+| -------------------- | ------ | ------ | ------ | ---- | -------- |
+| Lekki 1 i 2          | 3,5    | 3,6    | 3,7    | 3,5  | 4,0      |
+| Lekki 3              | 6,1    | 6,3    | 6,4    | 6,1  | 7,0      |
+| Ciężki             | 9,6    | 9,9    | 10,1   | 9,5  | 10,9     |
+| Podcięcie           | 6,1    | 6,3    | 6,4    | 6,1  | 7,0      |
+| Podrzut              | 7,0    | 7,2    | 7,4    | 6,9  | 7,9      |
+| Lekki z powietrza    | 5,2    | 5,4    | 5,5    | 5,2  | 6,0      |
+| Ciężki z powietrza | 8,7    | 9,0    | 9,2    | 8,6  | 9,9      |
 
 **Dźwięki zwykłych ciosów.** W miejsce `…` wchodzi nazwa postaci, np. `zamach-lekki-kage`.
 
-| Moment | Pliki |
-|---|---|
-| Zamach: wszystkie ciosy oprócz ciężkiego z ziemi | `bron/zamach-lekki-…` |
-| Zamach: ciężki z ziemi | `bron/zamach-ciezki-…` |
-| Trafienie: lekki 1, lekki 2, podcięcie, lekki z powietrza | `walka/trafienie-lekkie` + `bron/ostrze-…` |
+| Moment                                                      | Pliki                                            |
+| ----------------------------------------------------------- | ------------------------------------------------ |
+| Zamach: wszystkie ciosy oprócz ciężkiego z ziemi         | `bron/zamach-lekki-…`                         |
+| Zamach: ciężki z ziemi                                    | `bron/zamach-ciezki-…`                        |
+| Trafienie: lekki 1, lekki 2, podcięcie, lekki z powietrza  | `walka/trafienie-lekkie` + `bron/ostrze-…`  |
 | Trafienie: lekki 3, ciężki, podrzut, ciężki z powietrza | `walka/trafienie-ciezkie` + `bron/ostrze-…` |
-| Uderzenie w ziemię po ciężkim z powietrza | `walka/trafienie-ciezkie` |
+| Uderzenie w ziemię po ciężkim z powietrza                | `walka/trafienie-ciezkie`                      |
 
 ### 3.3. Łączenie ciosów (combo)
 
@@ -118,31 +120,33 @@ Wszystkie postacie mają ten sam zestaw. Różnią się siłą, a Nekros i Ankha
 - Po trafieniu zwykłym ciosem można go przerwać mocą specjalną albo superatakiem. Lekkie ciosy można też przerwać ciężkim.
 - Mocy specjalnej nie da się przerwać innym ciosem.
 - Każde kolejne trafienie w combo zadaje o 10% mniej niż poprzednie.
+- Cios, który trafi najwyżej 10 klatek po odzyskaniu kontroli, nadal należy do tego samego combo, o ile trafiony nie zdążył zaatakować, skoczyć ani zrobić uniku.
+- Pierwsze 5 trafień combo ogłusza w pełni, każde następne o 12 punktów procentowych krócej (najmniej 30%). Dzięki temu rywal zawsze w końcu się uwolni.
 - Podbity przeciwnik spada coraz szybciej z każdym trafieniem w powietrzu, więc combo nie może trwać bez końca.
 - Dźwięk: `sygnaly/combo`, od drugiego trafienia, za każdym razem wyżej.
 
 ### 3.4. Obrona i ruch
 
-| Mechanika | Jak działa | Dźwięk |
-|---|---|---|
-| Blok | Działa tylko od przodu. Zwykły cios nie zabiera życia, moc zabiera 1,6, ale nigdy ostatniego punktu | `walka/blok` |
-| Garda | Pasek 100 punktów. Zwykły cios zabiera 13, ciężki 34, moce 8–40. Odnawia się, gdy nie blokujesz | |
-| Złamana garda | Przy zerze postać jest ogłuszona na 78 klatek (1,3 s) | `walka/garda-zlamana` |
-| Parada | Blok wciśnięty najwyżej 8 klatek przed ciosem. Ogłusza atakującego na 34 klatki, odbija pociski, daje 15 mocy | `walka/parada` |
-| Starcie ostrzy | Dwa ciosy bronią trafiają na siebie: obaj odskakują i dostają po 6 mocy | `walka/starcie-ostrzy` |
-| Zderzenie pocisków | Oba wybuchają | `magia/wybuch` + `magia/wybuch-bas` |
-| Unik | Przez 9 klatek nic nie trafia; raz także w powietrzu | `ruch/unik` |
-| Skok / lądowanie | | `ruch/skok` / `ruch/ladowanie` + `ruch/krok-…` |
-| Chodzenie | | `ruch/krok-…` |
-| Upadek | Podbity przeciwnik odbija się od ziemi, potem leży | `ruch/ladowanie` (także przy odbiciu) |
-| Uderzenie o ścianę | Mocno odrzucony odbija się od krawędzi areny | `walka/trafienie-ciezkie` |
-| Odepchnięcie przy ścianie | Gdy ściana zatrzyma trafionego lub blokującego, o tyle samo cofa się ten, kto uderzył z bliska. Pociski nie odpychają strzelającego | |
-| Wyrwanie się | Blok i unik wciśnięte naraz, koszt 40 mocy (dwie kreski paska). Odrzuca rywala stojącego bliżej niż 110 pikseli, nie zadaje obrażeń, kasuje jego pociski w pobliżu i przez 26 klatek chroni przed ciosami. Działa też w trakcie obrywania i w powietrzu; wtedy wystarczy wcisnąć unik przy trzymanym bloku. Nie działa po złamaniu gardy, na leżąco i w trakcie superataku | `magia/krag-gromow` + `magia/wybuch-bas` |
-| Wstawanie | Leżącego nie da się trafić, wstający jest chroniony | |
+| Mechanika                   | Jak działa                                                                                                                                                                                                                                                                                                                                                                                | Dźwięk                                              |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------- |
+| Blok                        | Działa tylko od przodu. Zwykły cios nie zabiera życia, moc zabiera 1,6, ale nigdy ostatniego punktu                                                                                                                                                                                                                                                                                     | `walka/blok`                                        |
+| Garda                       | Pasek 100 punktów. Zwykły cios zabiera 13, ciężki 34, moce 8–40. Odnawia się, gdy nie blokujesz                                                                                                                                                                                                                                                                                      |                                                       |
+| Złamana garda              | Przy zerze postać jest ogłuszona na 78 klatek (1,3 s)                                                                                                                                                                                                                                                                                                                                    | `walka/garda-zlamana`                               |
+| Parada                      | Blok wciśnięty najwyżej 8 klatek przed ciosem. Ogłusza atakującego na 34 klatki, odbija pociski, daje 15 mocy                                                                                                                                                                                                                                                                         | `walka/parada`                                      |
+| Starcie ostrzy              | Dwa ciosy bronią trafiają na siebie: obaj odskakują i dostają po 6 mocy                                                                                                                                                                                                                                                                                                                | `walka/starcie-ostrzy`                              |
+| Zderzenie pocisków         | Oba wybuchają                                                                                                                                                                                                                                                                                                                                                                             | `magia/wybuch` + `magia/wybuch-bas`               |
+| Unik                        | Przez 9 klatek nic nie trafia; raz także w powietrzu                                                                                                                                                                                                                                                                                                                                      | `ruch/unik`                                         |
+| Skok / lądowanie           |                                                                                                                                                                                                                                                                                                                                                                                            | `ruch/skok` / `ruch/ladowanie` + `ruch/krok-…` |
+| Chodzenie                   |                                                                                                                                                                                                                                                                                                                                                                                            | `ruch/krok-…`                                      |
+| Upadek                      | Podbity przeciwnik odbija się od ziemi, potem leży                                                                                                                                                                                                                                                                                                                                       | `ruch/ladowanie` (także przy odbiciu)              |
+| Uderzenie o ścianę        | Mocno odrzucony odbija się od krawędzi areny                                                                                                                                                                                                                                                                                                                                             | `walka/trafienie-ciezkie`                           |
+| Odepchnięcie przy ścianie | Gdy ściana zatrzyma trafionego lub blokującego, o tyle samo cofa się ten, kto uderzył z bliska. Pociski nie odpychają strzelającego                                                                                                                                                                                                                                                  |                                                       |
+| Wyrwanie się               | Blok i unik wciśnięte naraz, koszt 40 mocy (dwie kreski paska). Odrzuca rywala stojącego bliżej niż 110 pikseli, nie zadaje obrażeń, kasuje jego pociski w pobliżu i przez 26 klatek chroni przed ciosami. Działa też w trakcie obrywania i w powietrzu; wtedy wystarczy wcisnąć unik przy trzymanym bloku. Nie działa po złamaniu gardy, na leżąco i w trakcie superataku | `magia/krag-gromow` + `magia/wybuch-bas`          |
+| Wstawanie                   | Leżącego nie da się trafić, wstający jest chroniony                                                                                                                                                                                                                                                                                                                                   |                                                       |
 
 ### 3.5. Moc i superatak
 
-- Walkę zaczyna się z 30 mocy na 100. Moc przechodzi do następnej rundy.
+- Walkę zaczyna się z 30 mocy na 100. Każda runda znów zaczyna się od 30, niezależnie od tego, ile mocy zostało.
 - Moc rośnie sama (ok. 2,7 na sekundę, przy magii 5 o 8% szybciej, przy magii 3 o 7% wolniej), za zadane i otrzymane obrażenia, za parady i starcia.
 - Każda postać ma pięć mocy: sam przycisk, do przodu (w stronę rywala), do tyłu, w dół i w skoku.
 - Moc specjalna kosztuje 20, superatak wymaga pełnego paska i zużywa go całego.
@@ -155,13 +159,13 @@ Wszystkie postacie mają ten sam zestaw. Różnią się siłą, a Nekros i Ankha
 
 **Przebieg dźwięków superataku 1:**
 
-| Moment | Pliki |
-|---|---|
-| Zatrzymanie czasu, krąg | `magia/ladowanie-mocy` |
-| Dwa błyski mocy | 2× dźwięk żywiołu postaci (u Vaelisa `magia/piorun`) |
-| Start ataku | `bron/zamach-ciezki-…` + dźwięk żywiołu, zaraz potem `ruch/unik` |
-| Pięć czarnych kadrów z cięciem | 5× **kadr cięcia** (opis niżej) |
-| Wybuch na końcu | `magia/wybuch` + `magia/wybuch-bas` + dźwięk żywiołu + `walka/trafienie-ciezkie` + `bron/ostrze-…` |
+| Moment                             | Pliki                                                                                                           |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Zatrzymanie czasu, krąg           | `magia/ladowanie-mocy`                                                                                        |
+| Dwa błyski mocy                   | 2× dźwięk żywiołu postaci (u Vaelisa `magia/piorun`)                                                     |
+| Start ataku                        | `bron/zamach-ciezki-…` + dźwięk żywiołu, zaraz potem `ruch/unik`                                       |
+| Pięć czarnych kadrów z cięciem | 5× **kadr cięcia** (opis niżej)                                                                        |
+| Wybuch na końcu                   | `magia/wybuch` + `magia/wybuch-bas` + dźwięk żywiołu + `walka/trafienie-ciezkie` + `bron/ostrze-…` |
 
 **Przebieg dźwięków superataków 2 i 3:** początek jest taki sam (krąg i dwa błyski mocy). Fala po ziemi to `wybuch` + `wybuch-bas` + dźwięk żywiołu, a każde trafienie w trakcie sceny to `trafienie-lekkie` lub `trafienie-ciezkie` + `ostrze-…`. Na końcu gra wybuch jak w superataku 1. Pozostałe dźwięki są opisane przy postaciach.
 
@@ -173,25 +177,25 @@ Po ostatnim potrzebnym zwycięstwie pojawia się napis „DOBIJ GO!” i zwycię
 
 **Wspólne dźwięki każdego finishera:**
 
-| Moment | Pliki |
-|---|---|
-| Napis „DOBIJ GO!” | `sygnaly/gong`, potem co chwilę `sygnaly/bicie-serca` |
-| Start finishera | `sygnaly/gong` |
-| Doskok, gdy rywal stoi daleko | `ruch/unik` |
-| Napis z nazwą finishera | `sygnaly/gong`, chwilę później dźwięk żywiołu (u Vaelisa `magia/piorun`) |
+| Moment                        | Pliki                                                                               |
+| ----------------------------- | ----------------------------------------------------------------------------------- |
+| Napis „DOBIJ GO!”           | `sygnaly/gong`, potem co chwilę `sygnaly/bicie-serca`                          |
+| Start finishera               | `sygnaly/gong`                                                                    |
+| Doskok, gdy rywal stoi daleko | `ruch/unik`                                                                       |
+| Napis z nazwą finishera      | `sygnaly/gong`, chwilę później dźwięk żywiołu (u Vaelisa `magia/piorun`) |
 
 W rozpiskach postaci te cztery momenty są pominięte.
 
 ### 3.7. Pozostałe dźwięki meczu
 
-| Moment | Pliki |
-|---|---|
-| Przedstawienie postaci przed walką | dźwięk żywiołu (u Vaelisa `magia/piorun`) |
-| Początek rundy, koniec czasu | `sygnaly/gong` |
-| „WALCZ!” | `walka/starcie-ostrzy` |
-| K.O. | `magia/wybuch` + `magia/wybuch-bas` |
-| Mało życia | `sygnaly/bicie-serca` (poniżej 25, szybciej poniżej 12) |
-| Zegar | `sygnaly/tykanie` (10–4 s), `sygnaly/tykanie-koniec` (3–1 s) |
+| Moment                              | Pliki                                                              |
+| ----------------------------------- | ------------------------------------------------------------------ |
+| Przedstawienie postaci przed walką | dźwięk żywiołu (u Vaelisa `magia/piorun`)                    |
+| Początek rundy, koniec czasu       | `sygnaly/gong`                                                   |
+| „WALCZ!”                          | `walka/starcie-ostrzy`                                           |
+| K.O.                                | `magia/wybuch` + `magia/wybuch-bas`                            |
+| Mało życia                        | `sygnaly/bicie-serca` (poniżej 25, szybciej poniżej 12)        |
+| Zegar                               | `sygnaly/tykanie` (10–4 s), `sygnaly/tykanie-koniec` (3–1 s) |
 
 ---
 
@@ -203,30 +207,30 @@ W rozpiskach postaci te cztery momenty są pominięte.
 
 **Dźwięki stałe**
 
-| Rola | Plik |
-|---|---|
+| Rola                    | Plik                                                         |
+| ----------------------- | ------------------------------------------------------------ |
 | Zamach lekki / ciężki | `bron/zamach-lekki-vaelis` / `bron/zamach-ciezki-vaelis` |
-| Broń przy trafieniu | `bron/ostrze-vaelis` |
-| Kroki | `ruch/krok-vaelis` |
-| Żywioł | `magia/prad`; duże pioruny `magia/piorun` |
+| Broń przy trafieniu    | `bron/ostrze-vaelis`                                       |
+| Kroki                   | `ruch/krok-vaelis`                                         |
+| Żywioł                | `magia/prad`; duże pioruny `magia/piorun`               |
 
 ### Moce specjalne
 
-| Moc | Nazwa w kodzie | Obrażenia | Start / całość | Co robi |
-|---|---|---|---|---|
-| Fala błyskawic (sam przycisk) | `vaelisS`, `Game.shoot` | 7,9 | 15 / 38 | Szybki pocisk. Odrzuca, nie przewraca |
-| Szarża (do przodu) | `vaelisF` | 9,6 | 11 / 42 | Błyskawiczne pchnięcie przez pół ekranu, przebiega przez rywala |
-| Wybuch gromu (w dół) | `vaelisD`, `Game.nova` | 10,5 | 16 / 48 | Pioruny dookoła, trafia z obu stron |
-| Piorun z nieba (w powietrzu) | `vaelisA`, `Game.skyBolt` | 9,6 | 28 / 40 | Zawisa w locie, piorun uderza tam, gdzie zmierza rywal |
-| Wznoszący Grom (do tyłu) | `vaelisB` | 8,7 | 8 / do ziemi | Wyskakuje z cięciem w górę i wybija rywala. Po trafieniu można bić dalej w powietrzu, po pudle ląduje ciężko i jest odsłonięty |
+| Moc                            | Nazwa w kodzie                | Obrażenia | Start / całość | Co robi                                                                                                                                  |
+| ------------------------------ | ----------------------------- | ---------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Fala błyskawic (sam przycisk) | `vaelisS`, `Game.shoot`   | 7,9        | 15 / 38           | Szybki pocisk. Odrzuca, nie przewraca                                                                                                    |
+| Szarża (do przodu)            | `vaelisF`                   | 9,6        | 11 / 42           | Błyskawiczne pchnięcie przez pół ekranu, przebiega przez rywala                                                                      |
+| Wybuch gromu (w dół)         | `vaelisD`, `Game.nova`    | 10,5       | 16 / 48           | Pioruny dookoła, trafia z obu stron                                                                                                     |
+| Piorun z nieba (w powietrzu)   | `vaelisA`, `Game.skyBolt` | 9,6        | 28 / 40           | Zawisa w locie, piorun uderza tam, gdzie zmierza rywal                                                                                   |
+| Wznoszący Grom (do tyłu)     | `vaelisB`                   | 8,7        | 8 / do ziemi      | Wyskakuje z cięciem w górę i wybija rywala. Po trafieniu można bić dalej w powietrzu, po pudle ląduje ciężko i jest odsłonięty |
 
-| Moc | Na starcie | W trakcie | Przy trafieniu |
-|---|---|---|---|
-| Fala błyskawic | `zamach-ciezki-vaelis` + `prad` | `fala-blyskawic` (wystrzał) | `prad` + `trafienie-ciezkie` + `ostrze-vaelis` + `wybuch` + `wybuch-bas` |
-| Szarża | `zamach-ciezki-vaelis` + `prad` | `unik` + `szarza-blyskawic` | `prad` + `trafienie-ciezkie` + `ostrze-vaelis` |
-| Wybuch gromu | `zamach-ciezki-vaelis` + `prad` | `krag-gromow` + `piorun` (ciszej) | `prad` + `trafienie-ciezkie` + `ostrze-vaelis` |
-| Piorun z nieba | `zamach-ciezki-vaelis` + `prad` | `piorun` | `prad` + `trafienie-ciezkie` + `ostrze-vaelis` |
-| Wznoszący Grom | `zamach-ciezki-vaelis` + `prad` | `wznoszacy-grom` | `prad` + `trafienie-ciezkie` + `ostrze-vaelis` |
+| Moc             | Na starcie                          | W trakcie                             | Przy trafieniu                                                                     |
+| --------------- | ----------------------------------- | ------------------------------------- | ---------------------------------------------------------------------------------- |
+| Fala błyskawic | `zamach-ciezki-vaelis` + `prad` | `fala-blyskawic` (wystrzał)        | `prad` + `trafienie-ciezkie` + `ostrze-vaelis` + `wybuch` + `wybuch-bas` |
+| Szarża         | `zamach-ciezki-vaelis` + `prad` | `unik` + `szarza-blyskawic`       | `prad` + `trafienie-ciezkie` + `ostrze-vaelis`                               |
+| Wybuch gromu    | `zamach-ciezki-vaelis` + `prad` | `krag-gromow` + `piorun` (ciszej) | `prad` + `trafienie-ciezkie` + `ostrze-vaelis`                               |
+| Piorun z nieba  | `zamach-ciezki-vaelis` + `prad` | `piorun`                            | `prad` + `trafienie-ciezkie` + `ostrze-vaelis`                               |
+| Wznoszący Grom | `zamach-ciezki-vaelis` + `prad` | `wznoszacy-grom`                    | `prad` + `trafienie-ciezkie` + `ostrze-vaelis`                               |
 
 ### Superatak 1: Grom Ostateczny (`vaelisU`)
 
@@ -236,49 +240,49 @@ Długa szarża przez ponad pół areny, 26,2 obrażeń. Dźwięki według wspól
 
 Fala po ziemi i przyzwanie, 26,2 obrażeń.
 
-| Co się dzieje | Dźwięki |
-|---|---|
-| Nadciągają chmury i deszcz | `piorun` + `gong` |
-| Piorun uderza w miecz | `piorun` |
+| Co się dzieje                          | Dźwięki                                 |
+| --------------------------------------- | ----------------------------------------- |
+| Nadciągają chmury i deszcz            | `piorun` + `gong`                     |
+| Piorun uderza w miecz                   | `piorun`                                |
 | Smok z błyskawic przelatuje nad areną | `fala-blyskawic` + `szarza-blyskawic` |
-| Oplata rywala i razi go prądem | 9 trafień, co trzecie z `prad` |
-| Odlatuje w chmury | `ladowanie-mocy` |
-| Spada na rywala z nieba | `piorun` + `krag-gromow`, 5 trafień |
+| Oplata rywala i razi go prądem         | 9 trafień, co trzecie z `prad`         |
+| Odlatuje w chmury                       | `ladowanie-mocy`                        |
+| Spada na rywala z nieba                 | `piorun` + `krag-gromow`, 5 trafień  |
 
 ### Superatak 3: Prędkość Gromu (`vaelisW`, scena `+vaelis3`)
 
 Fala po ziemi i szybka scena w ruchu, 26,2 obrażeń.
 
-| Co się dzieje | Dźwięki |
-|---|---|
-| Szarża wybija rywala w powietrze | `szarza-blyskawic` + `piorun` |
+| Co się dzieje                                    | Dźwięki                                                  |
+| ------------------------------------------------- | ---------------------------------------------------------- |
+| Szarża wybija rywala w powietrze                 | `szarza-blyskawic` + `piorun`                          |
 | Vaelis ściga go jako błyskawica, coraz szybciej | 19 trafień, na zmianę `prad` i `zamach-lekki-vaelis` |
-| Miecz zmienia się w olbrzymie ostrze | `ladowanie-mocy` + `krag-gromow` + `piorun` |
-| Wbija rywala w ziemię | `szarza-blyskawic`, potem `piorun` + `wybuch` |
-| Pioruny rozchodzą się na boki | `prad` |
+| Miecz zmienia się w olbrzymie ostrze             | `ladowanie-mocy` + `krag-gromow` + `piorun`          |
+| Wbija rywala w ziemię                            | `szarza-blyskawic`, potem `piorun` + `wybuch`        |
+| Pioruny rozchodzą się na boki                   | `prad`                                                   |
 
 ### Finisher 1: Sąd Burzy (`vaelis0`)
 
-| Co się dzieje | Dźwięki |
-|---|---|
-| Unosi miecz i zbiera moc | `ladowanie-mocy` |
-| Trzy pioruny uderzają w miecz | 3× `piorun` |
-| Przebiega przez rywala | `unik` + `zamach-ciezki-vaelis` |
-| Cięcia na czarnym tle | 3× kadr cięcia |
-| Cisza, klęka plecami do rywala | `bicie-serca` |
-| Rywal rozsuwa się na pół | `ciecie` |
-| Pioruny rozrywają górną połowę | `piorun` |
-| Dolna połowa się rozpada | `roztrzaskanie` |
+| Co się dzieje                      | Dźwięki                           |
+| ----------------------------------- | ----------------------------------- |
+| Unosi miecz i zbiera moc            | `ladowanie-mocy`                  |
+| Trzy pioruny uderzają w miecz      | 3× `piorun`                      |
+| Przebiega przez rywala              | `unik` + `zamach-ciezki-vaelis` |
+| Cięcia na czarnym tle              | 3× kadr cięcia                    |
+| Cisza, klęka plecami do rywala     | `bicie-serca`                     |
+| Rywal rozsuwa się na pół         | `ciecie`                          |
+| Pioruny rozrywają górną połowę | `piorun`                          |
+| Dolna połowa się rozpada          | `roztrzaskanie`                   |
 
 ### Finisher 2: Tysiąc Cięć (`vaelis1`)
 
-| Co się dzieje | Dźwięki |
-|---|---|
-| Zbiera moc | `ladowanie-mocy` |
-| Znika | `prad` |
-| 17 cięć z teleportów, coraz szybciej | na zmianę `ciecie` i `trafienie-lekkie`, 2× kadr cięcia |
-| Rywal zamarza | `prad`, potem `bicie-serca` |
-| Lód pęka | `roztrzaskanie` + `wybuch` + `wybuch-bas`, na koniec znów `roztrzaskanie` |
+| Co się dzieje                          | Dźwięki                                                                          |
+| --------------------------------------- | ---------------------------------------------------------------------------------- |
+| Zbiera moc                              | `ladowanie-mocy`                                                                 |
+| Znika                                   | `prad`                                                                           |
+| 17 cięć z teleportów, coraz szybciej | na zmianę `ciecie` i `trafienie-lekkie`, 2× kadr cięcia                     |
+| Rywal zamarza                           | `prad`, potem `bicie-serca`                                                    |
+| Lód pęka                              | `roztrzaskanie` + `wybuch` + `wybuch-bas`, na koniec znów `roztrzaskanie` |
 
 ---
 
@@ -290,32 +294,32 @@ Fala po ziemi i szybka scena w ruchu, 26,2 obrażeń.
 
 **Dźwięki stałe**
 
-| Rola | Plik |
-|---|---|
+| Rola                    | Plik                                                         |
+| ----------------------- | ------------------------------------------------------------ |
 | Zamach lekki / ciężki | `bron/zamach-lekki-nekros` / `bron/zamach-ciezki-nekros` |
-| Broń przy trafieniu | `bron/ostrze-nekros` |
-| Kroki | `ruch/krok-nekros` |
-| Żywioł | `magia/dusza` |
+| Broń przy trafieniu    | `bron/ostrze-nekros`                                       |
+| Kroki                   | `ruch/krok-nekros`                                         |
+| Żywioł                | `magia/dusza`                                              |
 
 **Własny zwykły cios:** trzeci lekki (`nekrosL3`) to szerokie cięcie kosą zamiast pchnięcia. Start 10, całość 32.
 
 ### Moce specjalne
 
-| Moc | Nazwa w kodzie | Obrażenia | Start / całość | Co robi |
-|---|---|---|---|---|
-| Wracająca kosa (sam przycisk) | `nekrosS`, `Game.shoot` | 6,3 za trafienie, 12,6 za oba | 15 / 40 | Kosa leci, zawraca i może trafić drugi raz |
-| Teleport (do przodu) | `nekrosF` | 9,9 | 21 / 50 | Znika na 9 klatek i tnie zza pleców rywala. Znikniętego nie da się trafić |
-| Ręce z ziemi (w dół) | `nekrosD`, `Game.hands` | 9,0 | 36 / 46 | Chwyta rywala z dowolnej odległości i leczy Nekrosa o 60% obrażeń (5,4) |
-| Wirująca kosa (w powietrzu) | `nekrosA` | 9,9 | 7 / 40 | Obrót z kosą w locie, trafia z obu stron |
-| Głodna Dusza (do tyłu) | `nekrosB`, `Game.hunter` | 6,3 | 16 / 40 | Duch sam goni rywala przez ok. 3 sekundy. Można go zablokować, odbić paradą albo rozbić ciosem lub pociskiem. Naraz tylko jeden |
+| Moc                            | Nazwa w kodzie               | Obrażenia                    | Start / całość | Co robi                                                                                                                              |
+| ------------------------------ | ---------------------------- | ----------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Wracająca kosa (sam przycisk) | `nekrosS`, `Game.shoot`  | 6,3 za trafienie, 12,6 za oba | 15 / 40           | Kosa leci, zawraca i może trafić drugi raz                                                                                         |
+| Teleport (do przodu)           | `nekrosF`                  | 9,9                           | 21 / 50           | Znika na 9 klatek i tnie zza pleców rywala. Znikniętego nie da się trafić                                                        |
+| Ręce z ziemi (w dół)        | `nekrosD`, `Game.hands`  | 9,0                           | 36 / 46           | Chwyta rywala z dowolnej odległości i leczy Nekrosa o 60% obrażeń (5,4)                                                          |
+| Wirująca kosa (w powietrzu)   | `nekrosA`                  | 9,9                           | 7 / 40            | Obrót z kosą w locie, trafia z obu stron                                                                                           |
+| Głodna Dusza (do tyłu)       | `nekrosB`, `Game.hunter` | 6,3                           | 16 / 40           | Duch sam goni rywala przez ok. 3 sekundy. Można go zablokować, odbić paradą albo rozbić ciosem lub pociskiem. Naraz tylko jeden |
 
-| Moc | Na starcie | W trakcie | Przy trafieniu |
-|---|---|---|---|
-| Wracająca kosa | `zamach-ciezki-nekros` + `dusza` | `rzut-kosa` (wyrzut), potem co 14 klatek `zamach-lekki-nekros` | `dusza` + `trafienie-ciezkie` + `ostrze-nekros` |
-| Teleport | `zamach-ciezki-nekros` + `dusza` | `teleport` (zniknięcie), `dusza` (pojawienie się) | `dusza` + `trafienie-ciezkie` + `ostrze-nekros` |
-| Ręce z ziemi | `zamach-ciezki-nekros` + `dusza` | `rece-z-ziemi` (wezwanie), potem `dusza` + `wybuch` + `wybuch-bas` | `dusza` + `trafienie-ciezkie` + `ostrze-nekros` |
-| Wirująca kosa | `zamach-ciezki-nekros` + `dusza` | `wirujaca-kosa` | `dusza` + `trafienie-ciezkie` + `ostrze-nekros` |
-| Głodna Dusza | `zamach-ciezki-nekros` + `dusza` | `glodna-dusza` | `dusza` + `trafienie-ciezkie` + `ostrze-nekros` + `ugryzienie-duszy` |
+| Moc             | Na starcie                           | W trakcie                                                                  | Przy trafieniu                                                               |
+| --------------- | ------------------------------------ | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Wracająca kosa | `zamach-ciezki-nekros` + `dusza` | `rzut-kosa` (wyrzut), potem co 14 klatek `zamach-lekki-nekros`         | `dusza` + `trafienie-ciezkie` + `ostrze-nekros`                        |
+| Teleport        | `zamach-ciezki-nekros` + `dusza` | `teleport` (zniknięcie), `dusza` (pojawienie się)                    | `dusza` + `trafienie-ciezkie` + `ostrze-nekros`                        |
+| Ręce z ziemi   | `zamach-ciezki-nekros` + `dusza` | `rece-z-ziemi` (wezwanie), potem `dusza` + `wybuch` + `wybuch-bas` | `dusza` + `trafienie-ciezkie` + `ostrze-nekros`                        |
+| Wirująca kosa  | `zamach-ciezki-nekros` + `dusza` | `wirujaca-kosa`                                                          | `dusza` + `trafienie-ciezkie` + `ostrze-nekros`                        |
+| Głodna Dusza   | `zamach-ciezki-nekros` + `dusza` | `glodna-dusza`                                                           | `dusza` + `trafienie-ciezkie` + `ostrze-nekros` + `ugryzienie-duszy` |
 
 ### Superatak 1: Ostatnie Żniwa (`nekrosU`)
 
@@ -325,49 +329,49 @@ Długa szarża z kosą i smugą dusz, 27,0 obrażeń. Dźwięki według punktu 3
 
 Fala po ziemi i przyzwanie, 27,0 obrażeń.
 
-| Co się dzieje | Dźwięki |
-|---|---|
-| Z ziemi wyrastają ręce | `gong` + `rece-z-ziemi` |
-| Wstaje olbrzymi żniwiarz | `ladowanie-mocy` |
-| Przez ekran pędzą czaszki | `dusza` + `teleport`, 9 trafień |
-| Trzy cięcia wielkiej kosy | 3× `rzut-kosa` + `zamach-ciezki-nekros` + `ciecie` |
-| Dusze uchodzą z rywala | `bicie-serca` |
+| Co się dzieje              | Dźwięki                                                 |
+| --------------------------- | --------------------------------------------------------- |
+| Z ziemi wyrastają ręce    | `gong` + `rece-z-ziemi`                               |
+| Wstaje olbrzymi żniwiarz   | `ladowanie-mocy`                                        |
+| Przez ekran pędzą czaszki | `dusza` + `teleport`, 9 trafień                      |
+| Trzy cięcia wielkiej kosy  | 3× `rzut-kosa` + `zamach-ciezki-nekros` + `ciecie` |
+| Dusze uchodzą z rywala     | `bicie-serca`                                           |
 
 ### Superatak 3: Dziki Gon (`nekrosW`, scena `+nekros3`)
 
 Fala po ziemi i szybka scena w ruchu, 27,0 obrażeń.
 
-| Co się dzieje | Dźwięki |
-|---|---|
-| Nekros wzywa jeźdźców | `gong` + `rece-z-ziemi`, potem `dusza` + `teleport` |
+| Co się dzieje                                                         | Dźwięki                                                                                                 |
+| ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Nekros wzywa jeźdźców                                               | `gong` + `rece-z-ziemi`, potem `dusza` + `teleport`                                               |
 | Trzy fale widmowych jeźdźców, każda z innej strony niż poprzednia | 18 trafień, `zamach-ciezki-nekros` lub `dusza`, a na początku drugiej i trzeciej fali `rzut-kosa` |
-| Nekros dosiada olbrzymiego konia | `ladowanie-mocy` + `wybuch`, potem `bicie-serca` |
-| Cięcie kosą w galopie | `rzut-kosa`, potem `ciecie` |
-| Niesie rywala przez arenę i ciska nim o ziemię | `roztrzaskanie` + `dusza` |
+| Nekros dosiada olbrzymiego konia                                       | `ladowanie-mocy` + `wybuch`, potem `bicie-serca`                                                    |
+| Cięcie kosą w galopie                                                | `rzut-kosa`, potem `ciecie`                                                                           |
+| Niesie rywala przez arenę i ciska nim o ziemię                       | `roztrzaskanie` + `dusza`                                                                             |
 
 ### Finisher 1: Wyrwana Dusza (`nekros0`)
 
-| Co się dzieje | Dźwięki |
-|---|---|
-| Wyciąga rękę i zbiera moc | `ladowanie-mocy` |
-| Rywal unosi się, dusza wychodzi z ciała | kilka razy `dusza` |
-| Zamach kosą | `zamach-ciezki-nekros` |
-| Kosa przecina duszę | 2× kadr cięcia, `ciecie` |
-| Dusza się rozpada | `roztrzaskanie` + `dusza` |
-| Puste ciało spada i klęka | `ladowanie`, `bicie-serca` |
-| Ciało rozsypuje się w pył | `garda-zlamana` |
+| Co się dzieje                            | Dźwięki                      |
+| ----------------------------------------- | ------------------------------ |
+| Wyciąga rękę i zbiera moc              | `ladowanie-mocy`             |
+| Rywal unosi się, dusza wychodzi z ciała | kilka razy `dusza`           |
+| Zamach kosą                              | `zamach-ciezki-nekros`       |
+| Kosa przecina duszę                      | 2× kadr cięcia, `ciecie`   |
+| Dusza się rozpada                        | `roztrzaskanie` + `dusza`  |
+| Puste ciało spada i klęka               | `ladowanie`, `bicie-serca` |
+| Ciało rozsypuje się w pył              | `garda-zlamana`              |
 
 ### Finisher 2: Brama Otchłani (`nekros1`)
 
-| Co się dzieje | Dźwięki |
-|---|---|
-| Zbiera moc | `ladowanie-mocy` |
-| Uderza w ziemię, otwiera się krąg | `wybuch` + `wybuch-bas` + `dusza` |
-| Wyrastają ręce i wielka czaszka | `ogien` + `gong` |
-| Ręce chwytają rywala | kadr cięcia |
-| Cztery szarpnięcia w głąb | 4× `trafienie-ciezkie` + `dusza` |
-| Cisza | `bicie-serca` |
-| Brama się zatrzaskuje | `wybuch` + `wybuch-bas` + `piorun` |
+| Co się dzieje                       | Dźwięki                                |
+| ------------------------------------ | ---------------------------------------- |
+| Zbiera moc                           | `ladowanie-mocy`                       |
+| Uderza w ziemię, otwiera się krąg | `wybuch` + `wybuch-bas` + `dusza`  |
+| Wyrastają ręce i wielka czaszka    | `ogien` + `gong`                     |
+| Ręce chwytają rywala               | kadr cięcia                             |
+| Cztery szarpnięcia w głąb         | 4× `trafienie-ciezkie` + `dusza`    |
+| Cisza                                | `bicie-serca`                          |
+| Brama się zatrzaskuje               | `wybuch` + `wybuch-bas` + `piorun` |
 
 ---
 
@@ -379,32 +383,32 @@ Fala po ziemi i szybka scena w ruchu, 27,0 obrażeń.
 
 **Dźwięki stałe**
 
-| Rola | Plik |
-|---|---|
+| Rola                    | Plik                                                         |
+| ----------------------- | ------------------------------------------------------------ |
 | Zamach lekki / ciężki | `bron/zamach-lekki-ankhar` / `bron/zamach-ciezki-ankhar` |
-| Broń przy trafieniu | `bron/ostrze-ankhar` |
-| Kroki | `ruch/krok-ankhar` |
-| Żywioł | `magia/piasek` |
+| Broń przy trafieniu    | `bron/ostrze-ankhar`                                       |
+| Kroki                   | `ruch/krok-ankhar`                                         |
+| Żywioł                | `magia/piasek`                                             |
 
 **Własny zwykły cios:** trzeci lekki (`ankharL3`) sięga dalej niż u innych: 78 pikseli zamiast 70.
 
 ### Moce specjalne
 
-| Moc | Nazwa w kodzie | Obrażenia | Start / całość | Co robi |
-|---|---|---|---|---|
-| Trąba piaskowa (sam przycisk) | `ankharS`, `Game.whirl` | 8,3 | 16 / 42 | Wolny pocisk przy ziemi, wysoko podrzuca. Znika po 85 klatkach |
-| Przejście pod piaskiem (do przodu) | `ankharF` | 10,1 | 19 / 50 | Znika na 12 klatek, wyskakuje przy rywalu i wybija go w górę. Ukrytego nie da się trafić |
-| Ruchome piaski (w dół) | `ankharD`, `Game.quicksand` | 5,5 | 38 / 44 | Unieruchamia na 56 klatek (ok. 0,9 s) z dowolnej odległości |
-| Włócznie z nieba (w powietrzu) | `ankharA`, `Game.spears` | 9,2 | 26 / 40 | Trzy włócznie wokół rywala, jedna po drugiej; trafić może tylko jedna |
-| Bicz Pustyni (do tyłu) | `ankharB` | 5,1 | 14 / 46 | Sięga 250 pikseli i przyciąga rywala pod włócznię; zdąży się go trafić serią. Można go przeskoczyć |
+| Moc                                 | Nazwa w kodzie                  | Obrażenia | Start / całość | Co robi                                                                                                        |
+| ----------------------------------- | ------------------------------- | ---------- | ----------------- | -------------------------------------------------------------------------------------------------------------- |
+| Trąba piaskowa (sam przycisk)      | `ankharS`, `Game.whirl`     | 8,3        | 16 / 42           | Wolny pocisk przy ziemi, wysoko podrzuca. Znika po 85 klatkach                                                 |
+| Przejście pod piaskiem (do przodu) | `ankharF`                     | 10,1       | 19 / 50           | Znika na 12 klatek, wyskakuje przy rywalu i wybija go w górę. Ukrytego nie da się trafić                   |
+| Ruchome piaski (w dół)            | `ankharD`, `Game.quicksand` | 5,5        | 38 / 44           | Unieruchamia na 56 klatek (ok. 0,9 s) z dowolnej odległości                                                  |
+| Włócznie z nieba (w powietrzu)    | `ankharA`, `Game.spears`    | 9,2        | 26 / 40           | Trzy włócznie wokół rywala, jedna po drugiej; trafić może tylko jedna                                    |
+| Bicz Pustyni (do tyłu)             | `ankharB`                     | 5,1        | 14 / 46           | Sięga 250 pikseli i przyciąga rywala pod włócznię; zdąży się go trafić serią. Można go przeskoczyć |
 
-| Moc | Na starcie | W trakcie | Przy trafieniu |
-|---|---|---|---|
-| Trąba piaskowa | `zamach-ciezki-ankhar` + `piasek` | `wir-piasku` | `piasek` + `trafienie-ciezkie` + `ostrze-ankhar` |
+| Moc                     | Na starcie                            | W trakcie                                      | Przy trafieniu                                         |
+| ----------------------- | ------------------------------------- | ---------------------------------------------- | ------------------------------------------------------ |
+| Trąba piaskowa         | `zamach-ciezki-ankhar` + `piasek` | `wir-piasku`                                 | `piasek` + `trafienie-ciezkie` + `ostrze-ankhar` |
 | Przejście pod piaskiem | `zamach-ciezki-ankhar` + `piasek` | `unik` (zanurzenie), `piasek` (wynurzenie) | `piasek` + `trafienie-ciezkie` + `ostrze-ankhar` |
-| Ruchome piaski | `zamach-ciezki-ankhar` + `piasek` | `piasek` | `piasek` + `trafienie-lekkie` + `ostrze-ankhar` |
-| Włócznie z nieba | `zamach-ciezki-ankhar` + `piasek` | 3× `wlocznia-z-piasku` | `piasek` + `trafienie-ciezkie` + `ostrze-ankhar` |
-| Bicz Pustyni | `zamach-ciezki-ankhar` + `piasek` | `bicz-pustyni` | `piasek` + `trafienie-lekkie` + `ostrze-ankhar` |
+| Ruchome piaski          | `zamach-ciezki-ankhar` + `piasek` | `piasek`                                     | `piasek` + `trafienie-lekkie` + `ostrze-ankhar`  |
+| Włócznie z nieba      | `zamach-ciezki-ankhar` + `piasek` | 3× `wlocznia-z-piasku`                      | `piasek` + `trafienie-ciezkie` + `ostrze-ankhar` |
+| Bicz Pustyni            | `zamach-ciezki-ankhar` + `piasek` | `bicz-pustyni`                               | `piasek` + `trafienie-lekkie` + `ostrze-ankhar`  |
 
 ### Superatak 1: Gniew Pustyni (`ankharU`, `Game.dune`)
 
@@ -414,52 +418,52 @@ Szarża z potężnym cięciem, 28,5 obrażeń. Dźwięki według punktu 3.5, ży
 
 Fala po ziemi i przyzwanie, 28,5 obrażeń.
 
-| Co się dzieje | Dźwięki |
-|---|---|
-| Wyrastają piramidy, wschodzi słońce | `gong` + `wir-piasku` |
-| Spadają cztery obeliski | 4× `sarkofag` + `wybuch` + `wybuch-bas` |
-| Oko się otwiera | `ladowanie-mocy` |
-| Obeliski zasilają słońce | `wlocznia-z-piasku`, potem `bicie-serca` |
-| Promień spada na rywala | `waga-dusz` + `ogien`, w trakcie `piasek` |
-| Obeliski wybuchają | `roztrzaskanie` |
+| Co się dzieje                         | Dźwięki                                       |
+| -------------------------------------- | ----------------------------------------------- |
+| Wyrastają piramidy, wschodzi słońce | `gong` + `wir-piasku`                       |
+| Spadają cztery obeliski               | 4× `sarkofag` + `wybuch` + `wybuch-bas`  |
+| Oko się otwiera                       | `ladowanie-mocy`                              |
+| Obeliski zasilają słońce            | `wlocznia-z-piasku`, potem `bicie-serca`    |
+| Promień spada na rywala               | `waga-dusz` + `ogien`, w trakcie `piasek` |
+| Obeliski wybuchają                    | `roztrzaskanie`                               |
 
 ### Superatak 3: Pięści Anubisa (`ankharW`, scena `+ankhar3`)
 
 Fala po ziemi i szybka scena w ruchu, 28,5 obrażeń.
 
-| Co się dzieje | Dźwięki |
-|---|---|
-| Z piasku wyrasta głowa Anubisa | `gong` + `wir-piasku`, potem `ladowanie-mocy` |
-| Grad 38 pięści z piasku, coraz szybszy | na zmianę `wybuch` i `piasek` |
-| Dwie wielkie pięści zgniatają rywala | `waga-dusz`, potem `sarkofag` + `wybuch` |
-| Największa pięść spada z góry | `bicie-serca`, `nurkowanie`, potem `wybuch` + `roztrzaskanie` |
+| Co się dzieje                           | Dźwięki                                                             |
+| ---------------------------------------- | --------------------------------------------------------------------- |
+| Z piasku wyrasta głowa Anubisa          | `gong` + `wir-piasku`, potem `ladowanie-mocy`                   |
+| Grad 38 pięści z piasku, coraz szybszy | na zmianę `wybuch` i `piasek`                                    |
+| Dwie wielkie pięści zgniatają rywala  | `waga-dusz`, potem `sarkofag` + `wybuch`                        |
+| Największa pięść spada z góry       | `bicie-serca`, `nurkowanie`, potem `wybuch` + `roztrzaskanie` |
 
 ### Finisher 1: Waga Dusz (`ankhar0`)
 
-| Co się dzieje | Dźwięki |
-|---|---|
-| Wbija włócznię i zbiera moc | `ladowanie-mocy` |
-| Z piasku wyrasta wielka waga | `gong` |
-| Serce wylatuje z rywala na szalę | `trafienie-ciezkie` + `ostrze-ankhar` |
-| Serce bije naprzeciw pióra | `bicie-serca` |
-| Szale się wahają | `waga-dusz`, `bicie-serca` |
-| Serce przeważa, napis „WINNY!” | `waga-dusz` + `wybuch` + `wybuch-bas` |
-| Rywal klęka i zmienia się w piasek | `piasek` |
-| Uderzenie włócznią rozsypuje go | `trafienie-ciezkie` + `ostrze-ankhar` + `piasek` |
+| Co się dzieje                       | Dźwięki                                              |
+| ------------------------------------ | ------------------------------------------------------ |
+| Wbija włócznię i zbiera moc       | `ladowanie-mocy`                                     |
+| Z piasku wyrasta wielka waga         | `gong`                                               |
+| Serce wylatuje z rywala na szalę    | `trafienie-ciezkie` + `ostrze-ankhar`              |
+| Serce bije naprzeciw pióra          | `bicie-serca`                                        |
+| Szale się wahają                   | `waga-dusz`, `bicie-serca`                         |
+| Serce przeważa, napis „WINNY!”    | `waga-dusz` + `wybuch` + `wybuch-bas`            |
+| Rywal klęka i zmienia się w piasek | `piasek`                                             |
+| Uderzenie włócznią rozsypuje go   | `trafienie-ciezkie` + `ostrze-ankhar` + `piasek` |
 
 ### Finisher 2: Grobowiec (`ankhar1`)
 
-| Co się dzieje | Dźwięki |
-|---|---|
-| Wyciąga rękę i zbiera moc | `ladowanie-mocy` |
-| Trąba piaskowa unosi rywala | `wir-piasku` |
-| Za nim wyrasta otwarty sarkofag | `gong` |
-| Rywal opada do środka | `bicie-serca` |
-| Wieko się zatrzaskuje | `sarkofag` |
-| Sześć włóczni przebija sarkofag | 6× `wlocznia-z-piasku` |
-| Kontury rywala w środku | kadr cięcia, potem `bicie-serca` |
-| Sarkofag tonie w piasku | `piasek` + `wir-piasku` |
-| Ostatni wybuch piachu | `wybuch` + `wybuch-bas` |
+| Co się dzieje                      | Dźwięki                           |
+| ----------------------------------- | ----------------------------------- |
+| Wyciąga rękę i zbiera moc        | `ladowanie-mocy`                  |
+| Trąba piaskowa unosi rywala        | `wir-piasku`                      |
+| Za nim wyrasta otwarty sarkofag     | `gong`                            |
+| Rywal opada do środka              | `bicie-serca`                     |
+| Wieko się zatrzaskuje              | `sarkofag`                        |
+| Sześć włóczni przebija sarkofag | 6× `wlocznia-z-piasku`           |
+| Kontury rywala w środku            | kadr cięcia, potem `bicie-serca` |
+| Sarkofag tonie w piasku             | `piasek` + `wir-piasku`         |
+| Ostatni wybuch piachu               | `wybuch` + `wybuch-bas`         |
 
 ---
 
@@ -471,29 +475,29 @@ Fala po ziemi i szybka scena w ruchu, 28,5 obrażeń.
 
 **Dźwięki stałe**
 
-| Rola | Plik |
-|---|---|
+| Rola                    | Plik                                                     |
+| ----------------------- | -------------------------------------------------------- |
 | Zamach lekki / ciężki | `bron/zamach-lekki-kage` / `bron/zamach-ciezki-kage` |
-| Broń przy trafieniu | `bron/ostrze-kage` |
-| Kroki | `ruch/krok-kage` |
-| Żywioł | `bron/ciecie` |
+| Broń przy trafieniu    | `bron/ostrze-kage`                                     |
+| Kroki                   | `ruch/krok-kage`                                       |
+| Żywioł                | `bron/ciecie`                                          |
 
 ### Moce specjalne
 
-| Moc | Nazwa w kodzie | Obrażenia | Start / całość | Co robi |
-|---|---|---|---|---|
-| Shurikeny (sam przycisk) | `kageS`, `Game.stars` | 9,4 za trzy | 12 / 34 | Wachlarz trzech najszybszych pocisków; z daleka trafia zwykle jeden |
-| Iaido (do przodu) | `kageF` | 9,6 (2,6 + 7,0) | 9 / 48 | Błyskawiczne przejście przez rywala, prawdziwe cięcie dochodzi po chwili |
-| Kontra (w dół) | `kageD`, potem `kageC` | 11,2 | 3 / 44 | Od 3. do 30. klatki przyjmuje cios, znika i tnie zza pleców. Nie działa na superatak |
-| Shurikeny z góry (w powietrzu) | `kageA`, `Game.stars` | 9,4 za trzy | 11 / 36 | Zawisa i rzuca trzy shurikeny skośnie w dół |
-| Klon Cienia (do tyłu) | `kageB`, `Game.clone` | 6,9 | 4 / 34 | Odskakuje i zostawia klona na 2 sekundy. Kto go dotknie lub uderzy z bliska, obrywa serią cięć. Pociski przelatują przez klona, a superatak go zdmuchuje. Naraz tylko jeden |
+| Moc                             | Nazwa w kodzie             | Obrażenia      | Start / całość | Co robi                                                                                                                                                                         |
+| ------------------------------- | -------------------------- | --------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Shurikeny (sam przycisk)        | `kageS`, `Game.stars`  | 9,4 za trzy     | 12 / 34           | Wachlarz trzech najszybszych pocisków; z daleka trafia zwykle jeden                                                                                                            |
+| Iaido (do przodu)               | `kageF`                  | 9,6 (2,6 + 7,0) | 9 / 48            | Błyskawiczne przejście przez rywala, prawdziwe cięcie dochodzi po chwili                                                                                                     |
+| Kontra (w dół)                | `kageD`, potem `kageC` | 11,2            | 3 / 44            | Od 3. do 30. klatki przyjmuje cios, znika i tnie zza pleców. Nie działa na superatak                                                                                          |
+| Shurikeny z góry (w powietrzu) | `kageA`, `Game.stars`  | 9,4 za trzy     | 11 / 36           | Zawisa i rzuca trzy shurikeny skośnie w dół                                                                                                                                  |
+| Klon Cienia (do tyłu)          | `kageB`, `Game.clone`  | 6,9             | 4 / 34            | Odskakuje i zostawia klona na 2 sekundy. Kto go dotknie lub uderzy z bliska, obrywa serią cięć. Pociski przelatują przez klona, a superatak go zdmuchuje. Naraz tylko jeden |
 
-| Moc | Na starcie | W trakcie | Przy trafieniu |
-|---|---|---|---|
-| Shurikeny (obie wersje) | `zamach-ciezki-kage` + `ciecie` | `shurikeny` (rzut) | każdy: `ciecie` + `trafienie-lekkie` + `ostrze-kage` |
-| Iaido | `zamach-ciezki-kage` + `ciecie` | `unik` + `iaido` | najpierw `ciecie` + `trafienie-lekkie` + `ostrze-kage`, po chwili `ciecie` + `trafienie-ciezkie` + `ostrze-kage` |
-| Kontra | `zamach-ciezki-kage` + `ciecie` | `kontra` (przyjęcie pozycji), `parada` (przyjęcie ciosu), `zamach-ciezki-kage` + `ciecie` (odpowiedź) | `ciecie` + `trafienie-ciezkie` + `ostrze-kage` |
-| Klon Cienia | `zamach-ciezki-kage` + `ciecie` | `klon-cienia` (odskok), `ciecia-klona` (wybuch klona) | `ciecie` + `trafienie-ciezkie` + `ostrze-kage` |
+| Moc                     | Na starcie                          | W trakcie                                                                                                        | Przy trafieniu                                                                                                               |
+| ----------------------- | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Shurikeny (obie wersje) | `zamach-ciezki-kage` + `ciecie` | `shurikeny` (rzut)                                                                                             | każdy: `ciecie` + `trafienie-lekkie` + `ostrze-kage`                                                                  |
+| Iaido                   | `zamach-ciezki-kage` + `ciecie` | `unik` + `iaido`                                                                                             | najpierw `ciecie` + `trafienie-lekkie` + `ostrze-kage`, po chwili `ciecie` + `trafienie-ciezkie` + `ostrze-kage` |
+| Kontra                  | `zamach-ciezki-kage` + `ciecie` | `kontra` (przyjęcie pozycji), `parada` (przyjęcie ciosu), `zamach-ciezki-kage` + `ciecie` (odpowiedź) | `ciecie` + `trafienie-ciezkie` + `ostrze-kage`                                                                         |
+| Klon Cienia             | `zamach-ciezki-kage` + `ciecie` | `klon-cienia` (odskok), `ciecia-klona` (wybuch klona)                                                        | `ciecie` + `trafienie-ciezkie` + `ostrze-kage`                                                                         |
 
 ### Superatak 1: Taniec Ostrzy (`kageU`)
 
@@ -503,47 +507,47 @@ Najszybsza szarża w grze, w chmurze płatków, 25,9 obrażeń. Dźwięki wedłu
 
 Fala po ziemi i przyzwanie, 25,9 obrażeń.
 
-| Co się dzieje | Dźwięki |
-|---|---|
-| Wyrasta brama torii, w powietrzu pojawiają się 62 katany | `gong` + `kontra`, potem `ladowanie-mocy` |
-| Kage daje znak cięciem | `iaido` + `unik` |
-| Ostrza spadają na rywala | na zmianę `zamach-lekki-kage` i `shurikeny` |
-| Cisza, Kage chowa miecz | `bicie-serca`, potem `parada` |
-| Wszystkie ostrza rozbłyskują cięciami | `ciecie` + `roztrzaskanie` |
+| Co się dzieje                                             | Dźwięki                                        |
+| ---------------------------------------------------------- | ------------------------------------------------ |
+| Wyrasta brama torii, w powietrzu pojawiają się 62 katany | `gong` + `kontra`, potem `ladowanie-mocy`  |
+| Kage daje znak cięciem                                    | `iaido` + `unik`                             |
+| Ostrza spadają na rywala                                  | na zmianę `zamach-lekki-kage` i `shurikeny` |
+| Cisza, Kage chowa miecz                                    | `bicie-serca`, potem `parada`                |
+| Wszystkie ostrza rozbłyskują cięciami                   | `ciecie` + `roztrzaskanie`                   |
 
 ### Superatak 3: Dziewięć Ogonów (`kageW`, scena `+kage3`)
 
 Fala po ziemi i szybka scena w ruchu, 25,9 obrażeń.
 
-| Co się dzieje | Dźwięki |
-|---|---|
-| Za Kage pojawia się olbrzymi duch lisa | `gong` + `kontra`, potem `ladowanie-mocy` |
-| Lis skacze po rywalu z boku na bok | 8 skoków, na zmianę `iaido` i `unik`, przy trafieniu `ciecie` |
-| Dziewięć ogonów spada jak włócznie | `kontra`, potem na zmianę `zamach-ciezki-kage` i `wlocznia-z-piasku` |
-| Lis znika w górze, Kage chowa miecz | `teleport`, potem `bicie-serca` |
-| Lis spada, a Kage tnie w tej samej chwili | `iaido`, potem `ciecie` + `roztrzaskanie` |
+| Co się dzieje                            | Dźwięki                                                                   |
+| ----------------------------------------- | --------------------------------------------------------------------------- |
+| Za Kage pojawia się olbrzymi duch lisa   | `gong` + `kontra`, potem `ladowanie-mocy`                             |
+| Lis skacze po rywalu z boku na bok        | 8 skoków, na zmianę `iaido` i `unik`, przy trafieniu `ciecie`       |
+| Dziewięć ogonów spada jak włócznie   | `kontra`, potem na zmianę `zamach-ciezki-kage` i `wlocznia-z-piasku` |
+| Lis znika w górze, Kage chowa miecz      | `teleport`, potem `bicie-serca`                                         |
+| Lis spada, a Kage tnie w tej samej chwili | `iaido`, potem `ciecie` + `roztrzaskanie`                             |
 
 ### Finisher 1: Kwiat Wiśni (`kage0`)
 
-| Co się dzieje | Dźwięki |
-|---|---|
+| Co się dzieje                         | Dźwięki                        |
+| -------------------------------------- | -------------------------------- |
 | Przyczaja się, padają płatki wiśni | `dusza`, potem `bicie-serca` |
-| Jedno błyskawiczne cięcie | `unik`, kadr cięcia |
-| Długa cisza | brak |
-| Chowa miecz do pochwy | `parada` |
-| Rywal rozpada się w płatki | `ciecie` + `roztrzaskanie` |
+| Jedno błyskawiczne cięcie            | `unik`, kadr cięcia           |
+| Długa cisza                           | brak                             |
+| Chowa miecz do pochwy                  | `parada`                       |
+| Rywal rozpada się w płatki           | `ciecie` + `roztrzaskanie`   |
 
 ### Finisher 2: Księżyc Cieni (`kage1`)
 
-| Co się dzieje | Dźwięki |
-|---|---|
-| Zbiera moc | `ladowanie-mocy` |
-| Znika w płatkach, wschodzi księżyc | `dusza` |
-| Pojawiają się cztery klony | `gong` |
-| Klony atakują razem | `unik` + `zamach-ciezki-kage` |
-| Cięcia na krzyż | 3× kadr cięcia, `wybuch` + `wybuch-bas` |
-| Kage klęka, rywal dzieli się na cztery | `bicie-serca` + `ciecie` |
-| Części rozpadają się w płatki | `roztrzaskanie` |
+| Co się dzieje                           | Dźwięki                                     |
+| ---------------------------------------- | --------------------------------------------- |
+| Zbiera moc                               | `ladowanie-mocy`                            |
+| Znika w płatkach, wschodzi księżyc    | `dusza`                                     |
+| Pojawiają się cztery klony             | `gong`                                      |
+| Klony atakują razem                     | `unik` + `zamach-ciezki-kage`             |
+| Cięcia na krzyż                        | 3× kadr cięcia, `wybuch` + `wybuch-bas` |
+| Kage klęka, rywal dzieli się na cztery | `bicie-serca` + `ciecie`                  |
+| Części rozpadają się w płatki       | `roztrzaskanie`                             |
 
 ---
 
@@ -555,30 +559,30 @@ Fala po ziemi i szybka scena w ruchu, 25,9 obrażeń.
 
 **Dźwięki stałe**
 
-| Rola | Plik |
-|---|---|
+| Rola                    | Plik                                                             |
+| ----------------------- | ---------------------------------------------------------------- |
 | Zamach lekki / ciężki | `bron/zamach-lekki-morgrath` / `bron/zamach-ciezki-morgrath` |
-| Broń przy trafieniu | `bron/ostrze-morgrath` |
-| Kroki | `ruch/krok-morgrath` |
-| Żywioł | `magia/ogien` |
+| Broń przy trafieniu    | `bron/ostrze-morgrath`                                         |
+| Kroki                   | `ruch/krok-morgrath`                                           |
+| Żywioł                | `magia/ogien`                                                  |
 
 ### Moce specjalne
 
-| Moc | Nazwa w kodzie | Obrażenia | Start / całość | Co robi |
-|---|---|---|---|---|
-| Kula ognia (sam przycisk) | `morgrathS`, `Game.shoot` | 10,9 | 16 / 40 | Wolniejsza niż fala Vaelisa, ale mocniejsza i przewraca |
-| Ognista szarża (do przodu) | `morgrathF` | 12,9 | 14 / 46 | Doskok z zamachem i wybuchem, najmocniej odrzuca |
-| Słupy ognia (w dół) | `morgrathD`, `Game.pillars` | 10,9 | 20 / 54 | Cztery słupy idą po ziemi do przodu; trafić może tylko jeden |
-| Nurkowanie (w powietrzu) | `morgrathA` | 11,9 | 9 / do ziemi | Spada skośnie na rywala i wybucha przy lądowaniu |
-| Żarowa Bomba (do tyłu) | `morgrathB`, `Game.lob` | 7,0 | 15 / 42 | Leci łukiem nad pociskami w miejsce, gdzie stoi rywal (90–220 pikseli), i wybucha ok. 0,4 s po upadku. Można ją zablokować albo odejść |
+| Moc                         | Nazwa w kodzie                  | Obrażenia | Start / całość | Co robi                                                                                                                                       |
+| --------------------------- | ------------------------------- | ---------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Kula ognia (sam przycisk)   | `morgrathS`, `Game.shoot`   | 10,9       | 16 / 40           | Wolniejsza niż fala Vaelisa, ale mocniejsza i przewraca                                                                                      |
+| Ognista szarża (do przodu) | `morgrathF`                   | 12,9       | 14 / 46           | Doskok z zamachem i wybuchem, najmocniej odrzuca                                                                                              |
+| Słupy ognia (w dół)      | `morgrathD`, `Game.pillars` | 10,9       | 20 / 54           | Cztery słupy idą po ziemi do przodu; trafić może tylko jeden                                                                              |
+| Nurkowanie (w powietrzu)    | `morgrathA`                   | 11,9       | 9 / do ziemi      | Spada skośnie na rywala i wybucha przy lądowaniu                                                                                            |
+| Żarowa Bomba (do tyłu)    | `morgrathB`, `Game.lob`     | 7,0        | 15 / 42           | Leci łukiem nad pociskami w miejsce, gdzie stoi rywal (90–220 pikseli), i wybucha ok. 0,2 s po upadku. Trafia do ok. 75 pikseli w każdą stronę od miejsca upadku. Można ją zablokować albo odejść |
 
-| Moc | Na starcie | W trakcie | Przy trafieniu |
-|---|---|---|---|
-| Kula ognia | `zamach-ciezki-morgrath` + `ogien` | `kula-ognia` (wystrzał) | `ogien` + `trafienie-ciezkie` + `ostrze-morgrath` + `wybuch` + `wybuch-bas` |
-| Ognista szarża | `zamach-ciezki-morgrath` + `ogien` | `unik` + `ognista-szarza`, potem `wybuch` + `wybuch-bas` | `ogien` + `trafienie-ciezkie` + `ostrze-morgrath` |
-| Słupy ognia | `zamach-ciezki-morgrath` + `ogien` | `wybuch` + `wybuch-bas`, potem 4× `slup-ognia` | `ogien` + `trafienie-ciezkie` + `ostrze-morgrath` |
-| Nurkowanie | `zamach-ciezki-morgrath` + `ogien` | `nurkowanie`, potem `wybuch` + `wybuch-bas` (lądowanie) | `ogien` + `trafienie-ciezkie` + `ostrze-morgrath` |
-| Żarowa Bomba | `zamach-ciezki-morgrath` + `ogien` | `rzut-bomby`, `ladowanie` (upadek), `zarowa-bomba` + `wybuch-bas` | `ogien` + `trafienie-ciezkie` + `ostrze-morgrath` |
+| Moc             | Na starcie                             | W trakcie                                                                 | Przy trafieniu                                                                        |
+| --------------- | -------------------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Kula ognia      | `zamach-ciezki-morgrath` + `ogien` | `kula-ognia` (wystrzał)                                                | `ogien` + `trafienie-ciezkie` + `ostrze-morgrath` + `wybuch` + `wybuch-bas` |
+| Ognista szarża | `zamach-ciezki-morgrath` + `ogien` | `unik` + `ognista-szarza`, potem `wybuch` + `wybuch-bas`          | `ogien` + `trafienie-ciezkie` + `ostrze-morgrath`                               |
+| Słupy ognia    | `zamach-ciezki-morgrath` + `ogien` | `wybuch` + `wybuch-bas`, potem 4× `slup-ognia`                     | `ogien` + `trafienie-ciezkie` + `ostrze-morgrath`                               |
+| Nurkowanie      | `zamach-ciezki-morgrath` + `ogien` | `nurkowanie`, potem `wybuch` + `wybuch-bas` (lądowanie)            | `ogien` + `trafienie-ciezkie` + `ostrze-morgrath`                               |
+| Żarowa Bomba   | `zamach-ciezki-morgrath` + `ogien` | `rzut-bomby`, `ladowanie` (upadek), `zarowa-bomba` + `wybuch-bas` | `ogien` + `trafienie-ciezkie` + `ostrze-morgrath`                               |
 
 ### Superatak 1: Piekielny Wyrok (`morgrathU`, `Game.inferno`)
 
@@ -588,176 +592,179 @@ Szarża z ogromnym cięciem, 31,8 obrażeń, najwięcej w grze. Dźwięki wedłu
 
 Fala po ziemi i przyzwanie, 31,8 obrażeń.
 
-| Co się dzieje | Dźwięki |
-|---|---|
-| Niebo czerwienieje | `gong` + `ladowanie-mocy`, potem `ogien` |
-| Deszcz 36 meteorów | `kula-ognia`, przy uderzeniach `slup-ognia` lub `wybuch` + `wybuch-bas` |
-| Nadlatuje ogromny meteor | `bicie-serca` + `nurkowanie`, potem `ognista-szarza` |
-| Uderzenie i kula ognia na pół ekranu | `wybuch` + `wybuch-bas` + `roztrzaskanie` + `ogien` |
+| Co się dzieje                         | Dźwięki                                                                       |
+| -------------------------------------- | ------------------------------------------------------------------------------- |
+| Niebo czerwienieje                     | `gong` + `ladowanie-mocy`, potem `ogien`                                  |
+| Deszcz 36 meteorów                    | `kula-ognia`, przy uderzeniach `slup-ognia` lub `wybuch` + `wybuch-bas` |
+| Nadlatuje ogromny meteor               | `bicie-serca` + `nurkowanie`, potem `ognista-szarza`                      |
+| Uderzenie i kula ognia na pół ekranu | `wybuch` + `wybuch-bas` + `roztrzaskanie` + `ogien`                     |
 
 ### Superatak 3: Lot Feniksa (`morgrathW`, scena `+morgrath3`)
 
 Fala po ziemi i szybka scena w ruchu, 31,8 obrażeń.
 
-| Co się dzieje | Dźwięki |
-|---|---|
+| Co się dzieje                          | Dźwięki                                                                |
+| --------------------------------------- | ------------------------------------------------------------------------ |
 | Morgrath zmienia się w ognistego ptaka | `gong` + `ladowanie-mocy`, potem `kula-ognia` + `ognista-szarza` |
-| Dwa razy przelatuje przez rywala | `ognista-szarza`, przy trafieniu `wybuch` + `ogien` |
-| Za trzecim razem porywa go w powietrze | `gong`, potem trafienia z `ogien` |
-| Spada z nim z chmur | `bicie-serca`, `nurkowanie`, potem `wybuch` + `roztrzaskanie` |
-| Ściany ognia rozchodzą się na boki | `slup-ognia` |
+| Dwa razy przelatuje przez rywala        | `ognista-szarza`, przy trafieniu `wybuch` + `ogien`                |
+| Za trzecim razem porywa go w powietrze  | `gong`, potem trafienia z `ogien`                                    |
+| Spada z nim z chmur                     | `bicie-serca`, `nurkowanie`, potem `wybuch` + `roztrzaskanie`    |
+| Ściany ognia rozchodzą się na boki   | `slup-ognia`                                                           |
 
 ### Finisher 1: Serce Pożogi (`morgrath0`)
 
-| Co się dzieje | Dźwięki |
-|---|---|
-| Zapala miecz | `ogien` |
+| Co się dzieje              | Dźwięki                                     |
+| --------------------------- | --------------------------------------------- |
+| Zapala miecz                | `ogien`                                     |
 | Doskakuje i przebija rywala | `unik`, kadr cięcia, `trafienie-ciezkie` |
-| Unosi go na mieczu | `ladowanie-mocy` |
-| Ogień pełznie po ostrzu | 4× `ogien` |
-| Rywal wybucha od środka | kadr cięcia, `wybuch` + `wybuch-bas` |
+| Unosi go na mieczu          | `ladowanie-mocy`                            |
+| Ogień pełznie po ostrzu   | 4× `ogien`                                 |
+| Rywal wybucha od środka    | kadr cięcia, `wybuch` + `wybuch-bas`     |
 
 ### Finisher 2: Gniew Zaćmienia (`morgrath1`)
 
-| Co się dzieje | Dźwięki |
-|---|---|
-| Unosi płonący miecz | `ogien` + `ladowanie-mocy` |
-| Zaćmienie na niebie się zapala | `gong`, potem `ogien` |
-| Nad rywalem pojawia się ogromne ostrze | `bicie-serca` |
-| Ostrze spada | `zamach-ciezki-morgrath`, kadr cięcia |
-| Wybuch | `wybuch` + `wybuch-bas` + `piorun` |
-| Zwęglony rywal stoi w dymie | `bicie-serca` |
-| Rozsypuje się w popiół | `garda-zlamana` |
+| Co się dzieje                          | Dźwięki                                |
+| --------------------------------------- | ---------------------------------------- |
+| Unosi płonący miecz                   | `ogien` + `ladowanie-mocy`           |
+| Zaćmienie na niebie się zapala        | `gong`, potem `ogien`                |
+| Nad rywalem pojawia się ogromne ostrze | `bicie-serca`                          |
+| Ostrze spada                            | `zamach-ciezki-morgrath`, kadr cięcia |
+| Wybuch                                  | `wybuch` + `wybuch-bas` + `piorun` |
+| Zwęglony rywal stoi w dymie            | `bicie-serca`                          |
+| Rozsypuje się w popiół               | `garda-zlamana`                        |
 
 ---
 
 ## 9. Gdzie co zmienić
 
-| Chcę zmienić… | Plik | Czego szukać |
-|---|---|---|
-| Nazwę, tytuł, siłę, szybkość, paski, nazwy superataków i finisherów | `js/moves.js` | `const CHARS` |
-| Kolejność na ekranie wyboru | `js/moves.js` | `const ROSTER` |
-| Obrażenia, zasięg, tempo i animację ciosu | `js/moves.js` | nazwa w kodzie, np. `ankharF` |
-| Pociski i ataki z ziemi lub nieba | `js/game.js` | `shoot`, `stars`, `whirl`, `hands`, `quicksand`, `spears`, `skyBolt`, `pillars`, `nova`, `hunter`, `clone`, `lob` |
-| Zasady bloku, parady, gardy, obrażeń | `js/game.js` | `strike(` i `hurt(` |
-| Wyrwanie się (koszt, siła odrzucenia) | `js/fighter.js` | `BREAK_COST`, `breakOut(` |
-| Koszt mocy, ładowanie, chodzenie, skok, bota | `js/fighter.js` | `act(`, `tick(`, `think(` |
-| Finishery i scenę superataku 1 | `js/cinema.js` | np. `*ankhar0`, `*ultIn`, `*ultHit` |
-| Sceny superataku 2 | `js/ults.js` | np. `+vaelis`; rysunki (smok, żniwiarz, meteor) w `const Big` |
-| Sceny superataku 3 | `js/ults3.js` | np. `+vaelis3`; rysunki (koń, pięść, Anubis, lis, feniks) w `Object.assign(Big` |
-| Losowanie superataku | `js/game.js` | `ultDraw(` |
-| Kolory, hełm, broń, zbroję | `js/knight.js` | `STYLES`, `HELM`, `drawSword`, `drawKnight` |
-| Efekty: iskry, ogień, piasek, kolory energii | `js/fx.js` | `const EN`, `const Fx` |
-| Przypisanie i głośność dźwięków | `js/sounds.js` | `const SOUNDS` |
-| Klawisze i przyciski pada | `js/input.js` | `const KB`, `Pads.read` |
-| Okno „Sterowanie i ciosy” | `js/help.js` | `KEY` (oznaczenia przycisków), `LISTS` (lista ciosów) |
-| Sam dźwięk | `assets/sounds` | podmień plik `.wav` pod tą samą nazwą |
+| Chcę zmienić…                                                            | Plik              | Czego szukać                                                                                                                             |
+| --------------------------------------------------------------------------- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Nazwę, tytuł, siłę, szybkość, paski, nazwy superataków i finisherów | `js/moves.js`   | `const CHARS`                                                                                                                           |
+| Kolejność na ekranie wyboru                                               | `js/moves.js`   | `const ROSTER`                                                                                                                          |
+| Obrażenia, zasięg, tempo i animację ciosu                                | `js/moves.js`   | nazwa w kodzie, np. `ankharF`                                                                                                           |
+| Pociski i ataki z ziemi lub nieba                                           | `js/game.js`    | `shoot`, `stars`, `whirl`, `hands`, `quicksand`, `spears`, `skyBolt`, `pillars`, `nova`, `hunter`, `clone`, `lob` |
+| Zasady bloku, parady, gardy, obrażeń                                      | `js/game.js`    | `strike(` i `hurt(`                                                                                                                   |
+| Bombę Morgratha (czas do wybuchu, zasięg) | `js/game.js` | `bomb: {` |
+| Długość combo (klatki przerwy, liczba pełnych ogłuszeń) | `js/fighter.js` | `COMBO_GAP`, `COMBO_FULL` |
+| Moc na początku rundy | `js/fighter.js` | `START_POWER` |
+| Wyrwanie się (koszt, siła odrzucenia)                                     | `js/fighter.js` | `BREAK_COST`, `breakOut(`                                                                                                             |
+| Koszt mocy, ładowanie, chodzenie, skok, bota                               | `js/fighter.js` | `act(`, `tick(`, `think(`                                                                                                           |
+| Finishery i scenę superataku 1                                             | `js/cinema.js`  | np. `*ankhar0`, `*ultIn`, `*ultHit`                                                                                                 |
+| Sceny superataku 2                                                          | `js/ults.js`    | np. `+vaelis`; rysunki (smok, żniwiarz, meteor) w `const Big`                                                                        |
+| Sceny superataku 3                                                          | `js/ults3.js`   | np. `+vaelis3`; rysunki (koń, pięść, Anubis, lis, feniks) w `Object.assign(Big`                                                   |
+| Losowanie superataku                                                        | `js/game.js`    | `ultDraw(`                                                                                                                              |
+| Kolory, hełm, broń, zbroję                                               | `js/knight.js`  | `STYLES`, `HELM`, `drawSword`, `drawKnight`                                                                                       |
+| Efekty: iskry, ogień, piasek, kolory energii                               | `js/fx.js`      | `const EN`, `const Fx`                                                                                                                |
+| Przypisanie i głośność dźwięków                                      | `js/sounds.js`  | `const SOUNDS`                                                                                                                          |
+| Klawisze i przyciski pada                                                   | `js/input.js`   | `const KB`, `Pads.read`                                                                                                               |
+| Okno „Sterowanie i ciosy”                                                 | `js/help.js`    | `KEY` (oznaczenia przycisków), `LISTS` (lista ciosów)                                                                               |
+| Sam dźwięk                                                                | `assets/sounds` | podmień plik `.wav` pod tą samą nazwą                                                                                               |
 
 **Najważniejsze wartości w opisie ciosu (`hits`)**
 
-| Wartość | Znaczenie |
-|---|---|
-| `s`, `e` | klatki, między którymi cios trafia |
-| `x`, `y` | obszar trafienia przed postacią, w pikselach |
-| `dmg` | obrażenia przed mnożnikami |
-| `st` | jak długo trafiony nie może się ruszyć |
-| `kb`, `vy` | siła odrzutu w bok i w górę (ujemne `vy` = w górę) |
-| `kd: 1` | przewraca |
-| `gd` | ile zabiera gardy (bez wpisu 13) |
-| `big: 1` | ciężkie trafienie: większy efekt i dźwięk `trafienie-ciezkie` |
-| `el: 1` | cios żywiołem: efekt i dźwięk żywiołu |
-| `drain: 1` | leczy atakującego |
-| `pull: 1` | przyciąga trafionego |
-| `grow` | obszar trafienia rośnie do pełnego zasięgu przez tyle klatek |
+| Wartość      | Znaczenie                                                            |
+| -------------- | -------------------------------------------------------------------- |
+| `s`, `e`   | klatki, między którymi cios trafia                                 |
+| `x`, `y`   | obszar trafienia przed postacią, w pikselach                        |
+| `dmg`        | obrażenia przed mnożnikami                                         |
+| `st`         | jak długo trafiony nie może się ruszyć                           |
+| `kb`, `vy` | siła odrzutu w bok i w górę (ujemne `vy` = w górę)            |
+| `kd: 1`      | przewraca                                                            |
+| `gd`         | ile zabiera gardy (bez wpisu 13)                                     |
+| `big: 1`     | ciężkie trafienie: większy efekt i dźwięk `trafienie-ciezkie` |
+| `el: 1`      | cios żywiołem: efekt i dźwięk żywiołu                          |
+| `drain: 1`   | leczy atakującego                                                   |
+| `pull: 1`    | przyciąga trafionego                                                |
+| `grow`       | obszar trafienia rośnie do pełnego zasięgu przez tyle klatek      |
 
 ### Skąd w kodzie bierze się dźwięk
 
 Kod nie używa nazw plików, tylko krótkich nazw zdarzeń. Zdarzenie z końcówką postaci (np. `swing:kage`) ma pierwszeństwo przed ogólnym.
 
-| Zdarzenie | Pliki | Głośność |
-|---|---|---|
-| `swing` | `bron/zamach-lekki-nekros` | 0,3 |
-| `swing2` | `bron/zamach-ciezki-vaelis` | 0,45 |
-| `hit` | `walka/trafienie-lekkie` | 0,75 |
-| `heavy` | `walka/trafienie-ciezkie` | 1 |
-| `slice` | `bron/ciecie` | 0,7 |
-| `block` | `walka/blok` | 1 |
-| `parry` | `walka/parada` | 1 |
-| `clash` | `walka/starcie-ostrzy` | 1 |
-| `break` | `walka/garda-zlamana` | 0,8 |
-| `jump` | `ruch/skok` | 0,3 |
-| `land` | `ruch/ladowanie` | 0,4 |
-| `dash` | `ruch/unik` | 0,35 |
-| `burst` | `magia/krag-gromow` + `magia/wybuch-bas` | 0,7 + 0,5 |
-| `thunder` | `magia/piorun` | 0,45 |
-| `zap` | `magia/prad` | 0,6 |
-| `fire` | `magia/ogien` | 0,65 |
-| `soul` | `magia/dusza` | 0,5 |
-| `sand` | `magia/piasek` | 0,6 |
-| `whirl` | `magia/wir-piasku` | 0,6 |
-| `spear` | `magia/wlocznia-z-piasku` | 0,6 |
-| `coffin` | `magia/sarkofag` | 1 |
-| `scales` | `magia/waga-dusz` | 0,8 |
-| `wave` | `magia/fala-blyskawic` | 0,6 |
-| `lunge` | `magia/szarza-blyskawic` | 0,6 |
-| `nova` | `magia/krag-gromow` + `magia/piorun` | 0,7 + 0,25 |
-| `scythe` | `magia/rzut-kosa` | 0,6 |
-| `teleport` | `magia/teleport` | 0,6 |
-| `hands` | `magia/rece-z-ziemi` | 0,7 |
-| `spin` | `magia/wirujaca-kosa` | 0,6 |
-| `shuriken` | `magia/shurikeny` | 0,5 |
-| `iaido` | `magia/iaido` | 0,6 |
-| `stance` | `magia/kontra` | 0,5 |
-| `fireball` | `magia/kula-ognia` | 0,6 |
-| `firedash` | `magia/ognista-szarza` | 0,6 |
-| `pillar` | `magia/slup-ognia` | 0,5 |
-| `dive` | `magia/nurkowanie` | 0,6 |
-| `rise` | `magia/wznoszacy-grom` | 0,6 |
-| `hunt` | `magia/glodna-dusza` | 0,55 |
-| `bite` | `magia/ugryzienie-duszy` | 0,6 |
-| `whip` | `magia/bicz-pustyni` | 0,7 |
-| `clone` | `magia/klon-cienia` | 0,5 |
-| `needles` | `magia/ciecia-klona` | 0,6 |
-| `lob` | `magia/rzut-bomby` | 0,5 |
-| `ember` | `magia/zarowa-bomba` + `magia/wybuch-bas` | 0,75 + 0,4 |
-| `charge` | `magia/ladowanie-mocy` | 0,65 |
-| `boom` | `magia/wybuch` + `magia/wybuch-bas` | 0,9 + 0,6 |
-| `shatter` | `magia/roztrzaskanie` | 1 |
-| `gong` | `sygnaly/gong` | 0,8 |
-| `ready` | `sygnaly/superatak-gotowy` | 1 |
-| `heart` | `sygnaly/bicie-serca` + `sygnaly/bicie-serca` | 1 + 0,7 |
-| `pulse` | `sygnaly/bicie-serca` + `sygnaly/bicie-serca` | 0,6 + 0,42 |
-| `tick` | `sygnaly/tykanie` | 0,8 |
-| `tick2` | `sygnaly/tykanie-koniec` | 0,9 |
-| `combo` | `sygnaly/combo` | 0,45 |
-| `deny` | `sygnaly/brak-mocy` | 0,9 |
-| `move` | `menu/przesuniecie` | 0,9 |
-| `ok` | `menu/zatwierdzenie` | 0,5 |
-| `swing:vaelis` | `bron/zamach-lekki-vaelis` | 0,4 |
-| `swing2:vaelis` | `bron/zamach-ciezki-vaelis` | 0,9 |
-| `step:vaelis` | `ruch/krok-vaelis` | 0,2 |
-| `hit:vaelis` | `walka/trafienie-lekkie` + `bron/ostrze-vaelis` | 0,75 + 0,4 |
-| `heavy:vaelis` | `walka/trafienie-ciezkie` + `bron/ostrze-vaelis` | 1 + 0,55 |
-| `swing:kage` | `bron/zamach-lekki-kage` | 0,4 |
-| `swing2:kage` | `bron/zamach-ciezki-kage` | 0,5 |
-| `step:kage` | `ruch/krok-kage` | 0,2 |
-| `hit:kage` | `walka/trafienie-lekkie` + `bron/ostrze-kage` | 0,75 + 0,4 |
-| `heavy:kage` | `walka/trafienie-ciezkie` + `bron/ostrze-kage` | 1 + 0,55 |
-| `swing:nekros` | `bron/zamach-lekki-nekros` | 0,4 |
-| `swing2:nekros` | `bron/zamach-ciezki-nekros` | 0,5 |
-| `step:nekros` | `ruch/krok-nekros` | 0,2 |
-| `hit:nekros` | `walka/trafienie-lekkie` + `bron/ostrze-nekros` | 0,75 + 0,4 |
-| `heavy:nekros` | `walka/trafienie-ciezkie` + `bron/ostrze-nekros` | 1 + 0,55 |
-| `swing:morgrath` | `bron/zamach-lekki-morgrath` | 0,4 |
-| `swing2:morgrath` | `bron/zamach-ciezki-morgrath` | 0,5 |
-| `step:morgrath` | `ruch/krok-morgrath` | 0,2 |
-| `hit:morgrath` | `walka/trafienie-lekkie` + `bron/ostrze-morgrath` | 0,75 + 0,4 |
-| `heavy:morgrath` | `walka/trafienie-ciezkie` + `bron/ostrze-morgrath` | 1 + 0,55 |
-| `swing:ankhar` | `bron/zamach-lekki-ankhar` | 0,4 |
-| `swing2:ankhar` | `bron/zamach-ciezki-ankhar` | 0,5 |
-| `step:ankhar` | `ruch/krok-ankhar` | 0,2 |
-| `hit:ankhar` | `walka/trafienie-lekkie` + `bron/ostrze-ankhar` | 0,75 + 0,4 |
-| `heavy:ankhar` | `walka/trafienie-ciezkie` + `bron/ostrze-ankhar` | 1 + 0,55 |
+| Zdarzenie           | Pliki                                                  | Głośność |
+| ------------------- | ------------------------------------------------------ | ------------ |
+| `swing`           | `bron/zamach-lekki-nekros`                           | 0,3          |
+| `swing2`          | `bron/zamach-ciezki-vaelis`                          | 0,45         |
+| `hit`             | `walka/trafienie-lekkie`                             | 0,75         |
+| `heavy`           | `walka/trafienie-ciezkie`                            | 1            |
+| `slice`           | `bron/ciecie`                                        | 0,7          |
+| `block`           | `walka/blok`                                         | 1            |
+| `parry`           | `walka/parada`                                       | 1            |
+| `clash`           | `walka/starcie-ostrzy`                               | 1            |
+| `break`           | `walka/garda-zlamana`                                | 0,8          |
+| `jump`            | `ruch/skok`                                          | 0,3          |
+| `land`            | `ruch/ladowanie`                                     | 0,4          |
+| `dash`            | `ruch/unik`                                          | 0,35         |
+| `burst`           | `magia/krag-gromow` + `magia/wybuch-bas`           | 0,7 + 0,5    |
+| `thunder`         | `magia/piorun`                                       | 0,45         |
+| `zap`             | `magia/prad`                                         | 0,6          |
+| `fire`            | `magia/ogien`                                        | 0,65         |
+| `soul`            | `magia/dusza`                                        | 0,5          |
+| `sand`            | `magia/piasek`                                       | 0,6          |
+| `whirl`           | `magia/wir-piasku`                                   | 0,6          |
+| `spear`           | `magia/wlocznia-z-piasku`                            | 0,6          |
+| `coffin`          | `magia/sarkofag`                                     | 1            |
+| `scales`          | `magia/waga-dusz`                                    | 0,8          |
+| `wave`            | `magia/fala-blyskawic`                               | 0,6          |
+| `lunge`           | `magia/szarza-blyskawic`                             | 0,6          |
+| `nova`            | `magia/krag-gromow` + `magia/piorun`               | 0,7 + 0,25   |
+| `scythe`          | `magia/rzut-kosa`                                    | 0,6          |
+| `teleport`        | `magia/teleport`                                     | 0,6          |
+| `hands`           | `magia/rece-z-ziemi`                                 | 0,7          |
+| `spin`            | `magia/wirujaca-kosa`                                | 0,6          |
+| `shuriken`        | `magia/shurikeny`                                    | 0,5          |
+| `iaido`           | `magia/iaido`                                        | 0,6          |
+| `stance`          | `magia/kontra`                                       | 0,5          |
+| `fireball`        | `magia/kula-ognia`                                   | 0,6          |
+| `firedash`        | `magia/ognista-szarza`                               | 0,6          |
+| `pillar`          | `magia/slup-ognia`                                   | 0,5          |
+| `dive`            | `magia/nurkowanie`                                   | 0,6          |
+| `rise`            | `magia/wznoszacy-grom`                               | 0,6          |
+| `hunt`            | `magia/glodna-dusza`                                 | 0,55         |
+| `bite`            | `magia/ugryzienie-duszy`                             | 0,6          |
+| `whip`            | `magia/bicz-pustyni`                                 | 0,7          |
+| `clone`           | `magia/klon-cienia`                                  | 0,5          |
+| `needles`         | `magia/ciecia-klona`                                 | 0,6          |
+| `lob`             | `magia/rzut-bomby`                                   | 0,5          |
+| `ember`           | `magia/zarowa-bomba` + `magia/wybuch-bas`          | 0,75 + 0,4   |
+| `charge`          | `magia/ladowanie-mocy`                               | 0,65         |
+| `boom`            | `magia/wybuch` + `magia/wybuch-bas`                | 0,9 + 0,6    |
+| `shatter`         | `magia/roztrzaskanie`                                | 1            |
+| `gong`            | `sygnaly/gong`                                       | 0,8          |
+| `ready`           | `sygnaly/superatak-gotowy`                           | 1            |
+| `heart`           | `sygnaly/bicie-serca` + `sygnaly/bicie-serca`      | 1 + 0,7      |
+| `pulse`           | `sygnaly/bicie-serca` + `sygnaly/bicie-serca`      | 0,6 + 0,42   |
+| `tick`            | `sygnaly/tykanie`                                    | 0,8          |
+| `tick2`           | `sygnaly/tykanie-koniec`                             | 0,9          |
+| `combo`           | `sygnaly/combo`                                      | 0,45         |
+| `deny`            | `sygnaly/brak-mocy`                                  | 0,9          |
+| `move`            | `menu/przesuniecie`                                  | 0,9          |
+| `ok`              | `menu/zatwierdzenie`                                 | 0,5          |
+| `swing:vaelis`    | `bron/zamach-lekki-vaelis`                           | 0,4          |
+| `swing2:vaelis`   | `bron/zamach-ciezki-vaelis`                          | 0,9          |
+| `step:vaelis`     | `ruch/krok-vaelis`                                   | 0,2          |
+| `hit:vaelis`      | `walka/trafienie-lekkie` + `bron/ostrze-vaelis`    | 0,75 + 0,4   |
+| `heavy:vaelis`    | `walka/trafienie-ciezkie` + `bron/ostrze-vaelis`   | 1 + 0,55     |
+| `swing:kage`      | `bron/zamach-lekki-kage`                             | 0,4          |
+| `swing2:kage`     | `bron/zamach-ciezki-kage`                            | 0,5          |
+| `step:kage`       | `ruch/krok-kage`                                     | 0,2          |
+| `hit:kage`        | `walka/trafienie-lekkie` + `bron/ostrze-kage`      | 0,75 + 0,4   |
+| `heavy:kage`      | `walka/trafienie-ciezkie` + `bron/ostrze-kage`     | 1 + 0,55     |
+| `swing:nekros`    | `bron/zamach-lekki-nekros`                           | 0,4          |
+| `swing2:nekros`   | `bron/zamach-ciezki-nekros`                          | 0,5          |
+| `step:nekros`     | `ruch/krok-nekros`                                   | 0,2          |
+| `hit:nekros`      | `walka/trafienie-lekkie` + `bron/ostrze-nekros`    | 0,75 + 0,4   |
+| `heavy:nekros`    | `walka/trafienie-ciezkie` + `bron/ostrze-nekros`   | 1 + 0,55     |
+| `swing:morgrath`  | `bron/zamach-lekki-morgrath`                         | 0,4          |
+| `swing2:morgrath` | `bron/zamach-ciezki-morgrath`                        | 0,5          |
+| `step:morgrath`   | `ruch/krok-morgrath`                                 | 0,2          |
+| `hit:morgrath`    | `walka/trafienie-lekkie` + `bron/ostrze-morgrath`  | 0,75 + 0,4   |
+| `heavy:morgrath`  | `walka/trafienie-ciezkie` + `bron/ostrze-morgrath` | 1 + 0,55     |
+| `swing:ankhar`    | `bron/zamach-lekki-ankhar`                           | 0,4          |
+| `swing2:ankhar`   | `bron/zamach-ciezki-ankhar`                          | 0,5          |
+| `step:ankhar`     | `ruch/krok-ankhar`                                   | 0,2          |
+| `hit:ankhar`      | `walka/trafienie-lekkie` + `bron/ostrze-ankhar`    | 0,75 + 0,4   |
+| `heavy:ankhar`    | `walka/trafienie-ciezkie` + `bron/ostrze-ankhar`   | 1 + 0,55     |
 
 Zdarzenia ogólne `swing` i `swing2` (bez postaci) to tylko zapas dla postaci bez własnych zamachów. Obecnie nic ich nie używa: każda postać ma swoje.
 
@@ -784,19 +791,133 @@ Ekran wyboru sam ustawia portrety na środku.
 
 ### Obecny stan
 
-| Co | Szczegóły |
-|---|---|
-| Głosy postaci | Celowo wyłączone. Włącza je `on: true` w `js/voice.js` |
-| Zasięg superataków | Superataki 2 i 3 każdej postaci sięgają ok. 300 pikseli. Superatak 1: ataki Ankhara i Morgratha sięgają ok. 260 pikseli, z większej odległości chybiają. Pozostałe trzy sięgają dalej, co najmniej 330 pikseli |
-| Własne dźwięki mocy | Każda moc ma własny dźwięk. Wyjątkami są piorun z nieba Vaelisa (`piorun`) oraz przejście pod piaskiem i ruchome piaski Ankhara (`piasek`) |
+| Co                     | Szczegóły                                                                                                                                                                                                                |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Głosy postaci         | Celowo wyłączone. Włącza je `on: true` w `js/voice.js`                                                                                                                                                             |
+| Zasięg superataków   | Superataki 2 i 3 każdej postaci sięgają ok. 300 pikseli. Superatak 1: ataki Ankhara i Morgratha sięgają ok. 260 pikseli, z większej odległości chybiają. Pozostałe trzy sięgają dalej, co najmniej 330 pikseli |
+| Własne dźwięki mocy | Każda moc ma własny dźwięk. Wyjątkami są piorun z nieba Vaelisa (`piorun`) oraz przejście pod piaskiem i ruchome piaski Ankhara (`piasek`)                                                                      |
 
-### Poprawione 25.12.2026
+---
 
-| Co było | Jak jest teraz |
-|---|---|
-| Superatak Ankhara i Morgratha chybiał, gdy rywal stał tuż obok | Szarża hamuje przed rywalem i trafia także z bliska |
-| Fala piachu i słupy ognia pojawiały się tylko po chybieniu lub bloku | Pojawiają się też po trafieniu, zaraz po ostatnim cięciu |
-| Zamach Vaelisa było słychać u Nekrosa, Kage i Morgratha | Każdy ma własny zamach także w finisherach, a rzuty dostały osobne dźwięki |
-| `ostrze-kage` i `ciecie` były tym samym nagraniem | `ostrze-kage` ma inne nagranie |
-| W finisherze Tysiąc Cięć przy teleportach grały kroki i lądowanie | Słychać same cięcia |
-| Prawie wszystkie moce czterech postaci używały jednego dźwięku żywiołu | Doszło 14 nowych plików w `assets/sounds/magia` |
+## 12. Wyniki testów
+
+Testy z 25.12.2026. Walczyły ze sobą boty tego samego poziomu, każda postać z każdą. Boty nie grają jak ludzie, więc liczby pokazują kierunek, a nie wyrok.
+
+„Przed” to gra sprzed zmian bomby Morgratha i mocy na początku rundy, „po” to gra z tymi dwiema zmianami, a „teraz” to gra także z naprawą nieskończonych serii (12.3).
+
+### 12.1. Turniej: ile meczów wygrywa każda postać
+
+| Postać | Średni bot: przed | po | teraz | Trudny bot: przed | po | teraz |
+|---|---|---|---|---|---|---|
+| Nekros | 69% | 65% | 66% | 62% | 63% | 61% |
+| Morgrath | 51% | 54% | 55% | 52% | 50% | 57% |
+| Ankhar | 50% | 50% | 47% | 52% | 51% | 51% |
+| Kage | 42% | 43% | 45% | 44% | 42% | 43% |
+| Vaelis | 38% | 39% | 38% | 41% | 45% | 39% |
+
+- Średni bot: 2000 meczów, margines błędu ok. 3,5 punktu. Trudny bot: 1000 meczów, margines ok. 5 punktów. Mniejsze różnice mogą być przypadkiem.
+- Nekros jest wyraźnie za silny, Vaelis i Kage są najsłabsi. Żadna ze zmian tego nie naprawiła.
+- Strony są równe: lewa wygrywa 49–53% meczów. Runda trwa średnio 26–28 s. Żaden mecz się nie zawiesił.
+
+**Kto z kim wygrywa** (średni bot, po zmianach; wiersz wygrywa z kolumną, 200 meczów na parę, margines ok. 7 punktów)
+
+| | Vaelis | Nekros | Ankhar | Kage | Morgrath |
+|---|---|---|---|---|---|
+| Vaelis | – | 36% | 38% | 44% | 38% |
+| Nekros | 65% | – | 60% | 70% | 65% |
+| Ankhar | 62% | 41% | – | 55% | 42% |
+| Kage | 57% | 31% | 45% | – | 40% |
+| Morgrath | 62% | 35% | 58% | 61% | – |
+
+### 12.2. Statystyki mocy
+
+Średni bot, przed zmianami.
+
+**Jak często trafia** (Kage rani jedną mocą kilka razy, więc jego procentów nie da się porównać)
+
+| | Sam przycisk | Do przodu | Do tyłu | W dół | W skoku |
+|---|---|---|---|---|---|
+| Vaelis | 55% | 62% | 57% | 26% | 70% |
+| Nekros | 89% | 69% | 45% | 61% | 67% |
+| Ankhar | 56% | 53% | 71% | 52% | 70% |
+| Kage | – | – | 71% | – | – |
+| Morgrath | 48% | 60% | 29% | 62% | 47% |
+
+**Średnie obrażenia na jedno użycie** (razem z chybieniami; kontra Kage liczy się osobno: 10,8, gdy się uda)
+
+| | Sam przycisk | Do przodu | Do tyłu | W dół | W skoku |
+|---|---|---|---|---|---|
+| Vaelis | 4,0 | 5,5 | 4,8 | 2,7 | 6,5 |
+| Nekros | 5,4 | 6,6 | 2,8 | 5,2 | 6,0 |
+| Ankhar | 4,4 | 5,1 | 3,5 | 2,8 | 6,3 |
+| Kage | 5,1 | 5,3 | 4,8 | – | 3,6 |
+| Morgrath | 4,8 | 7,1 | 1,9 | 6,5 | 5,1 |
+
+**Jak często ktoś obrywa w trakcie własnej mocy** (im mniej, tym bezpieczniejsza)
+
+| | Sam przycisk | Do przodu | Do tyłu | W dół | W skoku |
+|---|---|---|---|---|---|
+| Vaelis | 22% | 12% | 15% | 27% | 22% |
+| Nekros | 20% | 10% | 25% | 44% | 6% |
+| Ankhar | 21% | 13% | 26% | 43% | 26% |
+| Kage | 15% | 10% | 9% | 19% | 14% |
+| Morgrath | 24% | 17% | 44% | 32% | 10% |
+
+- Moc do przodu daje każdej postaci najwięcej obrażeń: 22–27% wszystkich.
+- Superataki trafiają w 58–88% użyć.
+- Najsłabsze moce: bomba Morgratha (przed zmianą) i Wybuch gromu Vaelisa (moc w dół).
+
+**Żarowa Bomba przed zmianą i po niej**
+
+| | Przed | Po |
+|---|---|---|
+| Czas od upadku do wybuchu | 22 klatki | 12 klatek |
+| Zasięg wybuchu od środka w każdą stronę | 44 piksele | 64 piksele |
+| Trafienia, średni / trudny bot | 29% / 29% | 37% / 38% |
+| Obrażenia na użycie, średni / trudny bot | 1,9 / 2,0 | 2,5 / 2,6 |
+| Morgrath obrywa w trakcie rzutu, średni / trudny bot | 44% / 46% | 44% / 45% |
+
+### 12.3. Nieskończone serie (naprawione 25.12.2026)
+
+Program wypróbował po kilka–kilkanaście tysięcy losowych serii dla każdej postaci. Znalezione powtórzył potem na rywalu, który próbuje się bronić. **Tych serii już nie da się ciągnąć bez końca.** Tabela pokazuje, jak było i jak jest.
+
+Przed naprawą blok, skok, unik i cios nie przerywały żadnej z nich, jeśli atakujący nie pomylił się w rytmie. Działało tylko wyrwanie się (blok + unik, 40 mocy). Rundę zaczyna się z 30 mocy, więc jeśli nic się nie wydało, po pierwszych 2–3 ciosach już na nie wystarczało.
+
+| Seria | Kto | Gdzie | Obrażenia przed naprawą | Czy człowiek mógł to zrobić | Teraz |
+|---|---|---|---|---|---|
+| Trzy lekkie ciosy, Bicz Pustyni i od nowa | Ankhar | wszędzie | całe życie w ok. 11 s | Tak. Wytrzymywała pomyłki do 4 klatek | 7 ciosów, 23 obrażenia |
+| Lekki cios, ciężki cios, Bicz Pustyni i od nowa | Ankhar | wszędzie | całe życie w ok. 8 s | Tak. Wytrzymywała pomyłki do 4 klatek | 7 ciosów, 31 obrażeń |
+| Skok, unik do przodu w powietrzu, lekki cios i od nowa, co 27 klatek | wszyscy | wszędzie | całe życie w ok. 9 s | Raczej nie. Psuła ją pomyłka o 1 klatkę | 6 ciosów, 24–28 obrażeń |
+| To samo szybciej, co 22 klatki | wszyscy | wszędzie | ok. 55 przez 40 s, potem prawie nic | Bardzo trudno. Wytrzymywała pomyłkę o 1 klatkę, o 2 już zwykle nie | 7 ciosów, 27–31 obrażeń |
+
+**Dlaczego działały:** kolejny cios trafiał dokładnie w chwili, gdy rywal odzyskiwał kontrolę. Rywal nie zdążył nic zrobić, ale licznik ciosów zaczynał od nowa, więc obrażenia przestawały maleć. Wyjątkiem była ostatnia seria: tam licznik rósł, dlatego ciosy szybko słabły.
+
+**Co je naprawiło:** dwie zasady opisane w punkcie 3.3: combo nie zeruje się od razu, a długie coraz krócej ogłusza.
+
+Po naprawie program szukał od nowa (ok. 64 tysiące prób) i nie znalazł żadnej nieskończonej serii. Najmocniejsza znaleziona zabiera 68 ze 100 punktów życia.
+
+Szukanie było losowe, więc mogą istnieć serie, których nie znaleziono.
+
+---
+
+## 13. Pomysły na później
+
+Tego jeszcze nie ma w grze.
+
+### Drugi wariant mocy
+
+Każda moc miałaby dwa warianty, a gra losowałaby, który wyjdzie. Proponowane zasady:
+
+1. **Następny wariant widać z góry**, jako małą ikonę przy pasku mocy. Losowość zostaje, ale obaj gracze wiedzą, czego się spodziewać. Przy losowaniu w ciemno gracz przegrywałby przez pecha, a serii ciosów nie dałoby się powtórzyć.
+2. **Oba warianty mają tę samą rolę**, ten sam koszt i podobną siłę. Różnią się przebiegiem.
+3. **Najpierw tylko moc do przodu**, czyli 5 nowych ruchów zamiast 25. Jeśli się sprawdzi, dojdą następne.
+
+| Postać | Moc do przodu teraz | Drugi wariant |
+|---|---|---|
+| Vaelis | Szarża | **Skok Gromu:** przelatuje nad pociskami i spada z piorunem |
+| Nekros | Teleport | **Hak Kosy:** sunie nisko przy ziemi i podcina rywala |
+| Ankhar | Przejście pod piaskiem | **Szarża Skarabeuszy:** pędzi na fali piasku i wybija rywala w górę |
+| Kage | Iaido | **Taniec Cieni:** trzy szybkie doskoki, każdy z cięciem |
+| Morgrath | Ognista szarża | **Taran Pożogi:** wolniejszy, ale jeden cios go nie zatrzyma |
+
+Najpierw warto wyrównać siłę postaci (rozdział 12), bo nowe moce utrudnią balans.

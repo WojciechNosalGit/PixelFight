@@ -1,20 +1,23 @@
 'use strict';
 // ───────── Postać: stany, fizyka, rysowanie, SI ─────────
 const FREE = { move: 1, crouch: 1, block: 1 }, PINNED = { hit: 1, guard: 1, launched: 1 }; // PINNED = obrywa
+const START_POWER = 30; // moc na początku każdej rundy
+const COMBO_GAP = 10; // cios do tylu klatek po odzyskaniu kontroli nadal należy do tej samej serii
+const COMBO_FULL = 5; // tyle ciosów serii ogłusza w pełni, każdy następny coraz krócej
 const BREAK_COST = 40; // moc za wyrwanie się (blok + unik)
 class Fighter {
   constructor(side, char, alt, dev) {
     this.side = side; this.char = char; this.S = STYLES[char][alt]; this.info = CHARS[char]; this.dev = dev;
     this.name = dev === 'cpu' ? this.info.name + (alt ? ' II' : '') : Game.cfg.names[side]; // bot nazywa się jak jego postać
-    this.buf = new PartBuf(); this.wins = 0; this.power = 30; this.ai = dev === 'cpu' ? { t: 0, held: {} } : null;
+    this.buf = new PartBuf(); this.wins = 0; this.ai = dev === 'cpu' ? { t: 0, held: {} } : null;
     this.ghosts = []; this.pool = []; this.reset();
   }
   reset() {
     this.x = SW / 2 + (this.side ? 75 : -75); this.y = 0; this.vx = this.vy = 0; this.face = this.side ? -1 : 1;
-    this.hp = this.hpLag = 100; this.guard = 100; this.st = 'move'; this.t = 0; this.pose = { ...POSE.intro }; this.J = solve(this.pose);
+    this.hp = this.hpLag = 100; this.guard = 100; this.power = START_POWER; this.full = false; this.st = 'move'; this.t = 0; this.pose = { ...POSE.intro }; this.J = solve(this.pose);
     this.mv = null; this.mn = ''; this.inv = 0; this.combo = 0; this.comboT = 0; this.juggle = 0; this.walk = 0; this.flash = 0; this.blockT = 99;
     this.held = {}; this.prev = {}; this.press = {}; this.trail = []; this.vis = true; this.tint = null; this.tintK = 0; this.slice = null; this.airDash = 0; this.grav = 1;
-    this.mc = 0; this.mcT = 0; this.gc = 0; this.gcT = 0; this.blade = 0; this.bladeT = 0; this.aura = 0; this.hot = false; this.lock = false; this.doomed = false; this.cried = this.dead = this.freeze = this.fix = this.noSword = false; this.rushT = 0; this.bounced = 0; this.lowT = 0; this.flashC = null; this.sink = false; this.ghost = 0; this.ghosts.length = 0; this.shakeX = 0; this.shoved = false; this.brk = 0;
+    this.mc = 0; this.mcT = 0; this.gc = 0; this.gcT = 0; this.blade = 0; this.bladeT = 0; this.aura = 0; this.hot = false; this.lock = false; this.doomed = false; this.cried = this.dead = this.freeze = this.fix = this.noSword = false; this.rushT = 0; this.bounced = 0; this.lowT = 0; this.flashC = null; this.sink = false; this.ghost = 0; this.ghosts.length = 0; this.shakeX = 0; this.shoved = false; this.brk = 0; this.freeT = 99;
     const mk = (n, p) => Array.from({ length: n }, (_, i) => ({ x: this.x - this.face * (6 + i * p), y: GROUND - 38 + i, vx: 0, vy: 0 }));
     this.cape = mk(8, 5.4); this.plume = this.char === 'vaelis' ? mk(7, 4) : null;
   }
@@ -88,6 +91,7 @@ class Fighter {
     if (this.brk > 0) { this.brk--; if (this.power >= BREAK_COST && (PINNED[this.st] || FREE[this.st] || this.st === 'air' || this.st === 'dash')) this.breakOut(); }
     this.t += dt; this.inv -= dt; this.flash -= dt; this.ghost -= dt; if (this.lowT > 0) this.lowT--;
     const h = this.held, o = this.opp, g = this.grounded; let tgt = null, sp = .72;
+    this.freeT = this.st === 'hit' || this.st === 'launched' ? 0 : this.freeT + dt; // ile klatek temu odzyskał kontrolę
     if (this.comboT > 0 && (this.comboT -= dt) <= 0) this.combo = 0;
     if (Game.phase === 'fight') this.power = min(100, this.power + .045 * MAGIC[this.info.stat[2]] * dt); const full = this.power >= 100; if (full && !this.full) Snd.play('ready', this.char); this.full = full;
     if (this.st !== 'block' && this.st !== 'stun') this.guard = min(100, this.guard + .28 * dt);
@@ -291,7 +295,7 @@ class Fighter {
     const a = this.ai, o = this.opp, L = Game.demo ? 1 : Game.cfg.lvl[this.side], d = abs(o.x - this.x), fw = o.x > this.x ? 'r' : 'l', bk = fw === 'r' ? 'l' : 'r', out = {};
     if (Game.phase === 'finish') { if (!this.doomed) { a.f = (a.f || 0) + 1; if (a.f > 70) { a.f = 0; return chance(.5) ? { S: 1 } : { H: 1 }; } } return {}; }
     if (!PINNED[this.st]) a.esc = 0; else if (!a.esc && this.power >= BREAK_COST && this.power < 100 && o.combo >= 2 && (this.x < 90 || this.x > SW - 90)) { a.esc = 1; if (chance([.1, .25, .45][L])) return { B: 1, D: 1 }; } // bot w rogu
-    const threat = (o.st === 'attack' && d < 88 && o.t < (o.mv.hits ? o.mv.hits[0].e : 20)) || Game.shots.some(s => s.own !== this && abs(s.x - this.x) < 60 && (s.bomb ? s.land : (s.vx > 0) === (this.x > s.x)));
+    const threat = (o.st === 'attack' && d < 88 && o.t < (o.mv.hits ? o.mv.hits[0].e : 20)) || Game.shots.some(s => s.own !== this && abs(s.x - this.x) < (s.bomb ? Game.bomb.r + 14 : 60) && (s.bomb ? s.land : (s.vx > 0) === (this.x > s.x)));
     if (threat && !a.seen) { a.seen = 1; if (chance([.22, .5, .78][L])) { a.held = chance(.85) ? { B: 1 } : { D: 1, [bk]: 1 }; a.t = irnd(12, 26); a.w = [9, 4, 1][L]; } } if (!threat) a.seen = 0;
     if (a.w > 0) { a.w--; return {}; }
     if (a.q) { if (--a.qt <= 0) { if (a.q.length) { a.cur = a.q.shift(); a.qt = a.cur.n || 7; a.hold = 4; } else a.q = null; } if (a.q) return a.hold-- > 0 ? a.cur : {}; }
