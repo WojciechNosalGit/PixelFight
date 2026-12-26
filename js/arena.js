@@ -31,7 +31,7 @@ const Arena = {
     const T = Game.time, tu = Touch.ui, c = Game.cfg, A = this.sel === this.any ? null : ARENAS[this.sel], two = !Net.on && !c.dev.includes('cpu'), n = this.any + 1, N = 5; this.from = clamp(this.from, max(0, this.sel - N + 1), min(this.sel, max(0, n - N))); this.boxes = [];
     text(L, 'WYBIERZ ARENĘ', 192, 5, GOLD.slice(0, 3), 1, .5); text(L, A ? A.name : 'LOSOWA', 192, 16, [WHITE, GOLD[0], GOLD[1], GOLD[2]], 2, .5);
     const info = this.done ? 'CZEKAM NA RYWALA' + '.'.repeat(1 + floor(T / 25) % 3) : two ? 'WYBIERA ' + c.names[0] : Net.on && this.their ? 'RYWAL JUŻ WYBRAŁ' : ''; if (info) text(L, info, 192, 37, this.done ? GOLD[1] : WHITE, 1, .5);
-    if (!tu) text(L, this.done ? 'ESC / B = ZMIEŃ ARENĘ' : '← → WYBÓR  ENTER / A = OK  ESC / B = WRÓĆ', 192, info ? 48 : 37, GREY, 1, .5);
+    if (!tu) text(L, this.done ? 'ESC / B = ZMIEŃ ARENĘ' : '← → WYBÓR  ENTER / A = OK  ESC / B = WRÓĆ', 192, info ? 48 : 37, col('#c4c0dc'), 1, .5);
     L.rect(0, 166, W, 50, BLACK); L.rect(0, 167, W, 1, GOLD[2]); L.rect(0, 168, W, 48, DARK);
     for (let i = this.from; i < min(n, this.from + N); i++) { // widać pięć kafelków, reszta się przewija
       const w = 70, h = 46, x = 7 + (i - this.from) * 75, y = 169, on = i === this.sel, ok = this.can(i), q = i === this.any ? null : this.thumbs[i], f = on ? (floor(T / 14) & 1 ? GOLD[0] : GOLD[1]) : col('#3a3560');

@@ -668,6 +668,8 @@ Fala po ziemi i szybka scena w ruchu, 31,8 obrażeń.
 | Sceny superataku 3                                                          | `js/ults3.js`   | np. `+vaelis3`; rysunki (koń, pięść, Anubis, lis, feniks) w `Object.assign(Big`                                                   |
 | Losowanie superataku                                                        | `js/game.js`    | `ultDraw(`                                                                                                                              |
 | Kolory, hełm, broń, zbroję                                               | `js/knight.js`  | `STYLES`, `HELM`, `drawSword`, `drawKnight`                                                                                       |
+| Wygląd aren (kolory, tło, cząsteczki) | `js/arenas/*.js` | nazwa areny, np. `wisnie.js`; wspólne narzędzia w `js/stage.js` |
+| Ekran wyboru areny | `js/arena.js` | `const Arena` |
 | Efekty: iskry, ogień, piasek, kolory energii                               | `js/fx.js`      | `const EN`, `const Fx`                                                                                                                |
 | Przypisanie i głośność dźwięków                                      | `js/sounds.js`  | `const SOUNDS`                                                                                                                          |
 | Sterowanie dotykowe: układ, wielkość i czułość gałki | `js/touch.js` | `layout(`, `R:`, `DEAD:` |
@@ -800,6 +802,29 @@ Zdarzenia ogólne `swing` i `swing2` (bez postaci) to tylko zapas dla postaci be
 
 Ekran wyboru sam ustawia portrety na środku.
 
+### Jak dodać nową arenę
+
+1. Nowy plik w `js/arenas`, najłatwiej jako kopia istniejącego, z wpisem `ARENAS.push({ … })` na końcu.
+2. Jedna linijka `<script>` w `index.html`, obok pozostałych aren. Kolejność linijek to kolejność na ekranie wyboru.
+
+Miniatura i opcja LOSOWA działają same. Na ekranie widać pięć kafelków, a przy większej liczbie aren lista się przewija.
+
+| Pole          | Co to jest                                                                                       |
+| ------------- | ------------------------------------------------------------------------------------------------ |
+| `name`        | Pełna nazwa na ekranie wyboru                                                                    |
+| `short`       | Podpis pod miniaturą, do 11 znaków                                                               |
+| `themes`      | Trzy zestawy kolorów: runda 1, 2 i 3 (dalej od początku)                                         |
+| `build(T)`    | Rysuje warstwy tła, od nieba do posadzki. Bez tego pola arena ma napis „WKRÓTCE” i nie da się jej wybrać |
+| `tick(T, dt)` | Cząsteczki w powietrzu: płatki, iskry, piasek                                                    |
+| `live`        | Opcjonalnie: ruchome tło rysowane w każdej klatce, np. lampiony albo lawa                        |
+
+Zasady:
+
+- **Tarcza na niebie** (księżyc, słońce, zaćmienie) musi być w miejscu `ECL`, bo rozpala ją finisher Morgratha Gniew Zaćmienia.
+- **Tylko kostka wyglądu** (`rnd`, `chance`), nigdy `Dice`. Arena nie może wpływać na walkę, bo online każdy gracz może mieć inną.
+- **Rysunek szerszy niż arena**: posadzka i mur muszą sięgać o 200 pikseli (`EDGE`) poza oba końce, bo tam zagląda kamera w scenkach.
+- **Tło ciemniejsze od postaci**, żeby walka była czytelna.
+
 ---
 
 ## 11. Rzeczy, o których warto wiedzieć
@@ -820,6 +845,18 @@ Przez sieć idą tylko przyciski, a walkę liczy każdy komputer sam (`js/net.js
 - **Opóźnienie**: przycisk działa po kilku klatkach (2 do 9, zależnie od połączenia), po równo u obu graczy. Gdy przyciski rywala nie dotrą na czas, gra na chwilę staje.
 - **Kontrola zgodności**: co pół sekundy obie gry porównują skrót stanu walki. Gdy się różni, obaj gracze wracają do wyboru postaci.
 - **Wersja gry**: obaj muszą mieć ten sam kod walki. Po każdej zmianie ciosów lub postaci trzeba odświeżyć stronę u obu graczy.
+- **Arena**: każdy gracz wybiera swoją i tylko on ją widzi. Walka rusza, gdy wybiorą obaj.
+
+### Areny
+
+Arenę wybiera się po wyborze postaci. Na jednym komputerze wybiera gracz 1, a rewanż zostaje na tej samej arenie. Areny różnią się tylko wyglądem: wielkość i zasady są wszędzie takie same.
+
+| Arena            | Plik                     | Runda 1           | Runda 2         | Runda 3           | Co się rusza                                  |
+| ---------------- | ------------------------ | ----------------- | --------------- | ----------------- | --------------------------------------------- |
+| Miasto Zaćmienia | `js/arenas/miasto.js`    | Zmierzch          | Noc z deszczem  | Krwawe zaćmienie  | Pochodnie, iskry, deszcz i błyskawice         |
+| Świątynia Wiśni  | `js/arenas/wisnie.js`    | Różowy świt       | Błękitna noc    | Czerwony księżyc  | Płatki, świetliki, kołyszące się lampiony     |
+| Grobowiec Słońca | `js/arenas/grobowiec.js` | Złote popołudnie  | Turkusowa noc   | Burza piaskowa    | Ogień w misach, piasek na wietrze             |
+| Serce Wulkanu    | `js/arenas/wulkan.js`    | Żar               | Popiół i dym    | Erupcja           | Lawospady, iskry, popiół, wybuchy krateru     |
 
 ### Obecny stan
 
