@@ -7,7 +7,7 @@ vctx.imageSmoothingEnabled = false;
 const GOLD = EN.gold, GREY = col('#8a86a8'), DARK = col('#14122a'), RED = col('#ff5040');
 
 const Game = {
-  mode: 'menu', demo: true, cfg: { dev: ['kbA', 'cpu'], ch: ['vaelis', 'morgrath'], need: 2, lvl: [1, 1], names: ['GRACZ 1', 'GRACZ 2'] }, f: [], shots: [], zones: [], tweens: [], time: 0, ts: 1, tsT: 0, stop: 0,
+  mode: 'menu', demo: true, cfg: { dev: [Touch.on ? 'touch' : 'kbA', 'cpu'], ch: ['vaelis', 'morgrath'], need: 2, lvl: [1, 1], names: ['GRACZ 1', 'GRACZ 2'] }, f: [], shots: [], zones: [], tweens: [], time: 0, ts: 1, tsT: 0, stop: 0,
   phase: 'intro', pt: 0, round: 1, clock: 90, cine: null, wait: 0, hook: null, paint: null, ink: null, dim: 0, dimT: 0, bars: 0, barK: 0, hudK: 1, hudT: 1, fl: 0, flc: '#fff', shk: 0, msg: null, sub: '', sel: 0,
 
   // ── pomocnicze ──
@@ -250,7 +250,7 @@ const Game = {
     if (this.fl > .02 && !this.ink) { s.globalAlpha = min(1, this.fl) * (this.mode === 'menu' ? .4 : .85); s.fillStyle = this.flc; s.fillRect(0, 0, 1920, 1080); s.globalAlpha = 1; }
     if (this.barK > .01) { s.fillStyle = '#000'; const h = floor(this.barK * 16) * SCALE; s.fillRect(0, 0, 1920, h); s.fillRect(0, 1080 - h, 1920, h); }
     if (this.mode === 'menu' || this.mode === 'help' || this.mode === 'settings' || this.mode === 'pause' || this.mode === 'confirm') { s.fillStyle = this.mode === 'menu' ? 'rgba(6,5,20,.58)' : 'rgba(6,5,20,.84)'; s.fillRect(0, 0, 1920, 1080); }
-    hud.clear(); this.drawHud(hud); if (this.padMsg > 0 && this.mode !== 'help') text(hud, 'PAD ' + (this.padN + 1) + ' PODŁĄCZONY!', 192, 128, LVCOL[0], 1, .5); hud.flush(); s.imageSmoothingEnabled = false; s.drawImage(hud.cv, 0, 0, 1920, 1080);
+    hud.clear(); this.drawHud(hud); if (this.padMsg > 0 && this.mode !== 'help') text(hud, 'PAD ' + (this.padN + 1) + ' PODŁĄCZONY!', 192, 128, LVCOL[0], 1, .5); hud.flush(); s.imageSmoothingEnabled = false; s.drawImage(hud.cv, 0, 0, 1920, 1080); Touch.draw();
   },
   drawWorld(F, B) {
     for (const s of this.shots) {
@@ -310,8 +310,8 @@ const Game = {
         const hm = f.S.map.map; for (let v = 0; v < hm.length; v++) for (let u = 0; u < hm[0].length; u++) { const p = f.S.pal[hm[v][u]]; if (p) L.put(R ? W - 14 - (u - 11) - 1 : 14 + u - 11, y - 2 + v, p); }
         text(L, f.name, X(bx, 0), y + 14, WHITE, 1, R); for (let i = 0; i < this.need; i++) { const gx = X(bx + bw - 8 - i * 9, 7) + 3, gy = y + 22; L.poly([[gx - 4, gy], [gx, gy - 4], [gx + 4, gy], [gx, gy + 4]], BLACK); L.poly([[gx - 3, gy], [gx, gy - 3], [gx + 3, gy], [gx, gy + 3]], i < f.wins ? GOLD[1] : col('#3a3658')); }
         // moc
-        const py = 203 + low, full = f.power >= 100; for (let i = 0; i < 5; i++) { const x = X(10 + i * 23, 21), v = clamp((f.power - i * 20) / 20, 0, 1); L.rect(x - 1, py - 1, 23, 8, BLACK); L.rect(x, py, 21, 6, DARK); const w = round(21 * v); const cc = full ? c[floor(T / 5 + i) % 3] : v >= 1 ? c[2] : c[3]; if (w) { L.rect(R ? x + 21 - w : x, py, w, 6, cc); L.rect(R ? x + 21 - w : x, py + 1, w, 1, c[v >= 1 ? 0 : 2]); } }
-        if (full && floor(T / 12) & 1) text(L, 'SUPERATAK GOTOWY!', X(10, 0), py - 11, [c[0], c[1], c[2]], 1, R); else if (f.lowT > 0) text(L, 'BRAK MOCY', X(10, 0), py - 11, RED, 1, R);
+        const tc = Touch.ui, py = tc ? 38 + oy : 203 + low, my = tc ? py + 10 : py - 11, full = f.power >= 100; /* przy dotyku na dole są kciuki, więc moc jest pod życiem */ for (let i = 0; i < 5; i++) { const x = X(10 + i * 23, 21), v = clamp((f.power - i * 20) / 20, 0, 1); L.rect(x - 1, py - 1, 23, 8, BLACK); L.rect(x, py, 21, 6, DARK); const w = round(21 * v); const cc = full ? c[floor(T / 5 + i) % 3] : v >= 1 ? c[2] : c[3]; if (w) { L.rect(R ? x + 21 - w : x, py, w, 6, cc); L.rect(R ? x + 21 - w : x, py + 1, w, 1, c[v >= 1 ? 0 : 2]); } }
+        if (full && floor(T / 12) & 1 && !(tc && f.combo > 1)) text(L, 'SUPERATAK GOTOWY!', X(10, 0), my, [c[0], c[1], c[2]], 1, R); else if (f.lowT > 0) text(L, 'BRAK MOCY', X(10, 0), my, RED, 1, R);
         if (f.combo > 1 && f.comboT > 0) { const p = f.comboT > 88 ? 3 : 2; text(L, f.combo, X(14, 0), 50, [c[0], c[1], c[2]], p + 1, R); text(L, f.combo < 5 ? 'CIOSY' : 'CIOSÓW', X(16 + String(f.combo).length * 6 * (p + 1), 0), 62, WHITE, 1, R); text(L, 'OBRAŻENIA ' + round(f.comboDmg), X(14, 0), 78, GREY, 1, R); }
       }
       L.disc(192, 18 + oy, 16, BLACK); L.disc(192, 18 + oy, 15, GOLD[2]); L.disc(192, 18 + oy, 13, DARK); const s = String(Math.ceil(this.clock)).padStart(2, '0'); text(L, s, 193, 11 + oy, this.clock < 11 ? RED : WHITE, 2, .5);
@@ -324,7 +324,7 @@ const Game = {
       const g = this.msg, p = g.t < 7 ? 1 : 0, sc = g.sc + p; if (!(g.t > g.life - 10 && g.t & 2)) { text(L, g.s, 192, g.y - p * 3, [g.c[0], g.c[1], g.c[1], g.c[2], g.c[2], g.c[3]], sc, .5); if (this.sub) text(L, this.sub, 192, g.y + sc * 7 + 6, WHITE, 1, .5); }
     }
     if (m === 'pause') { text(L, 'PAUZA', 192, 46, GOLD.slice(0, 4), 5, .5); if (this.f.some(f => f.dev.startsWith('pad') && !Pads.get(+f.dev[3]))) text(L, 'PAD ODŁĄCZONY - WŁĄCZ GO I NACIŚNIJ PRZYCISK', 192, 32, RED, 1, .5); this.drawItems(L, 104); }
-    if (m === 'over' && this.pt > 20) { const w = this.winner; text(L, w.name, 192, 10, w.S.en.slice(0, 4), 4, .5); text(L, 'ZWYCIĘZCA MECZU', 192, 44, WHITE, 2, .5); if (this.pt > 50) this.drawItems(L, 168); }
+    if (m === 'over' && this.pt > 20) { const w = this.winner; text(L, w.name, 192, 10, w.S.en.slice(0, 4), 4, .5); text(L, 'ZWYCIĘZCA MECZU', 192, 44, WHITE, 2, .5); if (this.pt > 50) this.drawItems(L, Touch.on ? 176 : 168); }
   },
 
   // ── menu ──
@@ -339,37 +339,40 @@ const Game = {
     if (this.mode === 'menu') return [
       { s: 'ROZPOCZNIJ WALKĘ', go: src => Sel.open(src) },
       { s: 'USTAWIENIA', go: () => this.settings('menu') },
-      { s: 'STEROWANIE I CIOSY', go: src => Help.open('menu', src) }, { s: 'PEŁNY EKRAN', go: () => fullscreen() }];
+      { s: 'STEROWANIE', go: src => Help.open('menu', src) }, { s: 'PEŁNY EKRAN', go: () => fullscreen() }];
     if (this.mode === 'settings') return [...this.sound(), ...(this.back === 'menu' ? [{ s: 'WYGRANE RUNDY', v: String(c.need), ch: d => { c.need = (c.need - 1 + d + 3) % 3 + 1; Snd.save(); } }] : []), { s: 'WRÓĆ', go: () => this.leave() }];
-    if (this.mode === 'pause') return [{ s: 'WRÓĆ DO WALKI', go: () => this.resume() }, { s: 'STEROWANIE I CIOSY', go: src => Help.open('pause', src) }, { s: 'USTAWIENIA', go: () => this.settings('pause') }, { s: 'PEŁNY EKRAN', go: () => fullscreen() }, { s: 'WYBÓR POSTACI', go: () => this.ask('WRÓCISZ DO WYBORU POSTACI', () => Sel.open()) }, { s: 'ZAKOŃCZ MECZ', go: () => this.ask('WRÓCISZ DO MENU GŁÓWNEGO', () => { this.sel = 0; this.newMatch(true); }) }];
+    if (this.mode === 'pause') return [{ s: 'WRÓĆ DO WALKI', go: () => this.resume() }, { s: 'STEROWANIE', go: src => Help.open('pause', src) }, { s: 'USTAWIENIA', go: () => this.settings('pause') }, { s: 'PEŁNY EKRAN', go: () => fullscreen() }, { s: 'WYBÓR POSTACI', go: () => this.ask('WRÓCISZ DO WYBORU POSTACI', () => Sel.open()) }, { s: 'ZAKOŃCZ MECZ', go: () => this.ask('WRÓCISZ DO MENU GŁÓWNEGO', () => { this.sel = 0; this.newMatch(true); }) }];
     if (this.mode === 'confirm') return [{ s: 'TAK', go: () => this.askYes() }, { s: 'NIE', go: () => this.unask() }];
     if (this.mode === 'over') return this.pt < 50 ? [] : [{ s: 'REWANŻ', go: () => this.newMatch(false) }, { s: 'WYBÓR POSTACI', go: () => Sel.open() }, { s: 'MENU', go: () => { this.sel = 0; this.newMatch(true); } }]; return [];
   },
-  drawItems(L, y0, dy = 13) { this.rows = []; this.items().forEach((it, i) => { const y = y0 + i * dy, on = i === this.sel, str = it.v === undefined ? it.s : it.s + '  ← ' + it.v + ' →'; this.rows.push([y - 3, y + dy - 3]); if (on) { const w = textW(str) / 2 + 12 + sin(this.time * .15) * 2; text(L, '>', 192 - w, y, GOLD[2], 1, .5); text(L, '<', 192 + w, y, GOLD[2], 1, .5); } text(L, str, 192, y, on ? [GOLD[0], GOLD[1], GOLD[2]] : GREY, 1, .5); }); },
+  // na telefonie: siatka dużych przycisków (pauza 2 kolumny, koniec meczu 3)
+  tiles(L, y0, n, w, h, from = 0) { const it = this.items(); for (let i = from; i < it.length; i++) { const k = i - from, x = 192 - (n * (w + 6) - 6) / 2 + (k % n) * (w + 6), y = y0 + floor(k / n) * (h + 6); this.rows.push([y, y + h, x, x + w]); Touch.button(L, it[i].s, x, y, w, h, i === this.sel); } },
+  drawItems(L, y0, dy = 13) { this.rows = []; if (Touch.on) return this.mode === 'pause' ? this.tiles(L, 92, 2, 150, 30) : this.tiles(L, y0, 3, 112, 30); this.items().forEach((it, i) => { const y = y0 + i * dy, on = i === this.sel, str = it.v === undefined ? it.s : it.s + '  ← ' + it.v + ' →'; this.rows.push([y - 3, y + dy - 3]); if (on) { const w = textW(str) / 2 + 12 + sin(this.time * .15) * 2; text(L, '>', 192 - w, y, GOLD[2], 1, .5); text(L, '<', 192 + w, y, GOLD[2], 1, .5); } text(L, str, 192, y, on ? [GOLD[0], GOLD[1], GOLD[2]] : GREY, 1, .5); }); },
   drawMenu(L) {
     const T = this.time, c1 = EN.blue, c2 = EN.fire; text(L, 'PIXEL', 184, 16, [c1[0], c1[1], c1[1], c1[2], c1[2], c1[3]], 6, 1); text(L, 'FIGHT', 200, 16, [c2[0], c2[1], c2[1], c2[2], c2[2], c2[3]], 6, 0);
     L.poly([[191, 8], [194, 14], [194, 52], [192, 62], [190, 52], [190, 14]], c1[0]); L.rect(185, 16, 14, 2, GOLD[1]); this.rows = [];
-    this.items().forEach((it, i) => {
+    if (Touch.on) { const on = !this.sel; L.rect(76, 82, 232, 38, BLACK); L.rect(77, 83, 230, 36, on ? GOLD[2] : col('#3a3560')); L.rect(78, 84, 228, 34, on ? col('#5a1c30') : DARK); text(L, this.items()[0].s, 193, 94, on ? (floor(T / 14) & 1 ? EN.fire.slice(0, 3) : GOLD.slice(0, 3)) : GREY, 2, .5); this.rows.push([82, 120, 76, 308]); this.tiles(L, 130, 3, 116, 32, 1); }
+    else this.items().forEach((it, i) => {
       const big = i < 1, y = big ? 88 : 126 + (i - 1) * 16, on = i === this.sel; this.rows.push(big ? [y - 5, y + 19] : [y - 3, y + 11]);
       if (big) { L.rect(86, y - 5, 212, 23, BLACK); L.rect(87, y - 4, 210, 21, on ? GOLD[2] : col('#3a3560')); L.rect(88, y - 3, 208, 19, on ? col('#5a1c30') : DARK); text(L, it.s, 193, y, on ? (floor(T / 14) & 1 ? EN.fire.slice(0, 3) : GOLD.slice(0, 3)) : GREY, 2, .5); return; }
       if (on) L.rect(100, y - 3, 184, 12, col('#2c2658')); if (it.v !== undefined) { text(L, it.s, 108, y, on ? GOLD[1] : GREY); text(L, '← ' + it.v + ' →', 276, y, on ? WHITE : col('#b8b4d0'), 1, 1); } else text(L, it.s, 192, y, on ? GOLD[1] : GREY, 1, .5);
     });
-    if (Snd.blocked && Snd.music) text(L, 'NACIŚNIJ COKOLWIEK, ABY WŁĄCZYĆ DŹWIĘK', 192, 178, floor(T / 30) & 1 ? WHITE : GREY, 1, .5);
+    if (Snd.blocked && Snd.music) text(L, Touch.on ? 'DOTKNIJ EKRANU, ABY WŁĄCZYĆ DŹWIĘK' : 'NACIŚNIJ COKOLWIEK, ABY WŁĄCZYĆ DŹWIĘK', 192, 178, floor(T / 30) & 1 ? WHITE : GREY, 1, .5);
     const pc = Pads.count(); text(L, pc ? (pc > 1 ? 'WYKRYTO 2 PADY' : 'PAD WYKRYTY') : 'MASZ PADA? NACIŚNIJ NA NIM DOWOLNY PRZYCISK', 192, 191, pc ? LVCOL[0] : floor(T / 30) & 1 ? GOLD[1] : GOLD[2], 1, .5);
-    text(L, '↑↓ WYBÓR  ←→ ZMIANA  ENTER / A = OK', 192, 205, col('#6f6a90'), 1, .5);
+    if (!Touch.on) text(L, '↑↓ WYBÓR  ←→ ZMIANA  ENTER / A = OK', 192, 205, col('#6f6a90'), 1, .5);
   },
   drawConfirm(L) {
     L.rect(66, 46, 252, 118, BLACK); L.rect(67, 47, 250, 116, GOLD[2]); L.rect(68, 48, 248, 114, DARK); text(L, 'OPUŚCIĆ WALKĘ?', 192, 60, GOLD.slice(0, 3), 2, .5); text(L, 'WYNIK MECZU PRZEPADNIE', 192, 83, WHITE, 1, .5); text(L, this.askInfo, 192, 95, GREY, 1, .5); this.rows = [];
     this.items().forEach((it, i) => { const w = 100, h = 36, x = i ? 204 : 80, y = 115, on = i === this.sel; this.rows.push([y, y + h, x, x + w]); L.rect(x, y, w, h, BLACK); L.rect(x + 1, y + 1, w - 2, h - 2, on ? GOLD[2] : col('#3a3560')); L.rect(x + 2, y + 2, w - 4, h - 4, on ? col('#5a1c30') : col('#221e40')); text(L, it.s, x + w / 2, y + 11, on ? GOLD.slice(0, 3) : GREY, 2, .5); }); // duże przyciski obok siebie, żeby dało się trafić palcem
-    text(L, '← → WYBÓR  ENTER / A = OK  ESC / B = WRÓĆ', 192, 205, col('#6f6a90'), 1, .5);
+    if (!Touch.on) text(L, '← → WYBÓR  ENTER / A = OK  ESC / B = WRÓĆ', 192, 205, col('#6f6a90'), 1, .5);
   },
   drawSettings(L) {
-    const it = this.items(), h = it.length * 17 + 14, y0 = 52; text(L, 'USTAWIENIA', 192, 20, GOLD.slice(0, 4), 3, .5); L.rect(60, y0, 264, h, BLACK); L.rect(61, y0 + 1, 262, h - 2, GOLD[2]); L.rect(62, y0 + 2, 260, h - 4, DARK); this.rows = [];
+    const it = this.items(), dy = Touch.on ? 32 : 17, h = it.length * dy + 14, y0 = 52; text(L, 'USTAWIENIA', 192, 20, GOLD.slice(0, 4), 3, .5); L.rect(60, y0, 264, h, BLACK); L.rect(61, y0 + 1, 262, h - 2, GOLD[2]); L.rect(62, y0 + 2, 260, h - 4, DARK); this.rows = [];
     it.forEach((q, i) => {
-      const y = y0 + 11 + i * 17, on = i === this.sel, c = on ? GOLD[1] : GREY; this.rows.push([y - 5, y + 12]); if (on) L.rect(64, y - 4, 256, 15, col('#2f2960')); if (q.v === undefined) { text(L, q.s, 192, y, c, 1, .5); return; }
-      text(L, q.s, 72, y, c); text(L, '← ' + q.v + ' →', 312, y, on ? WHITE : col('#b8b4d0'), 1, 1); if (q.n !== undefined) for (let k = 0; k < 10; k++) L.rect(190 + k * 6, y, 5, 7, k < q.n ? (on ? GOLD[1] : GOLD[2]) : col('#35305a'));
+      const y = y0 + (Touch.on ? 18 : 11) + i * dy, on = i === this.sel, c = on ? GOLD[1] : GREY, e = Touch.on ? 7 : 0; this.rows.push([y - 5 - e, y + 12 + e]); if (on) L.rect(64, y - 4 - e, 256, 15 + e * 2, col('#2f2960')); if (q.v === undefined) { text(L, q.s, 192, y, c, 1, .5); return; }
+      text(L, q.s, 72, y, c); if (Touch.on) { for (const [s, x] of [['-', 236], ['+', 290]]) Touch.button(L, s, x, y - 9, 26, 25, false); text(L, q.v, 276, y, on ? WHITE : col('#b8b4d0'), 1, .5); if (q.n !== undefined) for (let k = 0; k < 10; k++) L.rect(166 + k * 6, y, 5, 7, k < q.n ? GOLD[2] : col('#35305a')); return; } text(L, '← ' + q.v + ' →', 312, y, on ? WHITE : col('#b8b4d0'), 1, 1); if (q.n !== undefined) for (let k = 0; k < 10; k++) L.rect(190 + k * 6, y, 5, 7, k < q.n ? (on ? GOLD[1] : GOLD[2]) : col('#35305a'));
     });
-    text(L, '↑↓ WYBÓR  ←→ ZMIANA  ESC / B = WRÓĆ', 192, 205, col('#6f6a90'), 1, .5);
+    if (!Touch.on) text(L, '↑↓ WYBÓR  ←→ ZMIANA  ESC / B = WRÓĆ', 192, 205, col('#6f6a90'), 1, .5);
   },
   menuTick(I) {
     const it = this.items(), n = it.length; if (this.mode === 'help') return Help.tick(I); if (!n) return; this.sel = min(this.sel, n - 1);
@@ -377,13 +380,14 @@ const Game = {
     const q = it[this.sel]; if (q.ch && (I.l || I.r || I.ok)) { q.ch(I.l ? -1 : 1); } else if (q.go && I.ok) { q.go(I.src); Snd.play('ok', '', 1); } else if (I.back && this.mode === 'settings') this.leave(); else if (I.back && this.mode === 'confirm') { this.unask(); Snd.play('ok', '', 1); } else if (I.back && this.mode === 'pause') this.resume();
   },
   // pierwszy przycisk naciśnięty na nowym padzie
-  padJoined(n) { const c = this.cfg; this.padMsg = 200; this.padN = n; Snd.play('ok'); if (this.mode === 'menu' && !c.touched) c.dev = Pads.count() > 1 ? ['pad0', 'pad1'] : ['pad' + n, 'kbA']; },
+  padJoined(n) { const c = this.cfg; this.padMsg = 200; this.padN = n; Snd.play('ok'); if (Touch.on) return; /* pada przejmuje Touch.tick */ if (this.mode === 'menu' && !c.touched) c.dev = Pads.count() > 1 ? ['pad0', 'pad1'] : ['pad' + n, 'kbA']; },
   tick() {
-    Pads.scan(); if (Snd.blocked && Pads.any()) Snd.init(); if (this.padMsg > 0) this.padMsg--; const I = MenuIn.read();
+    Pads.scan(); Touch.tick(); if (Snd.blocked && Pads.any()) Snd.init(); if (this.padMsg > 0) this.padMsg--; const I = MenuIn.read();
+    if (Touch.upright && this.mode !== 'fight') { Keys.hit.clear(); return; } // telefon w pionie: czekamy na obrót
     if (this.mode === 'fight') { if (I.start) this.pause(); else { for (const f of this.f) if (f.dev.startsWith('pad') && !Pads.get(+f.dev[3])) this.pause(); } }
     else if (this.mode === 'select') Sel.tick(); else this.menuTick(I);
     const act = this.mode === 'fight' || this.mode === 'over' || this.mode === 'select' || (this.demo && (this.mode === 'menu' || this.mode === 'help' || this.mode === 'settings')); if (act) this.fightTick(); else this.time++;
-    Keys.hit.clear();
+    Keys.hit.clear(); Touch.hit.clear();
   }
 };
 const JOBS = [], setTick = (n, f) => JOBS.push({ n, f }), sign = Math.sign;
@@ -393,10 +397,11 @@ function fullscreen() { document.fullscreenElement ? document.exitFullscreen() :
 // Mysz w menu
 const mrow = e => { const r = screen_.getBoundingClientRect(), y = (e.clientY - r.top) / r.height * H, x = (e.clientX - r.left) / r.width * W; return (Game.rows || []).findIndex(q => y >= q[0] && y < q[1] && (q.length < 3 || x >= q[2] && x < q[3])); };
 screen_.addEventListener('mousemove', e => { if (Game.mode === 'select') return Sel.hover(e); if (Game.mode !== 'fight' && Game.mode !== 'help') { const i = mrow(e); if (i >= 0) Game.sel = i; } });
-screen_.addEventListener('click', e => { Snd.init(); if (Game.mode === 'fight') return; if (Game.mode === 'select') return Sel.click(e); const r = screen_.getBoundingClientRect(), left = (e.clientX - r.left) / r.width < .5; if (Game.mode === 'help') return Help.click(e); const i = mrow(e); if (i >= 0) { Game.sel = i; const q = Game.items()[i]; Game.menuTick(q && q.ch && left ? { l: 1 } : { ok: 1 }); } });
+screen_.addEventListener('click', e => { Snd.init(); if (Game.mode === 'fight' || (Touch.on && (!Touch.tap || Touch.upright))) return; if (Game.mode === 'select') return Sel.click(e); const r = screen_.getBoundingClientRect(), left = (e.clientX - r.left) / r.width < (Touch.on ? .74 : .5); if (Game.mode === 'help') return Help.click(e); const i = mrow(e); if (i >= 0) { Game.sel = i; const q = Game.items()[i]; Game.menuTick(q && q.ch && left ? { l: 1 } : { ok: 1 }); } });
 
 try { const n = JSON.parse(localStorage.getItem('pixelfight-nazwy')); if (Array.isArray(n)) n.slice(0, 2).forEach((s, i) => { if (typeof s === 'string' && s.trim()) Game.cfg.names[i] = s.slice(0, 10); }); } catch (e) { }
 Snd.load(); Game.newMatch(true); Snd.init(); // zagra od razu, jeśli przeglądarka pozwala
+Touch.init();
 let last = 0, acc = 0;
 function frame(t) {
   requestAnimationFrame(frame); const d = min(100, t - last); last = t; acc += d; let n = 0;

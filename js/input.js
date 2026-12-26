@@ -54,6 +54,7 @@ const Pads = {
   }
 };
 function readDevice(dev) {
+  if (dev === 'touch') return Touch.read();
   if (KB[dev]) { const o = {}, m = KB[dev]; for (const a of ACT) o[a] = m[a].some(k => Keys.down.has(k) || Keys.hit.has(k)); return o; }
   if (dev.startsWith('pad')) return Pads.read(+dev[3]);
   return {};

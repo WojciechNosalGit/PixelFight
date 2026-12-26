@@ -1,17 +1,17 @@
 'use strict';
 // ───────── Ekran wyboru: lewa strona = gracz 1, prawa = gracz 2 / bot ─────────
-const SHORT = { kbA: 'KLAWIATURA', pad0: 'PAD 1', pad1: 'PAD 2', cpu: 'BOT' };
+const SHORT = { kbA: 'KLAWIATURA', touch: 'DOTYK', pad0: 'PAD 1', pad1: 'PAD 2', cpu: 'BOT' };
 const LEVELS = ['ŁATWY', 'NORMALNY', 'TRUDNY'], LVCOL = [col('#6fe07a'), col('#ffc83a'), col('#ff5040')];
 // klawiatura ekranowa do wpisania nazwy padem; ostatni rząd to trzy szerokie klawisze: [od kolumny, ile kolumn, napis, przycisk pada, kolor]
 const VKEYS = ['1234567890', 'QWERTYUIOP', 'ASDFGHJKL-', 'ZXCVBNM.!?', 'ĄĆĘŁŃÓŚŹŻ+'];
 const VACT = [[0, 3, 'SPACJA', 'Y', 'H'], [3, 3, 'USUŃ', 'X', 'L'], [6, 4, 'OK', 'START', '']];
 const Sel = {
-  row: [0, 0], ready: [false, false], go: 0, prev: {}, boxes: [], foc: {}, last: {}, want: [0, 0], edit: null,
+  row: [0, 0], ready: [false, false], go: 0, prev: {}, boxes: [], foc: {}, last: {}, want: [0, 0], edit: null, side: 0,
 
   open(src) {
-    const c = Game.cfg, pads = Pads.count(); this.foc = {}; this.last = {}; this.want = [0, 0]; this.edit = null;
+    const c = Game.cfg, pads = Pads.count(); this.foc = {}; this.last = {}; this.want = [0, 0]; this.edit = null; this.side = 0; if (Touch.on) Touch.wide(); else
     if (!c.touched && pads === 1 && src) c.dev = [src, 'kbA']; // menu obsłużone padem = pad jest graczem 1
-    c.dev.forEach((d, i) => { if (d.startsWith('pad') && !Pads.get(+d[3])) c.dev[i] = c.dev[1 - i] === 'kbA' ? 'cpu' : 'kbA'; }); // klawiatura jest jedna
+    if (!Touch.on) c.dev.forEach((d, i) => { if (d.startsWith('pad') && !Pads.get(+d[3])) c.dev[i] = c.dev[1 - i] === 'kbA' ? 'cpu' : 'kbA'; }); // klawiatura jest jedna
     this.row = [0, 0]; this.ready = [false, false]; this.go = 0; this.prev = {}; for (let i = 0; i < 2; i++) this.prev['pad' + i] = this.pad(i);
     Game.demo = false; Stage.theme = irnd(0, 2); Game.f = [0, 1].map(i => this.make(i)); Game.startRound(); Game.phase = 'select'; Game.mode = 'select'; Snd.intensity = 0;
     for (const f of Game.f) this.place(f); Cam.x = SW / 2; Cam.y = 167; Cam.z = 1.5; Cam.roll = 0;
@@ -26,7 +26,7 @@ const Sel = {
   show(f) { f.start(pick(['L1', 'H', 'L3'])); f.showT = 0; },
   cheer(f) { f.play([[12, POSE.win, 'back']]); f.gcT = 1; f.mcT = .8; f.aura = 1; },
   // bot nie ma własnego "gotowy" (chyba że grają dwa boty)
-  rows(i) { const v = Game.cfg.dev; return v[i] !== 'cpu' ? ['who', 'name', 'ch', 'dev', 'go'] : v[1 - i] === 'cpu' && !i ? ['who', 'ch', 'lvl', 'go'] : ['who', 'ch', 'lvl']; },
+  rows(i) { const v = Game.cfg.dev; if (Touch.on) return i ? ['ch', 'lvl'] : ['name', 'ch', 'go']; /* na telefonie zawsze gracz z botem */ return v[i] !== 'cpu' ? ['who', 'name', 'ch', 'dev', 'go'] : v[1 - i] === 'cpu' && !i ? ['who', 'ch', 'lvl', 'go'] : ['who', 'ch', 'lvl']; },
 
   change(i, d, src) {
     const c = Game.cfg, r = this.rows(i)[this.row[i]]; if (this.ready[i]) return;
@@ -50,7 +50,7 @@ const Sel = {
     for (const j of v[1 - i] === 'cpu' ? [i, 1 - i] : [i]) { this.ready[j] = true; const f = Game.f[j]; this.cheer(f); f.elec ? Cine.tipBolt(f) : Cine.jets(f, 12); } Snd.play('ok'); this.go = 0;
   },
   // ── zmiana nazwy: pisanie z klawiatury albo klawiatura ekranowa dla pada ──
-  rename(i, d) { const n = Game.cfg.names[i], pad = !!d && d.startsWith('pad'); this.edit = { i, d, pad, buf: n === 'GRACZ ' + (i + 1) ? '' : n, r: 1, c: 0, hold: {}, fl: 0 }; Snd.play('move'); },
+  rename(i, d) { const n = Game.cfg.names[i], pad = !!d && (d.startsWith('pad') || d === 'touch'); this.edit = { i, d, pad, buf: n === 'GRACZ ' + (i + 1) ? '' : n, r: 1, c: 0, hold: {}, fl: 0 }; Snd.play('move'); },
   typed(e) { // zdarzenie klawisza w trakcie edycji (AltGr = polskie litery)
     const E = this.edit, k = e.key; if (k === 'Enter') { if (!e.repeat) this.save(); } else if (k === 'Escape') { this.edit = null; Snd.play('move'); } else if (k === 'Backspace') E.buf = E.buf.slice(0, -1);
     else if (k.length === 1 && e.ctrlKey === e.altKey) { const u = k.toUpperCase(); if ((FONT[u] || u === ' ') && E.buf.length < 10) E.buf += u; }
@@ -68,6 +68,7 @@ const Sel = {
   type(ch) { const E = this.edit; if (E.buf.length >= 10) { Snd.play('deny'); return; } E.buf += ch; Snd.play('move'); },
   erase() { const E = this.edit; if (!E.buf) return; E.buf = E.buf.slice(0, -1); Snd.play('move'); },
   drawKeys(L) {
+    if (Touch.ui) return this.drawKeysT(L);
     const E = this.edit, x = E.i ? 196 : 4, y = 93, w = 184, T = Game.time, S = Game.f[E.i].S; this.boxes = [{ x, y, w, h: 122 }];
     L.rect(x, y, w, 122, BLACK); L.rect(x + 1, y + 1, w - 2, 120, S.trim[2]); L.rect(x + 2, y + 2, w - 4, 118, DARK);
     text(L, 'NAZWA', x + 7, y + 8, GREY); L.rect(x + 42, y + 4, 135, 14, BLACK);
@@ -80,6 +81,13 @@ const Sel = {
     };
     VKEYS.forEach((v, r) => [...v].forEach((s, c) => key(r, c, 1, s))); for (const [c, n, s, btn, k] of VACT) key(5, c, n, s, btn, k); if (E.fl) E.fl--;
     const tip = (X, b, s, k) => { L.rect(X, y + 108, 9, 9, Help.COL[k]); text(L, b, X + 2, y + 109, BLACK, 1, 0, 0); text(L, s, X + 13, y + 109, GREY); }; tip(x + 27, 'A', 'WPISZ', 'U'); tip(x + 104, 'B', 'ANULUJ', 'S');
+  },
+  // klawiatura na cały ekran, pod palec
+  drawKeysT(L) {
+    const E = this.edit, B = this.boxes = []; L.rect(0, 0, W, H, BLACK); L.rect(0, 0, W, H, DARK); text(L, 'NAZWA', 60, 14, GREY); L.rect(106, 4, 172, 28, BLACK);
+    for (let i = 0; i < 10; i++) { const X = 114 + i * 16; if (E.buf[i]) text(L, E.buf[i], X, 10, GOLD[1], 2); if (i !== E.buf.length || floor(Game.time / 16) & 1) L.rect(X, 28, 11, 1, i === E.buf.length ? GOLD[1] : col('#4a4478')); }
+    const key = (r, c, n, s) => { const x = 4 + c * 37.7, y = 37 + r * 30, w = floor(n * 37.7) - 3, on = E.fl && E.r === r && (r < 5 ? E.c === c : this.vact(E.c) === this.vact(c)); B.push({ r, c, x, y, w: w + 3, h: 30 }); L.rect(x, y, w, 27, BLACK); L.rect(x + 1, y + 1, w - 2, 25, on ? GOLD[1] : col('#2f2960')); text(L, s, x + w / 2 + 1, y + (n > 1 ? 10 : 7), on ? BLACK : WHITE, n > 1 ? 1 : 2, .5, on ? 0 : BLACK); };
+    VKEYS.forEach((v, r) => [...v].forEach((s, c) => key(r, c, 1, s))); for (const [c, n, s] of VACT) key(5, c, n, s); if (E.fl) E.fl--;
   },
   unready(i) { this.ready[i] = false; const f = Game.f[i]; f.gcT = f.mcT = 0; f.aura = 0; f.set_('move'); this.go = 0; },
   back(i) { if (this.go > 40) return; if (this.ready[i]) { this.unready(i); if (Game.cfg.dev[1 - i] === 'cpu' && this.ready[1 - i]) this.unready(1 - i); Snd.play('move'); } else this.quit(); },
@@ -99,7 +107,7 @@ const Sel = {
   apply(d, I) {
     let s = this.sideOf(d); const v = Game.cfg.dev;
     if (s < 0) { // wolny pad dołącza do gry (najpierw na swoje poprzednie miejsce)
-      if (!d.startsWith('pad') || !I.any) return; const t = [this.last[d], ...[1, 0].filter(j => this.missing(j)), 1, 0].find(j => j !== undefined && (v[j].startsWith('kb') || this.missing(j) || (v[j] === 'cpu' && (this.want[j] || !Game.cfg.touched))) && !this.ready[j]); if (t === undefined) return; v[t] = d; this.want[t] = 0; this.row[t] = 0; Game.cfg.touched = 1; Snd.play('ok'); return;
+      if (Touch.on || !d.startsWith('pad') || !I.any) return; const t = [this.last[d], ...[1, 0].filter(j => this.missing(j)), 1, 0].find(j => j !== undefined && (v[j].startsWith('kb') || this.missing(j) || (v[j] === 'cpu' && (this.want[j] || !Game.cfg.touched))) && !this.ready[j]); if (t === undefined) return; v[t] = d; this.want[t] = 0; this.row[t] = 0; Game.cfg.touched = 1; Snd.play('ok'); return;
     }
     const n = this.rows(s).length, own = this.homeOf(d), bot = this.cross(own); this.last[d] = s;
     if (I.back) { if (own >= 0 && s !== own) { this.foc[d] = 0; Snd.play('move'); return; } return this.back(s); }
@@ -136,10 +144,10 @@ const Sel = {
 
   draw(L) {
     const T = Game.time, c = Game.cfg; this.boxes = []; const box = (s, i, x, y, w, h) => this.boxes.push({ s, i, x, y, w, h });
-    text(L, 'WYBIERZ WOJOWNIKA', 192, 5, GOLD.slice(0, 3), 1, .5);
+    const tu = Touch.ui, gap = tu ? 32 : 26; text(L, !tu ? 'WYBIERZ WOJOWNIKA' : this.side ? 'WYBIERZ POSTAĆ BOTA' : 'WYBIERZ SWOJĄ POSTAĆ', 192, 5, GOLD.slice(0, 3), 1, .5);
     // portrety wszystkich postaci ze znacznikami graczy
     ROSTER.forEach((k, j) => {
-      const x = 193 - ROSTER.length * 13 + j * 26, y = 17, st = STYLES[k][0], on = [c.ch[0] === k, c.ch[1] === k]; L.rect(x - 1, y - 1, 24, 24, BLACK); L.rect(x, y, 22, 22, on[0] || on[1] ? st.cloth[3] : DARK);
+      const x = 193 - ROSTER.length * gap / 2 + (gap - 26) / 2 + j * gap, y = 17, st = STYLES[k][0], on = [c.ch[0] === k, c.ch[1] === k]; L.rect(x - 1, y - 1, 24, 24, BLACK); L.rect(x, y, 22, 22, on[0] || on[1] ? st.cloth[3] : DARK);
       st.map.map.forEach((r, v) => { for (let u = 0; u < 22; u++) { const p = st.pal[r[u]]; if (p) L.put(x + u, y + 2 + v, p); } });
       [0, 1].forEach(s => { if (!on[s]) return; const q = Game.f[s].S.en[floor(T / 10) & 1 ? 0 : 1], X = s ? x + 11 : x - 1, both = on[0] && on[1]; const x0 = both ? X : x - 1, w = both ? 12 : 24; L.rect(x0, y - 1, w, 1, q); L.rect(x0, y + 22, w, 1, q); if (!both || !s) L.rect(x - 1, y - 1, 1, 24, q); if (!both || s) L.rect(x + 22, y - 1, 1, 24, q); text(L, 'P' + (s + 1), both ? (s ? x + 24 : x - 1) : x + 11, y + 25, q, 1, both ? s : .5); });
     });
@@ -147,6 +155,7 @@ const Sel = {
       const f = Game.f[s], S = f.S, I = CHARS[c.ch[s]], en = S.en, bot = c.dev[s] === 'cpu', X = (x, w) => s ? W - x - w : x, rows = this.rows(s), act = ['kbA', 'pad0', 'pad1'].some(d => this.sideOf(d) === s) && !this.ready[s];
       text(L, bot ? 'BOT' : c.names[s], X(8, 0), 5, bot ? LVCOL[c.lvl[s]] : WHITE, 1, s); text(L, f.name, X(8, 0), 16, [en[0], en[1], en[1], en[2]], 2, s); text(L, I.title, X(8, 0), 33, GREY, 1, s);
       ['SIŁA', 'SZYBK.', 'MAGIA'].forEach((n, j) => { const y = 46 + j * 10; text(L, n, X(8, 0), y, WHITE, 1, s); for (let k = 0; k < 5; k++) { L.rect(X(47 + k * 7, 6), y, 6, 6, BLACK); L.rect(X(48 + k * 7, 4), y + 1, 4, 4, k < I.stat[j] ? en[2] : col('#35305a')); } });
+      if (tu) { this.panelT(L, s); continue; }
       // panel ustawień
       const px = s ? 196 : 4, py = 141, pw = 184; L.rect(px, py, pw, 74, BLACK); L.rect(px + 1, py + 1, pw - 2, 72, act ? S.trim[2] : col('#3a3560')); L.rect(px + 2, py + 2, pw - 4, 70, DARK);
       const lab = { who: 'KTO GRA', name: 'NAZWA', ch: 'POSTAĆ', dev: 'STEROWANIE', lvl: 'POZIOM BOTA' };
@@ -163,7 +172,20 @@ const Sel = {
     if (this.go) { if (this.go > 8) text(L, 'VS', 194, 84, [EN.fire[0], EN.fire[1], EN.fire[1], EN.fire[2], EN.fire[3]], this.go < 14 ? 8 : 6, .5); } else text(L, 'VS', 193, 92, GREY, 2, .5);
     if (this.edit && this.edit.pad) this.drawKeys(L);
   },
+  // panele pod palec: bez kursora, każdy przycisk działa od razu
+  panelT(L, s) {
+    const c = Game.cfg, rd = this.ready[0], T = Game.time, B = this.boxes, add = (x, y, w, h, go) => B.push({ x, y, w, h, go }), bt = (n, x, y, w, h, on, v, go) => { Touch.button(L, n, x, y, w, h, on, v); add(x - 1, y - 2, w + 2, h + 4, go); }, side = k => () => { if (rd) return; this.side = k; Snd.play('move'); };
+    if (!s) {
+      ROSTER.forEach((k, j) => add(193 - 80 + j * 32, 10, 32, 46, () => { if (rd || c.ch[this.side] === k) return; c.ch[this.side] = k; this.refresh(this.side); Snd.play('move'); }));
+      bt('NAZWA', 4, 142, 90, 32, false, c.names[0], () => { if (!rd) this.rename(0, 'touch'); }); bt('MOJA POSTAĆ', 98, 142, 90, 32, !this.side && !rd, CHARS[c.ch[0]].name, side(0));
+      const S = Game.f[0].S; L.rect(4, 179, 184, 35, BLACK); L.rect(5, 180, 182, 33, rd ? S.en[1] : GOLD[2]); L.rect(6, 181, 180, 31, rd ? S.cloth[3] : col('#5a1c30')); text(L, rd ? 'GOTOWY!' : 'WALCZ!', 96, 190, rd ? S.en.slice(0, 3) : floor(T / 14) & 1 ? EN.fire.slice(0, 3) : GOLD.slice(0, 3), 2, .5);
+      add(4, 176, 184, 40, () => { if (rd) return this.back(0); this.row[0] = this.rows(0).indexOf('go'); this.confirm(0, 'touch'); }); if (!rd) bt('← MENU', 162, 116, 60, 22, false, undefined, () => this.quit());
+      add(0, 60, 160, 80, side(0)); add(224, 60, 160, 80, side(1));
+    } else {
+      LEVELS.forEach((n, q) => bt(n, 196 + q * 62, 142, 60, 32, c.lvl[1] === q, undefined, () => { if (rd) return; c.lvl[1] = q; Snd.play('move'); })); bt('POSTAĆ BOTA', 196, 179, 184, 35, !!this.side && !rd, CHARS[c.ch[1]].name, side(1));
+    }
+  },
   at(e) { const r = screen_.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H; const b = this.boxes.find(b => x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h); return b && { ...b, left: x - b.x < b.w * .62 }; },
-  hover(e) { const b = this.at(e), E = this.edit; if (E && E.pad && b && b.r !== undefined) { E.r = b.r; E.c = b.c; } if (b && !E && !this.ready[b.s]) this.row[b.s] = b.i; },
-  click(e) { const b = this.at(e); if (this.edit) { if (!this.edit.pad || !b) this.save(); else if (b.r !== undefined) { this.edit.r = b.r; this.edit.c = b.c; this.press(); } return; } if (!b || this.go > 40) return; if (this.ready[b.s]) return this.back(b.s); this.row[b.s] = b.i; if (this.rows(b.s)[b.i] === 'go' || this.rows(b.s)[b.i] === 'name') this.confirm(b.s); else this.change(b.s, b.left ? -1 : 1); }
+  hover(e) { const b = this.at(e), E = this.edit; if (E && E.pad && b && b.r !== undefined) { E.r = b.r; E.c = b.c; } if (b && b.i !== undefined && !E && !this.ready[b.s]) this.row[b.s] = b.i; },
+  click(e) { const b = this.at(e); if (this.edit) { if (!this.edit.pad || !b) this.save(); else if (b.r !== undefined) { this.edit.r = b.r; this.edit.c = b.c; this.press(); } return; } if (!b || this.go > 40) return; if (b.go) return b.go(); if (this.ready[b.s]) return this.back(b.s); this.row[b.s] = b.i; if (this.rows(b.s)[b.i] === 'go' || this.rows(b.s)[b.i] === 'name') this.confirm(b.s); else this.change(b.s, b.left ? -1 : 1); }
 };
