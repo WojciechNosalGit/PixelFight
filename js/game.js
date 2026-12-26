@@ -372,6 +372,7 @@ const Game = {
       const y = y0 + (Touch.on ? 18 : 11) + i * dy, on = i === this.sel, c = on ? GOLD[1] : GREY, e = Touch.on ? 7 : 0; this.rows.push([y - 5 - e, y + 12 + e]); if (on) L.rect(64, y - 4 - e, 256, 15 + e * 2, col('#2f2960')); if (q.v === undefined) { text(L, q.s, 192, y, c, 1, .5); return; }
       text(L, q.s, 72, y, c); if (Touch.on) { for (const [s, x] of [['-', 236], ['+', 290]]) Touch.button(L, s, x, y - 9, 26, 25, false); text(L, q.v, 276, y, on ? WHITE : col('#b8b4d0'), 1, .5); if (q.n !== undefined) for (let k = 0; k < 10; k++) L.rect(166 + k * 6, y, 5, 7, k < q.n ? GOLD[2] : col('#35305a')); return; } text(L, '← ' + q.v + ' →', 312, y, on ? WHITE : col('#b8b4d0'), 1, 1); if (q.n !== undefined) for (let k = 0; k < 10; k++) L.rect(190 + k * 6, y, 5, 7, k < q.n ? (on ? GOLD[1] : GOLD[2]) : col('#35305a'));
     });
+    text(L, 'DŹWIĘKI: HELTON YAN, BETO BEZERRA (CC BY 4.0)', 192, Touch.on ? 203 : 188, col('#8a84b0'), 1, .5); // wymaga tego licencja, szczegóły w LICENCJE.md
     if (!Touch.on) text(L, '↑↓ WYBÓR  ←→ ZMIANA  ESC / B = WRÓĆ', 192, 205, col('#6f6a90'), 1, .5);
   },
   menuTick(I) {
