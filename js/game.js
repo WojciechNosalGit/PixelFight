@@ -8,7 +8,7 @@ const GOLD = EN.gold, GREY = col('#8a86a8'), DARK = col('#14122a'), RED = col('#
 
 const ICE_TIME = 30; // zamrożenie: pół sekundy
 const Game = {
-  mode: 'menu', demo: true, cfg: { dev: [Touch.on ? 'touch' : 'kbA', 'cpu'], ch: ['vaelis', 'morgrath'], need: 2, arena: 0, lvl: [1, 1], names: ['GRACZ 1', 'GRACZ 2'] }, f: [], shots: [], zones: [], tweens: [], time: 0, ts: 1, tsT: 0, stop: 0,
+  mode: 'menu', demo: true, cfg: { dev: [Touch.on ? 'touch' : 'kbA', 'cpu'], ch: ['vaelis', 'morgrath'], any: [false, false], need: 2, arena: 0, lvl: [1, 1], names: ['GRACZ 1', 'GRACZ 2'] }, f: [], shots: [], zones: [], tweens: [], time: 0, ts: 1, tsT: 0, stop: 0,
   phase: 'intro', pt: 0, round: 1, clock: 90, cine: null, wait: 0, hook: null, paint: null, ink: null, dim: 0, dimT: 0, bars: 0, barK: 0, hudK: 1, hudT: 1, fl: 0, flc: '#fff', shk: 0, msg: null, sub: '', sel: 0,
 
   // ── pomocnicze ──

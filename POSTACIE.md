@@ -1320,7 +1320,7 @@ Poza tym plikiem:
 
 Pierwsza piątka jest zrobiona starszym sposobem i rozłożona po plikach z rozdziału 12.
 
-Ekran wyboru sam układa portrety w dwóch rzędach na środku.
+Ekran wyboru sam układa portrety w dwóch rzędach na środku. Nowa postać trafia też od razu do puli losowego bota (`draft(` w `js/select.js`).
 
 ### Jak dodać nową arenę
 
