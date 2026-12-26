@@ -118,13 +118,25 @@ const Cine = {
     for (const [y, n] of [[14, 20], [30, 22], [48, 24], [104, 30]]) { Game.tween(v, { y }, 12, 'io'); Game.shake(6); Snd.play('heavy'); Snd.play('soul'); Fx.souls(v.x, GROUND - 6, 7, en); Fx.debris(v.x, GROUND, 6, 4); yield n; }
     v.vis = false; Game.tween(G, { h: 0 }, 12, 'in'); yield 16; Snd.play('heart'); yield 18; Game.tween(G, { r: 0, s: 0 }, 9, 'in'); yield 9; Game.paint = null; Snd.play('boom'); Snd.play('thunder'); Game.flash('#ffffff', .8); Game.shake(16); Fx.boom(v.x, GROUND - 4, en, 2); Fx.crack(v.x, en, 80); Fx.souls(v.x, GROUND - 20, 30, en); Fx.debris(v.x, GROUND, 26, 7); yield 60;
   },
-  // ── KAGE 1: Kwiat Wiśni — jedno cięcie, cisza, schowanie miecza ──
+  // ── KAGE 1: Kwiat Wiśni — miecz ładuje się płatkami, jedno cięcie, cisza, schowanie miecza ──
   *kage0(a, v) {
     const d = a.face, en = a.S.en; this.cam((a.x + v.x) / 2, GROUND - 48, 1.6); a.play([[20, MOVES.kageF.keys[0][1], 'io']]); a.gcT = 1; let rain = 1;
-    Game.hook = () => { if (rain && chance(.8)) Fx.petals(v.x + rnd(-150, 150), GROUND - 130, 1, en, 1); }; Snd.play('soul'); yield 62; Snd.play('heart'); yield 26;
+    Game.hook = () => { if (rain && chance(.8)) Fx.petals(v.x + rnd(-150, 150), GROUND - 130, 1, en, 1); }; Snd.play('soul'); yield 26;
+    // ładowanie: płatki wirują i wsiąkają w ostrze, które rozjaśnia się od rękojeści po czubek, a za Kage rozkwita kwiat
+    const G = { k: 0, v: 0, f: 0 }, dim = Game.dimT, on = k => a.wp(at(a.J.hF, a.J.sw, 6 + 41 * k * a.J.sl, -7 * k * k)); // punkt na zakrzywionej klindze
+    Game.paint = (F, B) => {
+      const t = Game.time, [mx, my] = G.c || on(.3);
+      if (G.f > 0) for (let i = 0; i < 5; i++) { const q = -PI / 2 + i * TAU / 5 + t * .004, R = 48 * G.f, pet = (s, w) => [[.1, 0], [.45, -.27], [.8, -.32], [1, -.13], [.88, 0], [1, .13], [.8, .32], [.45, .27]].map(([u, h]) => at([mx, my], q, u * R * s, h * R * w)); B.poly(pet(1.05, 1.08), en[3], 13); B.poly(pet(.97, .95), en[2], 12); B.poly(pet(.6, .5), en[1], 9); }
+      if (G.v > 0) for (let i = 0; i < 64; i++) { const u = (t * .017 + i * .618) % 1, r = 120 * pow(1 - u, 1.4), q = i * i * .73 + u * 5.5, [x, y] = on((i * 7 % 11) / 10 * max(.15, G.k)), X = x + cos(q) * r, Y = y + sin(q) * r * .62; if (u > G.v && G.k >= 1) continue; F.line(X, Y, X - cos(q + 1.2) * 5 * (1 - u), Y - sin(q + 1.2) * 3 * (1 - u), en[3], 1, 0, 10); F.rect(X, Y, 2, 2, en[u > .6 ? 0 : 1]); }
+      if (G.k > 0) { const e = on(G.k), w = sin(t * .5) > 0 ? 1 : 0; for (const [c, th, dn] of [[3, 7 + w, 7], [2, 4 + w, 12], [0, 2, 16]]) for (let i = 0; i < 6; i++) F.line(...on(G.k * i / 6), ...on(G.k * (i + 1) / 6), en[c], th, 0, dn); F.disc(...e, 2 + w, en[0]); }
+    };
+    Game.dimT = .8; a.play([[16, P({ hx: -1, hy: -20, ln: -.04, hd: .05, fx: 12, bx: -11, wx: 9, wy: 1, sw: -1.52, ox: 8, oy: 5 }), 'io']]); this.cam(a.x + d * 6, GROUND - 52, 1.75, -d * .02, .09); Game.tween(G, { v: 1 }, 20); yield 16; Snd.play('charge');
+    for (const k of [.34, .67, 1]) { Game.tween(G, { k }, 14, 'out'); yield 14; Fx.ring(...on(k), en, 18 + k * 24, 16); Fx.sparks(...on(k), en, 8 + k * 14, 3 + k * 3); Fx.ring(a.x, GROUND, en, 40 + k * 60, 18, .25); Game.shake(2 + k * 3); yield 6; }
+    G.c = on(.3); Game.tween(G, { f: 1 }, 18, 'back'); Game.flash(a.S.flash, .45); Snd.play('iaido'); Fx.star(...on(1), en, 46); Fx.petals(...on(.5), 50, en); yield 34; // pełny rozkwit
+    a.bladeT = .55; Game.tween(G, { f: 0, v: 0 }, 12, 'in'); Fx.petals(...on(.4), 40, en); a.play([[12, MOVES.kageF.keys[0][1], 'io']]); this.cam((a.x + v.x) / 2, GROUND - 48, 1.6, 0, .14); Game.dimT = dim; Snd.play('heart'); yield 28; Game.paint = null;
     const x1 = v.x + d * 74; a.ghost = 30; a.play([[4, MOVES.kageF.keys[1][1], 'in']]); Game.tween(a, { x: x1 }, 5, 'in'); Snd.play('dash'); yield 4;
     this.ink(a, v, -.12 * d, v.x, GROUND - 34); yield 26; Game.ink = null; a.x = x1; a.ghost = 0; a.trail.length = 0; a.gcT = 0; a.play([[1, MOVES.kageF.keys[1][1]], [56, P({ hx: -1, hy: -21, ln: .1, hd: .15, wx: 3, wy: 10, sw: 2.7, sl: .55, ox: 5, oy: 11 }), 'io']]); v.play([[3, v.pose]]);
-    this.cam(v.x + d * 36, GROUND - 44, 1.7, 0, .2); yield 64; Snd.play('parry'); Fx.star(...a.wp(a.J.hF), en, 14); yield 16; // klik pochwy
+    this.cam(v.x + d * 36, GROUND - 44, 1.7, 0, .2); yield 64; Snd.play('parry'); a.bladeT = 0; Fx.star(...a.wp(a.J.hF), en, 14); yield 16; // klik pochwy, blask gaśnie
     rain = 0; Game.ts = .45; Snd.play('slice'); Snd.play('shatter'); Game.flash(a.S.flash, .8); Game.shake(8); for (let i = 0; i < 9; i++) Fx.add({ k: 'slash', x: v.x + rnd(-6, 6), y: v.gx - rnd(12, 56), a: rnd(PI), s: rnd(50, 100), w: 4, life: 20 + i, c: en });
     yield 6; v.shatter({ v: 2.6, vy: -1, g: -.02, drag: .96, c: en, hot: .85, life: 1.1 }); Fx.petals(v.x, GROUND - 34, 170, en); Fx.ring(v.x, GROUND - 32, en, 110, 34); yield 44; Game.hook = null;
   },

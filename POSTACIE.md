@@ -542,10 +542,13 @@ Fala po ziemi i szybka scena w ruchu, 25,9 obrażeń.
 
 | Co się dzieje                         | Dźwięki                        |
 | -------------------------------------- | -------------------------------- |
-| Przyczaja się, padają płatki wiśni | `dusza`, potem `bicie-serca` |
+| Przyczaja się, padają płatki wiśni | `dusza` |
+| Unosi miecz, płatki wirują i wsiąkają w ostrze, które rozjaśnia się od rękojeści po czubek | `ladowanie-mocy` |
+| Ostrze naładowane: za Kage rozkwita wielki kwiat wiśni | `iaido` |
+| Kwiat gaśnie, Kage wraca do przyczajenia z jarzącym się mieczem | `bicie-serca` |
 | Jedno błyskawiczne cięcie            | `unik`, kadr cięcia           |
 | Długa cisza                           | brak                             |
-| Chowa miecz do pochwy                  | `parada`                       |
+| Chowa miecz do pochwy, blask gaśnie | `parada`                       |
 | Rywal rozpada się w płatki           | `ciecie` + `roztrzaskanie`   |
 
 ### Finisher 2: Księżyc Cieni (`kage1`)
