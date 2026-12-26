@@ -80,7 +80,7 @@ Pasek magii działa naprawdę: im wyższy, tym szybciej moc ładuje się sama (t
 - B gaśnie, gdy brakuje mocy, a A świeci przy pełnym pasku.
 - Pauza: znak pod zegarem albo sam zegar.
 - Po naciśnięciu przycisku na podłączonym padzie steruje pad i przyciski znikają z ekranu. Dotknięcie ekranu przywraca dotyk.
-- Uruchamianie: `Pixel Fight - telefon.bat` na komputerze pokazuje adres, który trzeba wpisać w telefonie w tej samej sieci Wi-Fi.
+- Uruchamianie: https://wojciechnosalgit.github.io/PixelFight/
 
 Klawiatura ma jeden układ, więc obsługuje jednego gracza. Drugi gracz potrzebuje pada, inaczej jego miejsce zajmuje bot. W menu działają też strzałki i Enter, a na padzie A zatwierdza i B cofa. LT i RT są wolne.
 
