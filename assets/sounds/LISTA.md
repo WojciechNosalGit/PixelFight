@@ -68,8 +68,8 @@ Każdy plik nazywa się tak jak to, za co odpowiada. Jeden plik = jeden dźwięk
 
 | Plik | Kiedy słychać | Oryginał w paczce |
 |---|---|---|
-| `piorun.wav` | Pioruny Vaelisa i na arenie | DSGNImpt_EXPLOSION-Voltaic Blast |
-| `prad.wav` | Moce elektryczne Vaelisa | DSGNMisc_HIT-Zap Clap |
+| `piorun.wav` | Pioruny Vaelisa i na arenie | własny, zrobiony od zera |
+| `prad.wav` | Moce elektryczne Vaelisa | własny, zrobiony od zera |
 | `ogien.wav` | Moce ognia Morgratha | DSGNImpt_EXPLOSION-Fire Hit |
 | `dusza.wav` | Moce Nekrosa | MAGSpel_CAST-Hollow Spell |
 | `piasek.wav` | Moce piasku Ankhara | DSGNImpt_EXPLOSION-Sand Impact |
@@ -77,9 +77,12 @@ Każdy plik nazywa się tak jak to, za co odpowiada. Jeden plik = jeden dźwięk
 | `wlocznia-z-piasku.wav` | Włócznie z piasku spadające z góry i w finisherze | MAGSpel_CAST-Pierce |
 | `sarkofag.wav` | Zatrzaśnięcie sarkofagu (finisher Grobowiec) | DSGNImpt_EXPLOSION-Forced Shutdown |
 | `waga-dusz.wav` | Przechylenie wagi (finisher Waga Dusz) | DSGNSynth_BUFF-Execute On Hit |
-| `fala-blyskawic.wav` | Vaelis: wystrzał fali błyskawic | DSGNTonl_SKILL RELEASE-Electric Sphere |
-| `szarza-blyskawic.wav` | Vaelis: szarża | DSGNMisc_MOVEMENT-Laser Zapswish |
-| `krag-gromow.wav` | Vaelis: wybuch gromu (razem z cichszym `piorun`); wyrwanie się każdej postaci | DSGNMisc_HIT-Laser Electric Zap |
+| `fala-blyskawic.wav` | Vaelis: wystrzał fali błyskawic | własny, zrobiony od zera |
+| `szarza-blyskawic.wav` | Vaelis: szarża | własny, zrobiony od zera |
+| `krag-gromow.wav` | Wyrwanie się każdej postaci | DSGNMisc_HIT-Laser Electric Zap |
+| `wybuch-gromu.wav` | Vaelis: wybuch gromu | własny, zrobiony od zera |
+| `smok-burzy.wav` | Ryk w superataku Smok Burzy | własny, zrobiony od zera |
+| `miecz-z-nieba.wav` | Olbrzymi miecz wbija się w ziemię (finisher Niebiańska Kuźnia) | własny, zrobiony od zera |
 | `rzut-kosa.wav` | Nekros: rzut kosą | DSGNMisc_SKILL RELEASE-Flying Blades |
 | `teleport.wav` | Nekros: zniknięcie przy teleporcie | DSGNTonl_SKILL RELEASE-Dark Energy Sphere |
 | `rece-z-ziemi.wav` | Nekros: wezwanie rąk z ziemi | DSGNMisc_PROJECTILE-Hollow Point |
@@ -91,7 +94,7 @@ Każdy plik nazywa się tak jak to, za co odpowiada. Jeden plik = jeden dźwięk
 | `ognista-szarza.wav` | Morgrath: ognista szarża | DSGNMisc_SKILL RELEASE-Flare Gun |
 | `slup-ognia.wav` | Morgrath: każdy słup ognia, także w superataku | DSGNImpt_EXPLOSION-Small Flare |
 | `nurkowanie.wav` | Morgrath: nurkowanie | DSGNImpt_EXPLOSION-Exploding Movement |
-| `wznoszacy-grom.wav` | Vaelis: Wznoszący Grom (moc do tyłu) | DSGNTonl_SKILL RELEASE-Rising Lasers |
+| `wznoszacy-grom.wav` | Vaelis: Wznoszący Grom (moc do tyłu) | własny, zrobiony od zera |
 | `glodna-dusza.wav` | Nekros: wezwanie Głodnej Duszy (moc do tyłu) | MAGSpel_CAST-Noise Summon |
 | `ugryzienie-duszy.wav` | Nekros: Głodna Dusza gryzie rywala | DSGNMisc_HIT-Gore Pierce |
 | `bicz-pustyni.wav` | Ankhar: strzał Bicza Pustyni (moc do tyłu) | DSGNMisc_HIT-Swish Clap |

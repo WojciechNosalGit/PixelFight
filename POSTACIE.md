@@ -260,7 +260,7 @@ W rozpiskach postaci te cztery momenty są pominięte.
 | --------------- | ----------------------------------- | ------------------------------------- | ---------------------------------------------------------------------------------- |
 | Fala błyskawic | `zamach-ciezki-vaelis` + `prad` | `fala-blyskawic` (wystrzał)        | `prad` + `trafienie-ciezkie` + `ostrze-vaelis` + `wybuch` + `wybuch-bas` |
 | Szarża         | `zamach-ciezki-vaelis` + `prad` | `unik` + `szarza-blyskawic`       | `prad` + `trafienie-ciezkie` + `ostrze-vaelis`                               |
-| Wybuch gromu    | `zamach-ciezki-vaelis` + `prad` | `krag-gromow` + `piorun` (ciszej) | `prad` + `trafienie-ciezkie` + `ostrze-vaelis`                               |
+| Wybuch gromu    | `zamach-ciezki-vaelis` + `prad` | `wybuch-gromu` | `prad` + `trafienie-ciezkie` + `ostrze-vaelis`                               |
 | Piorun z nieba  | `zamach-ciezki-vaelis` + `prad` | `piorun`                            | `prad` + `trafienie-ciezkie` + `ostrze-vaelis`                               |
 | Wznoszący Grom | `zamach-ciezki-vaelis` + `prad` | `wznoszacy-grom`                    | `prad` + `trafienie-ciezkie` + `ostrze-vaelis`                               |
 
@@ -276,10 +276,10 @@ Fala po ziemi i przyzwanie, 26,2 obrażeń.
 | --------------------------------------- | ----------------------------------------- |
 | Nadciągają chmury i deszcz            | `piorun` + `gong`                     |
 | Piorun uderza w miecz                   | `piorun`                                |
-| Smok z błyskawic przelatuje nad areną | `fala-blyskawic` + `szarza-blyskawic` |
+| Smok z błyskawic przelatuje nad areną | `smok-burzy` + `szarza-blyskawic` |
 | Oplata rywala i razi go prądem         | 9 trafień, co trzecie z `prad`         |
 | Odlatuje w chmury                       | `ladowanie-mocy`                        |
-| Spada na rywala z nieba                 | `piorun` + `krag-gromow`, 5 trafień  |
+| Spada na rywala z nieba                 | `piorun` + `wybuch-gromu`, 5 trafień  |
 
 ### Superatak 3: Prędkość Gromu (`vaelisW`, scena `+vaelis3`)
 
@@ -289,7 +289,7 @@ Fala po ziemi i szybka scena w ruchu, 26,2 obrażeń.
 | ------------------------------------------------- | ---------------------------------------------------------- |
 | Szarża wybija rywala w powietrze                 | `szarza-blyskawic` + `piorun`                          |
 | Vaelis ściga go jako błyskawica, coraz szybciej | 19 trafień, na zmianę `prad` i `zamach-lekki-vaelis` |
-| Miecz zmienia się w olbrzymie ostrze             | `ladowanie-mocy` + `krag-gromow` + `piorun`          |
+| Miecz zmienia się w olbrzymie ostrze             | `ladowanie-mocy` + `wybuch-gromu` + `piorun`          |
 | Wbija rywala w ziemię                            | `szarza-blyskawic`, potem `piorun` + `wybuch`        |
 | Pioruny rozchodzą się na boki                   | `prad`                                                   |
 
@@ -323,9 +323,9 @@ Fala po ziemi i szybka scena w ruchu, 26,2 obrażeń.
 | Zbiera moc, nadciągają chmury | `ladowanie-mocy` + `piorun` |
 | Cztery uderzenia: z każdym piorunem rośnie w niebie kawałek olbrzymiego miecza | 4× `piorun` + `starcie-ostrzy` + `parada` |
 | Miecz obraca się sztychem w dół nad rywalem | `gong`, `zamach-ciezki-vaelis`, potem `bicie-serca` |
-| Spada i przygważdża rywala | kadr cięcia, `wybuch` + `piorun` |
+| Spada i przygważdża rywala | kadr cięcia, `wybuch` + `miecz-z-nieba` |
 | Vaelis wskakuje na jelec i opiera się o rękojeść: cisza | `skok`, `ladowanie`, `bicie-serca` |
-| Pioruny schodzą po mieczu, rywal wybucha | `piorun`, `wybuch` + `roztrzaskanie` + `krag-gromow` |
+| Pioruny schodzą po mieczu, rywal wybucha | `piorun`, `wybuch` + `roztrzaskanie` + `wybuch-gromu` |
 
 ### Finisher 4: Ostatni Pojedynek (`vaelis3`)
 
@@ -336,7 +336,7 @@ Fala po ziemi i szybka scena w ruchu, 26,2 obrażeń.
 | Jedno minięcie w świetle błyskawicy | `piorun` + `unik` + `starcie-ostrzy` + `ciecie` |
 | Cisza. Obaj zastygają po cięciu, plecami do siebie | — |
 | Rywal prostuje się, jakby wygrał, i dopiero wtedy widać cięcie | `bicie-serca`, potem `ciecie` |
-| Sześć piorunów naraz rozrywa go na strzępy | `piorun` + `wybuch` + `krag-gromow` + `roztrzaskanie` |
+| Sześć piorunów naraz rozrywa go na strzępy | `piorun` + `wybuch` + `wybuch-gromu` + `roztrzaskanie` |
 
 ---
 
@@ -1199,7 +1199,9 @@ Kod nie używa nazw plików, tylko krótkich nazw zdarzeń. Zdarzenie z końców
 | `scales`          | `magia/waga-dusz`                                    | 0,8          |
 | `wave`            | `magia/fala-blyskawic`                               | 0,6          |
 | `lunge`           | `magia/szarza-blyskawic`                             | 0,6          |
-| `nova`            | `magia/krag-gromow` + `magia/piorun`               | 0,7 + 0,25   |
+| `nova` | `magia/wybuch-gromu` | 0,7 |
+| `dragon` | `magia/smok-burzy` | 0,8 |
+| `greatsword` | `magia/miecz-z-nieba` | 0,8 |
 | `scythe`          | `magia/rzut-kosa`                                    | 0,6          |
 | `teleport`        | `magia/teleport`                                     | 0,6          |
 | `hands`           | `magia/rece-z-ziemi`                                 | 0,7          |

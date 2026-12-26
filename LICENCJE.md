@@ -20,7 +20,7 @@ Szesnaście dźwięków Isvary, Zhairy i Gorvalda ma licencję **CC0 1.0** (dome
 
 Które to pliki, pokazuje `assets/sounds/LISTA.md`.
 
-Uderzenie w kowadło i dzwon (`kowadlo.wav`, `dzwon.wav`) powstały od zera na potrzeby tej gry.
+Kowadło, dzwon i dźwięki błyskawic Vaelisa powstały od zera na potrzeby tej gry. W `LISTA.md` mają opis „własny, zrobiony od zera”.
 
 ## Biblioteki
 

@@ -104,7 +104,7 @@ Object.assign(Cine, {
       for (let i = 0; i < 3; i++) Fx.add({ k: 'rain', x: Cam.ox + rnd(-10, W + 10), y: 20, vx: -1.6, vy: 9, gy: GROUND + rnd(2, 20), life: 40, c: EN.smoke }); if (chance(.09)) { const x = Cam.ox + rnd(W); Fx.bolt(x, SKY, x + rnd(-30, 30), GROUND, en, 9, 1.6, true); Game.flash('#8fd0ff', .16); }
       if (G.h > 20 && G.h < path.length && chance(.5)) { const p = path[floor(max(0, G.h - rnd(160)))]; Fx.bolt(p[0], p[1], p[0] + rnd(-34, 34), p[1] + rnd(-30, 30), en, 6, .5); }
     };
-    yield 24; this.tipBolt(a, 1); yield 10; Snd.play('wave'); Snd.play('lunge'); Game.tween(G, { h: path.length - 1 }, 150, 'lin'); yield 52;
+    yield 24; this.tipBolt(a, 1); yield 10; Snd.play('dragon'); Snd.play('lunge'); Game.tween(G, { h: path.length - 1 }, 150, 'lin'); yield 52;
     for (let i = 0; i < 9; i++) { jolt(a, v, i, i % 3 === 2); Fx.bolt(X + rnd(-44, 44), GROUND - rnd(80), X, v.gx - 32, en, 9, 1); if (i % 3 === 0) Snd.play('zap'); yield 6; }
     v.play([[16, POSE.dizzy]]); yield 30; Snd.play('charge'); Game.flash('#bff4ff', .5); path = curve([[X - d * 40, -330], [X - d * 34, -120], [X - d * 14, 0], [X, 90], [X + d * 4, GROUND + 60], [X + d * 4, GROUND + 330]]); G.h = 30; a.play([[14, MOVES.vaelisD.keys[1][1], 'in']]); Game.tween(G, { h: 262 }, 20, 'in'); yield 19;
     Snd.play('thunder'); Snd.play('nova'); Game.tween(G, { h: path.length }, 24, 'lin'); for (let i = 0; i < 5; i++) { Game.flash('#ffffff', .4); jolt(a, v, i, 1); Fx.bolt(X + rnd(-90, 90), SKY, X + rnd(-12, 12), GROUND, en, 14, 2); Fx.ring(X, GROUND, en, 70 + i * 26, 18, .22); yield 4; }

@@ -10,7 +10,7 @@ const SOUNDS = {
   thunder: [['magia/piorun', .45]], zap: [['magia/prad', .6]], fire: [['magia/ogien', .65]], soul: [['magia/dusza', .5]],
   sand: [['magia/piasek', .6]], whirl: [['magia/wir-piasku', .6]], spear: [['magia/wlocznia-z-piasku', .6]], coffin: [['magia/sarkofag', 1]], scales: [['magia/waga-dusz', .8]],
   // własne dźwięki mocy: Vaelis, Nekros, Kage, Morgrath
-  wave: [['magia/fala-blyskawic', .6]], lunge: [['magia/szarza-blyskawic', .6]], nova: [['magia/krag-gromow', .7], ['magia/piorun', .25]],
+  wave: [['magia/fala-blyskawic', .6]], lunge: [['magia/szarza-blyskawic', .6]], nova: [['magia/wybuch-gromu', .7]], dragon: [['magia/smok-burzy', .8]], greatsword: [['magia/miecz-z-nieba', .8]],
   scythe: [['magia/rzut-kosa', .6]], teleport: [['magia/teleport', .6]], hands: [['magia/rece-z-ziemi', .7]], spin: [['magia/wirujaca-kosa', .6]],
   shuriken: [['magia/shurikeny', .5]], iaido: [['magia/iaido', .6]], stance: [['magia/kontra', .5]],
   fireball: [['magia/kula-ognia', .6]], firedash: [['magia/ognista-szarza', .6]], pillar: [['magia/slup-ognia', .5]], dive: [['magia/nurkowanie', .6]],
