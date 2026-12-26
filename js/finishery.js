@@ -127,8 +127,6 @@ Object.assign(Cine, {
     // błyskawica i minięcie
     Fx.bolt(M + rnd(-20, 20), SKY, M, GROUND, en, 10, 2); Game.flash('#ffffff', 1); Snd.play('thunder'); Snd.play('dash'); a.ghost = v.ghost = 14; a.play([[4, MOVES.vaelisF.keys[1][1], 'in']]); v.play([[4, MOVES.H.keys[1][1], 'in']]); Game.tween(a, { x: M + d * 76 }, 5, 'in'); Game.tween(v, { x: M - d * 76 }, 5, 'in'); yield 3; Game.ink = { a, v, ang: -.1 * d, x: M, y: GROUND - 34, t: 0, seed: 77 }; Snd.play('clash'); Snd.play('slice'); Game.shake(12); yield 30; Game.ink = null;
     a.x = M + d * 76; v.x = M - d * 76; a.trail.length = v.trail.length = 0; a.play([[1, MOVES.H.keys[2][1]]]); v.play([[1, MOVES.L2.keys[1][1]]]); Game.flash('#ffffff', .6); this.cam(M, GROUND - 56, 1.3, 0, .5); yield 62; rain = 3;
-    // najpierw to Vaelis: kawałek naramiennika spada na ziemię
-    this.cam(a.x, GROUND - 46, 1.78, 0, .14); yield 30; const s = a.wp(a.J.shF); for (let i = 0; i < 26; i++) Fx.add({ k: 'px', x: s[0] + rnd(-4, 4), y: s[1] + rnd(-4, 3), vx: -d * rnd(.1, .7), vy: -rnd(.6), g: .14, life: rnd(60, 100), s: 2, col: pick([a.S.arm[0], a.S.arm[1], a.S.arm[2], a.S.trim[1]]), c: en, floor: GROUND + rnd(2, 8) }); Snd.play('parry'); a.play([[8, POSE.hit2], [30, POSE.kneel, 'io']]); yield 44; Snd.play('heart'); yield 16;
     // rywal prostuje się, jakby wygrał
     this.cam(v.x + d * 14, GROUND - 48, 1.7, 0, .14); v.play([[24, P({ hy: -23, ln: 0, hd: -.1, wx: 7, wy: 11, sw: .9, ox: 5, oy: 13 }), 'io']]); yield 50; Snd.play('pulse'); yield 18;
     v.slice = { a: .38 * d * v.face, cy: -31, dx: 0, dy: 0, c: en }; Snd.play('slice'); Fx.add({ k: 'slash', x: v.x, y: v.gx - 31, a: .38 * d, s: 120, w: 6, life: 20, c: en }); Game.flash('#7df6ff', .6); yield 20; rain = 5;

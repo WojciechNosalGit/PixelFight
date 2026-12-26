@@ -329,7 +329,7 @@ Fala po ziemi i szybka scena w ruchu, 26,2 obrażeń.
 | Obaj odchodzą na dwa końce, zaczyna padać | `piorun` |
 | Zbliżenie na jednego, potem na drugiego | `bicie-serca` |
 | Jedno minięcie w świetle błyskawicy | `piorun` + `unik` + `starcie-ostrzy` + `ciecie` |
-| Cisza. Vaelisowi odpada kawałek naramiennika i klęka | `parada`, potem `bicie-serca` |
+| Cisza. Obaj zastygają po cięciu, plecami do siebie | — |
 | Rywal prostuje się, jakby wygrał, i dopiero wtedy widać cięcie | `bicie-serca`, potem `ciecie` |
 | Sześć piorunów naraz rozrywa go na strzępy | `piorun` + `wybuch` + `krag-gromow` + `roztrzaskanie` |
 
