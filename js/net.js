@@ -87,7 +87,7 @@ const Net = {
   // odcisk kodu walki: gracze z różnymi wersjami gry policzyliby różne walki. \r zależy od tego, skąd wzięto pliki
   print() {
     if (this.fp) return this.fp; const seen = new Set(), out = [], add = v => { if (typeof v === 'function') out.push(String(v)); else if (v && typeof v === 'object') { if (!seen.has(v)) { seen.add(v); for (const k of Object.keys(v)) { out.push(k); add(v[k]); } } } else out.push(String(v)); };
-    for (const v of [MOVES, POSE, CHARS, MAGIC, EASE, Cine, Dice.next, Dice.rnd, Dice.irnd, Dice.pick, Fighter, sin, cos, atan2, pow, solve, jolt, joltAir, SHOT, ZONE, bigUlts, icicle, lungeTo, Game.bomb, this.got, this.step, this.take, this.post, this.fight, this.sum, this.read]) add(v); for (const k in Game) if (typeof Game[k] === 'function') add(Game[k]);
+    for (const v of [MOVES, POSE, CHARS, MAGIC, EASE, Cine, Dice.next, Dice.rnd, Dice.irnd, Dice.pick, Fighter, sin, cos, atan2, pow, solve, jolt, joltAir, SHOT, ZONE, bigUlts, icicle, lungeTo, hurl, STONE_TIME, Game.bomb, this.got, this.step, this.take, this.post, this.fight, this.sum, this.read]) add(v); for (const k in Game) if (typeof Game[k] === 'function') add(Game[k]);
     let h = 5381; for (const c of out.join('|').replace(/\r/g, '')) h = Math.imul(h, 33) ^ c.charCodeAt(0); return this.fp = (h >>> 0).toString(36);
   },
 

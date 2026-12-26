@@ -109,7 +109,8 @@ const Game = {
   },
   strike(a, v, h, pt, dir, shot) {
     if (a.doomed || a.dead || this.phase === 'ko' || this.phase === 'over') return false; // pokonany już nie rani
-    if (v.inv > 0 || v.st === 'down' || v.st === 'getup' || v.dead || !v.vis || v.lock) return false;
+    if (h.grab) return this.grab(a, v);
+    if (v.inv > 0 || v.st === 'down' || v.st === 'getup' || v.st === 'held' || v.dead || !v.vis || v.lock) return false;
     const ct = v.mv && v.mv.counter; if (ct && v.t >= ct[0] && v.t < ct[1] && !h.ult) { // kontra: zniknięcie i cięcie zza pleców
       this.counter(a, v, pt); return 'parry';
     }
@@ -128,15 +129,30 @@ const Game = {
       return 'block';
     }
     if (h.ult) { this.phaseBack = this.phase === 'finish' ? 'finish' : 'fight'; this.run(Cine.ultHit(a, v, h)); return true; }
+    if (this.absorb(a, v, h, dir, pt, shot)) return true;
     this.hurt(a, v, h, dir, pt); if (!shot) a.landedHit = true; return true;
+  },
+  // ── Gorvald: chwyt, pancerz i kamienna skóra ──
+  // złapać można tylko kogoś, kto stoi na ziemi i od co najmniej 12 klatek nie obrywa, więc rzutów nie da się zapętlić
+  canGrab(v) { return this.phase === 'fight' && v.grounded && v.freeT >= 12 && !(v.inv > 0) && !v.dead && !v.lock && v.vis && (FREE[v.st] || v.st === 'dash' || v.st === 'stun' || (v.st === 'attack' && !v.mv.ult)); },
+  grab(a, v) {
+    if (!this.canGrab(v)) return false; v.set_('held'); v.fix = true; v.vx = v.vy = v.rushT = v.stone = 0; v.press = {}; v.hsp = 0; a.vx = a.rushT = 0; a.start('T'); a.inv = 60;
+    Fx.star(v.x, v.gx - 36, a.S.en, 34); Fx.ring(v.x, v.gx - 36, a.S.en, 44, 14); Fx.say(v.x, v.gx - 80, 'CHWYT!', a.S.en); Snd.play('grab'); this.stop = 7; this.shake(5); return true;
+  },
+  // cios wchodzi, ale nie przerywa: pancerz znosi jeden lekki cios w trakcie ciężkiego, kamienna skóra wszystkie pociski i lekkie ciosy. Ostatni punkt życia zawsze zabiera zwykłe trafienie
+  absorb(a, v, h, dir, pt, shot) {
+    const st = v.stone > 0, m = v.mv; if (h.ult || !(st ? shot || !h.big : m && m.armor && !v.armored && v.t < m.hits[0].e && !shot && !h.big && !h.kd && !h.el)) return false;
+    const dmg = h.dmg * .92 * a.info.pw * (v.info.tough || 1) * (st ? .5 : 1); if (v.hp - dmg <= 0) return false;
+    v.hp -= dmg; v.power = min(100, v.power + dmg * .7); a.power = min(100, a.power + dmg * .4); if (!st) { v.armored = 1; Fx.say(v.x, v.gx - 78, 'PANCERZ!', v.S.en); }
+    v.flash = 3; v.flashC = v.S.en[1]; Fx.star(...pt, v.S.en, 20); Fx.sparks(...pt, v.S.en, 12, 5, dir > 0 ? PI : 0, 2); Fx.debris(pt[0], pt[1], 4, 3); Snd.play('hit', a.char); Snd.play('stone'); this.stop = 4; this.shake(3); return true;
   },
   hurt(a, v, h, dir, pt = [v.x, v.gx - 34]) {
     const chain = v.st === 'hit' || v.st === 'launched' || (FREE[v.st] && v.freeT <= COMBO_GAP); a.combo = chain && a.comboT > 0 ? a.combo + 1 : 1; Snd.combo(a.combo); a.comboT = 95; a.comboDmg = a.combo === 1 ? 0 : a.comboDmg;
-    const dmg = h.dmg * .92 * a.info.pw * pow(.9, a.combo - 1), en = h.el ? a.S.en : GOLD; v.hp -= dmg; a.comboDmg += dmg; a.power = min(100, a.power + dmg * (h.el ? .4 : 1.15)); v.power = min(100, v.power + dmg * .7);
+    const dmg = h.dmg * .92 * a.info.pw * (v.info.tough || 1) * (v.stone > 0 ? .5 : 1) * pow(.9, a.combo - 1), en = h.el ? a.S.en : GOLD; v.hp -= dmg; a.comboDmg += dmg; a.power = min(100, a.power + dmg * (h.el ? .4 : 1.15)); v.power = min(100, v.power + dmg * .7);
     const keep = h.ice && v.iced > 0 && !v.doomed ? v.iced : 0; // następny sopel nie rozbija lodu
     if (v.iced > 0 && !keep) { v.iced = 0; Fx.ice(v.x, v.gx - 30, 24, EN.frost, 5); Snd.play('ice'); } // cios rozbija lód
     const fin = this.phase === 'finish', lethal = v.hp <= 0 || fin; v.hp = max(0, v.hp);
-    v.flash = h.big ? 5 : 3; v.flashC = null; v.vx = dir * abs(h.kb); if (h.kb < 0) v.vx = dir * .8; v.mv = null; v.rushT = 0; v.hot = false;
+    v.flash = h.big ? 5 : 3; v.flashC = null; v.vx = dir * abs(h.kb); if (h.kb < 0) v.vx = dir * .8; v.mv = null; v.rushT = 0; v.hot = false; if (v.stone > 0) { v.stone = 0; rocks(v.x, v.gx - 32, 24, 5); Snd.play('rubble'); } // kamienna skóra pęka
     const air = !v.grounded, vy = h.vy || (air ? h.avy || -3.6 : 0);
     if (h.kd || air) { v.juggle++; v.grav = 1 + v.juggle * .1; v.bounced = 0; v.set_('launched'); v.vy = vy; v.y = min(v.y, -.1); }
     else { v.set_('hit'); v.dur = h.st * clamp(1 - .12 * (a.combo - COMBO_FULL), .3, 1); v.hitP = Dice.chance(.5) ? POSE.hit : POSE.hit2; }
@@ -160,9 +176,9 @@ const Game = {
   melee(f) {
     const m = f.mv, o = f.opp; if (!m || !m.hits || f.st !== 'attack' || !f.vis || !o.vis) return;
     m.hits.forEach((h, i) => {
-      if (f.done[i] || f.t < h.s || f.t >= h.e) return; const r = f.box(h), b = o.hurt(); if (!hit(r, b)) return;
+      if (f.done[i] || f.t < h.s || f.t >= h.e) return; const r = f.box(h), b = o.hurt(); if (!hit(r, b) || (h.grab && !this.canGrab(o))) return;
       // starcie ostrzy
-      const m2 = o.mv, h2 = m2 && m2.hits && m2.hits[0]; if (o.st === 'attack' && h2 && !o.done[0] && !h.ult && !h2.ult && o.t > h2.s - 4 && o.t < h2.e && o.face !== f.face && hit(o.box(h2), f.hurt())) return this.clash(f, o, i);
+      const m2 = o.mv, h2 = m2 && m2.hits && m2.hits[0]; if (o.st === 'attack' && h2 && !o.done[0] && !h.ult && !h2.ult && !h.grab && !h2.grab && o.t > h2.s - 4 && o.t < h2.e && o.face !== f.face && hit(o.box(h2), f.hurt())) return this.clash(f, o, i);
       f.done[i] = 1; const dir = m === MOVES.vaelisD ? (o.x >= f.x ? 1 : -1) : f.face; const t = f.wp(f.J.tip); if (this.strike(f, o, h, [lerp(o.x, clamp(t[0], o.x - 12, o.x + 12), .6), clamp(t[1], b.y + 8, b.y + b.h - 6)], dir) && h.bounce && f.st === 'attack' && !this.cine) { f.vy = -6.4; f.y = min(f.y, -.1); f.vx = -f.face * 3; f.airDash = 0; f.set_('air'); } // Spadający Kieł odbija się od rywala
     });
   },

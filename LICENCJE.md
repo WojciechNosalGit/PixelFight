@@ -11,7 +11,7 @@ Większość dźwięków z folderu `assets/sounds` pochodzi z paczki **FREE Pixe
 
 Autorzy paczki nie są związani z tą grą i jej nie firmują.
 
-Jedenaście dźwięków Isvary i Zhairy ma licencję **CC0 1.0** (domena publiczna, https://creativecommons.org/publicdomain/zero/1.0/). Autorów podać nie trzeba, ale warto:
+Szesnaście dźwięków Isvary, Zhairy i Gorvalda ma licencję **CC0 1.0** (domena publiczna, https://creativecommons.org/publicdomain/zero/1.0/). Autorów podać nie trzeba, ale warto:
 
 - lentikula, Basic Spell Impacts: https://lentikula.itch.io/freecc0-basic-spell-impacts-sfx
 - lentikula, Druid Spell Impacts: https://lentikula.itch.io/druid-spell-impacts
@@ -19,6 +19,8 @@ Jedenaście dźwięków Isvary i Zhairy ma licencję **CC0 1.0** (domena publicz
 - Kenney, RPG Audio: https://kenney.nl/assets/rpg-audio
 
 Które to pliki, pokazuje `assets/sounds/LISTA.md`.
+
+Uderzenie w kowadło i dzwon (`kowadlo.wav`, `dzwon.wav`) powstały od zera na potrzeby tej gry.
 
 ## Biblioteki
 

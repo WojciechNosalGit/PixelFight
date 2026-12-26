@@ -14,6 +14,8 @@ const EN = { // rampy energii: biel, jasny, średni, ciemny, głęboki
   smoke: ramp('#8c7f9c', '#6b5f80', '#4b4264', '#332c4a', '#221d36'),
   frost: ramp('#ffffff', '#b4dcff', '#6ea4fa', '#3c58d4', '#20287c'),
   venom: ramp('#fdffd8', '#e2ff56', '#9ade1c', '#4c8c1a', '#20401c'),
+  rune: ramp('#fff6e8', '#ffcf9a', '#f0905a', '#a8502e', '#4c2418'),
+  rock: ramp('#d8d4dc', '#a6a2b0', '#747080', '#4a4756', '#2a2834'),
   ice: ramp('#ffffff', '#d8f8ff', '#8fd8f8', '#4a90d0', '#28508c'),
   ash: ramp('#ff9a2a', '#a83a28', '#4a3038', '#2c2028', '#181218')
 };

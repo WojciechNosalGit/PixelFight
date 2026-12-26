@@ -14,11 +14,12 @@ Zbiorczy opis wszystkich postaci w grze Pixel Fight: kim są, co robią ich cios
 8. [Morgrath](#8-morgrath--władca-pożogi)
 9. [Isvara](#9-isvara--królowa-zimy)
 10. [Zhaira](#10-zhaira--jadowa-żmija)
-11. [Gdzie co zmienić](#11-gdzie-co-zmienić)
-12. [Jak dodać nową postać](#12-jak-dodać-nową-postać)
-13. [Rzeczy, o których warto wiedzieć](#13-rzeczy-o-których-warto-wiedzieć)
-14. [Wyniki testów](#14-wyniki-testów)
-15. [Pomysły na później](#15-pomysły-na-później)
+11. [Gorvald](#11-gorvald--kowal-gór)
+12. [Gdzie co zmienić](#12-gdzie-co-zmienić)
+13. [Jak dodać nową postać](#13-jak-dodać-nową-postać)
+14. [Rzeczy, o których warto wiedzieć](#14-rzeczy-o-których-warto-wiedzieć)
+15. [Wyniki testów](#15-wyniki-testów)
+16. [Pomysły na później](#16-pomysły-na-później)
 
 ---
 
@@ -30,34 +31,36 @@ Zbiorczy opis wszystkich postaci w grze Pixel Fight: kim są, co robią ich cios
 - **Dźwięki** to nazwy plików z folderu `assets/sounds`, bez końcówki `.wav`. Znak „+” oznacza, że pliki grają razem.
 - **Nazwa w kodzie** pozwala znaleźć dany ruch wyszukiwarką w folderze `js`.
 
-Każda postać ma w kodzie i w plikach dźwiękowych tę samą nazwę co w grze, tylko małymi literami: `vaelis`, `nekros`, `ankhar`, `kage`, `morgrath`, `isvara`, `zhaira`. Ruchy to nazwa z literą na końcu, np. `vaelisS`, a dźwięki to nazwa po myślniku, np. `krok-vaelis`.
+Każda postać ma w kodzie i w plikach dźwiękowych tę samą nazwę co w grze, tylko małymi literami: `vaelis`, `nekros`, `ankhar`, `kage`, `morgrath`, `isvara`, `zhaira`, `gorvald`. Ruchy to nazwa z literą na końcu, np. `vaelisS`, a dźwięki to nazwa po myślniku, np. `krok-vaelis`.
 
 ---
 
 ## 2. Porównanie postaci
 
-|                                                      | Vaelis                     | Nekros                   | Ankhar                  | Kage                            | Morgrath              | Isvara | Zhaira |
-| ---------------------------------------------------- | -------------------------- | ------------------------ | ----------------------- | ------------------------------- | --------------------- |---|---|
-| Żywioł                                             | błyskawice                | dusze                    | piasek                  | płatki wiśni                  | ogień                | lód | jad |
-| Broń                                                | miecz                      | kosa                     | włócznia              | katana                          | ognisty miecz         | lodowa halabarda | dwa sztylety |
-| Mnożnik siły (`pw`)                              | 0,95                       | 0,98                     | 1,00                    | 0,94                            | 1,08                  | 1,04 | 0,94 |
-| Mnożnik chodu (`spd`)                             | 1,12                       | 1,04                     | 1,02                    | 1,16                            | 0,98                  | 1,03 | 1,18 |
-| Paski na ekranie wyboru (siła / szybkość / magia) | 3 / 5 / 5                  | 3 / 4 / 5                | 4 / 3 / 3               | 2 / 5 / 4                       | 5 / 3 / 4             | 3 / 3 / 5 | 1 / 5 / 3 |
-| Samoczynne ładowanie mocy (z paska magii)           | ×1,08                     | ×1,08                   | ×0,93                  | ×1,00                          | ×1,00                | ×1,08 | ×0,93 |
-| Moc: sam przycisk                                    | fala błyskawic            | wracająca kosa          | trąba piaskowa         | trzy shurikeny                  | kula ognia            | lodowa włócznia | krótki, szybki strzał jadem |
-| Moc: do przodu                                       | szarża z pchnięciem      | teleport za plecy        | przejście pod piaskiem | szarża z opóźnionym cięciem | szarża z wybuchem    | ślizg pod pociskami | podwójne pchnięcie |
-| Moc: w dół                                         | wybuch wokół siebie      | ręce z ziemi, leczą    | ruchome piaski          | kontra                          | słupy ognia          | kolce z ziemi | kałuża jadu |
-| Moc: w powietrzu                                     | piorun z nieba             | wirująca kosa           | trzy włócznie z góry | shurikeny w dół               | nurkowanie            | trzy sople w dół | skos z odbiciem od rywala |
-| Moc: do tyłu                                        | wyskok z cięciem w górę | duch, który goni rywala | bicz, który przyciąga | odskok i klon-pułapka          | bomba rzucana łukiem | ściana z lodu | odskok i skóra-pułapka |
-| Superatak 1                                          | Grom Ostateczny            | Ostatnie Żniwa          | Gniew Pustyni           | Taniec Ostrzy                   | Piekielny Wyrok       | Oddech Zimy | Sto Ukąszeń |
-| Superatak 2                                          | Smok Burzy                 | Król Umarłych          | Oko Słońca            | Deszcz Ostrzy                   | Upadek Gwiazdy        | Lodowy Olbrzym | Matka Węży |
-| Superatak 3                                          | Prędkość Gromu          | Dziki Gon                | Pięści Anubisa        | Dziewięć Ogonów              | Lot Feniksa           | Taniec na Lodzie | Splot |
-| Finisher 1                                           | Sąd Burzy                 | Wyrwana Dusza            | Waga Dusz               | Kwiat Wiśni                    | Serce Pożogi         | Lodowa Rzeźba | Kamienny Wzrok |
-| Finisher 2                                           | Tysiąc Cięć             | Brama Otchłani          | Grobowiec               | Księżyc Cieni                 | Gniew Zaćmienia      | Pod Taflą | Jama Węży |
-| Finisher 3 | Niebiańska Kuźnia | Własny Grób | Plaga Skarabeuszy | Teatr Cieni | Żywy Pomnik | Kula Śnieżna | Wylinka |
-| Finisher 4 | Ostatni Pojedynek | Marionetka | Klepsydra | Tysiąc Żurawi | Smocza Paszcza | Zimowy Walc | Pocałunek Żmii |
+|                                                      | Vaelis                     | Nekros                   | Ankhar                  | Kage                            | Morgrath              | Isvara | Zhaira | Gorvald |
+| ---------------------------------------------------- | -------------------------- | ------------------------ | ----------------------- | ------------------------------- | --------------------- |---|---|---|
+| Żywioł                                             | błyskawice                | dusze                    | piasek                  | płatki wiśni                  | ogień                | lód | jad | kamień i żelazo |
+| Broń                                                | miecz                      | kosa                     | włócznia              | katana                          | ognisty miecz         | lodowa halabarda | dwa sztylety | wielki młot |
+| Mnożnik siły (`pw`)                              | 0,95                       | 0,98                     | 1,00                    | 0,94                            | 1,08                  | 1,04 | 0,94 | 1,17 |
+| Mnożnik chodu (`spd`)                             | 1,12                       | 1,04                     | 1,02                    | 1,16                            | 0,98                  | 1,03 | 1,18 | 0,90 |
+| Paski na ekranie wyboru (siła / szybkość / magia) | 3 / 5 / 5                  | 3 / 4 / 5                | 4 / 3 / 3               | 2 / 5 / 4                       | 4 / 3 / 4             | 3 / 3 / 5 | 1 / 5 / 3 | 5 / 1 / 2 |
+| Samoczynne ładowanie mocy (z paska magii)           | ×1,08                     | ×1,08                   | ×0,93                  | ×1,00                          | ×1,00                | ×1,08 | ×0,93 | ×0,87 |
+| Moc: sam przycisk                                    | fala błyskawic            | wracająca kosa          | trąba piaskowa         | trzy shurikeny                  | kula ognia            | lodowa włócznia | krótki, szybki strzał jadem | głaz rzucany łukiem |
+| Moc: do przodu                                       | szarża z pchnięciem      | teleport za plecy        | przejście pod piaskiem | szarża z opóźnionym cięciem | szarża z wybuchem    | ślizg pod pociskami | podwójne pchnięcie | chwyt, którego nie da się zablokować |
+| Moc: w dół                                         | wybuch wokół siebie      | ręce z ziemi, leczą    | ruchome piaski          | kontra                          | słupy ognia          | kolce z ziemi | kałuża jadu | fala skał po ziemi w obie strony |
+| Moc: w powietrzu                                     | piorun z nieba             | wirująca kosa           | trzy włócznie z góry | shurikeny w dół               | nurkowanie            | trzy sople w dół | skos z odbiciem od rywala | pionowy spadek |
+| Moc: do tyłu                                        | wyskok z cięciem w górę | duch, który goni rywala | bicz, który przyciąga | odskok i klon-pułapka          | bomba rzucana łukiem | ściana z lodu | odskok i skóra-pułapka | kamienna skóra |
+| Superatak 1                                          | Grom Ostateczny            | Ostatnie Żniwa          | Gniew Pustyni           | Taniec Ostrzy                   | Piekielny Wyrok       | Oddech Zimy | Sto Ukąszeń | Młot Przodków |
+| Superatak 2                                          | Smok Burzy                 | Król Umarłych          | Oko Słońca            | Deszcz Ostrzy                   | Upadek Gwiazdy        | Lodowy Olbrzym | Matka Węży | Przebudzenie Góry |
+| Superatak 3                                          | Prędkość Gromu          | Dziki Gon                | Pięści Anubisa        | Dziewięć Ogonów              | Lot Feniksa           | Taniec na Lodzie | Splot | Kuźnia |
+| Finisher 1                                           | Sąd Burzy                 | Wyrwana Dusza            | Waga Dusz               | Kwiat Wiśni                    | Serce Pożogi         | Lodowa Rzeźba | Kamienny Wzrok | Wykuty |
+| Finisher 2                                           | Tysiąc Cięć             | Brama Otchłani          | Grobowiec               | Księżyc Cieni                 | Gniew Zaćmienia      | Pod Taflą | Jama Węży | Zawalony Tunel |
+| Finisher 3 | Niebiańska Kuźnia | Własny Grób | Plaga Skarabeuszy | Teatr Cieni | Żywy Pomnik | Kula Śnieżna | Wylinka | Dłoń Góry |
+| Finisher 4 | Ostatni Pojedynek | Marionetka | Klepsydra | Tysiąc Żurawi | Smocza Paszcza | Zimowy Walc | Pocałunek Żmii | Dzwon Podziemi |
 
-Isvara i Zhaira mają też po jednej własnej zasadzie: Szron (rozdział 9) i Truciznę (rozdział 10).
+Isvara, Zhaira i Gorvald mają też własne zasady: Szron (rozdział 9), Truciznę (rozdział 10) oraz Chwyt i pancerz (rozdział 11).
+
+Gorvald dostaje też 90% obrażeń (`tough` w `CHARS`). Na ekranie wyboru celowo tego nie widać.
 
 Pasek magii działa naprawdę: im wyższy, tym szybciej moc ładuje się sama (tabela `MAGIC` w `js/moves.js`). Paski siły i szybkości to tylko obrazek, a o prawdziwych wartościach decydują `pw` i `spd`.
 
@@ -111,15 +114,15 @@ Wszystkie postacie mają ten sam zestaw. Różnią się siłą, a Nekros i Ankha
 
 **Obrażenia zwykłych ciosów**
 
-| Cios                 | Vaelis | Nekros | Ankhar | Kage | Morgrath | Isvara | Zhaira |
-| -------------------- | ------ | ------ | ------ | ---- | -------- |---|---|
-| Lekki 1 i 2          | 2,1    | 2,2    | 2,2    | 2,1  | 2,4      | 2,3 | 2,1 |
-| Lekki 3              | 4,5    | 4,7    | 4,8    | 4,5  | 5,2      | 5,0 | 4,5 |
-| Ciężki             | 9,6    | 9,9    | 10,1   | 9,5  | 10,9     | 10,5 | 9,5 |
-| Podcięcie           | 6,1    | 6,3    | 6,4    | 6,1  | 7,0      | 6,7 | 6,1 |
-| Podrzut              | 7,0    | 7,2    | 7,4    | 6,9  | 7,9      | 7,7 | 6,9 |
-| Lekki z powietrza    | 5,2    | 5,4    | 5,5    | 5,2  | 6,0      | 5,7 | 5,2 |
-| Ciężki z powietrza | 8,7    | 9,0    | 9,2    | 8,6  | 9,9      | 9,6 | 8,6 |
+| Cios                 | Vaelis | Nekros | Ankhar | Kage | Morgrath | Isvara | Zhaira | Gorvald |
+| -------------------- | ------ | ------ | ------ | ---- | -------- |---|---|---|
+| Lekki 1 i 2          | 2,1    | 2,2    | 2,2    | 2,1  | 2,4      | 2,3 | 2,1 | 2,6 |
+| Lekki 3              | 4,5    | 4,7    | 4,8    | 4,5  | 5,2      | 5,0 | 4,5 | 5,6 |
+| Ciężki             | 9,6    | 9,9    | 10,1   | 9,5  | 10,9     | 10,5 | 9,5 | 11,8 |
+| Podcięcie           | 6,1    | 6,3    | 6,4    | 6,1  | 7,0      | 6,7 | 6,1 | 7,5 |
+| Podrzut              | 7,0    | 7,2    | 7,4    | 6,9  | 7,9      | 7,7 | 6,9 | 8,6 |
+| Lekki z powietrza    | 5,2    | 5,4    | 5,5    | 5,2  | 6,0      | 5,7 | 5,2 | 6,5 |
+| Ciężki z powietrza | 8,7    | 9,0    | 9,2    | 8,6  | 9,9      | 9,6 | 8,6 | 10,8 |
 
 **Dźwięki zwykłych ciosów.** W miejsce `…` wchodzi nazwa postaci, np. `zamach-lekki-kage`.
 
@@ -161,6 +164,8 @@ Wszystkie postacie mają ten sam zestaw. Różnią się siłą, a Nekros i Ankha
 | Odepchnięcie przy ścianie | Gdy ściana zatrzyma trafionego lub blokującego, o tyle samo cofa się ten, kto uderzył z bliska. Pociski nie odpychają strzelającego                                                                                                                                                                                                                                                  |                                                       |
 | Wyrwanie się               | Blok i unik wciśnięte naraz, koszt 40 mocy (dwie kreski paska). Odrzuca rywala stojącego bliżej niż 110 pikseli, nie zadaje obrażeń, kasuje jego pociski w pobliżu i przez 26 klatek chroni przed ciosami. Działa też w trakcie obrywania i w powietrzu; wtedy wystarczy wcisnąć unik przy trzymanym bloku. Nie działa po złamaniu gardy, na leżąco i w trakcie superataku | `magia/krag-gromow` + `magia/wybuch-bas`          |
 | Wstawanie                   | Leżącego nie da się trafić, wstający jest chroniony                                                                                                                                                                                                                                                                                                                                   |                                                       |
+| Chwyt (tylko Gorvald) | Omija blok. Ratuje skok, unik, kontra Kage albo szybki cios przed złapaniem. Nie łapie w powietrzu, na leżąco, przy wstawaniu ani przez 12 klatek po otrzymaniu ciosu, więc nie da się go wpleść w serię | `magia/chwyt` |
+| Pancerz (tylko Gorvald) | W trakcie ciężkiego ciosu z ziemi znosi jeden lekki cios. Obrażenia wchodzą, ale zamach trwa dalej. Drugi lekki, ciężki, moc i superatak przerywają go normalnie | `magia/kamien` |
 
 ### 3.5. Moc i superatak
 
@@ -700,7 +705,7 @@ Fala po ziemi i szybka scena w ruchu, 25,9 obrażeń.
 
 ### Superatak 1: Piekielny Wyrok (`morgrathU`, `Game.inferno`)
 
-Szarża z ogromnym cięciem, 31,8 obrażeń, najwięcej w grze. Dźwięki według punktu 3.5, żywioł `magia/ogien`. Po ostatnim cięciu (a także po chybieniu i bloku) wokół wybuchają słupy ognia: `wybuch` + `wybuch-bas` + kilka razy `slup-ognia`.
+Szarża z ogromnym cięciem, 31,8 obrażeń. Dźwięki według punktu 3.5, żywioł `magia/ogien`. Po ostatnim cięciu (a także po chybieniu i bloku) wokół wybuchają słupy ognia: `wybuch` + `wybuch-bas` + kilka razy `slup-ognia`.
 
 ### Superatak 2: Upadek Gwiazdy (`morgrathV`, scena `+morgrath`)
 
@@ -997,7 +1002,119 @@ Fala po ziemi i szybka scena w ruchu, 24,2 obrażeń.
 
 ---
 
-## 11. Gdzie co zmienić
+## 11. Gorvald — Kowal Gór
+
+**Kim jest:** najszersza postać w grze. Zbroja z kamiennych płyt ze świecącymi runami, broda z żelaznych pierścieni, skórzany fartuch, futrzany płaszcz i wielki młot. Drugi kolor: piaskowiec i turkus.
+
+**Styl gry:** najsilniejszy i najwolniejszy. Powoli podchodzi, a z bliska rzuca rywalem. Najtrudniej mu z tymi, którzy trzymają go z daleka.
+
+**Własna zasada, Chwyt i pancerz**
+
+- **Chwyt:** jako jedyny ma ruch, którego nie da się zablokować. Można go uniknąć skokiem, unikiem albo szybkim ciosem. Po pudle stoi odsłonięty.
+- **Pancerz:** jeden lekki cios nie przerywa jego ciężkiego. Drugi już tak, podobnie jak ciężki cios, moc i superatak.
+- **Twardość:** dostaje 90% obrażeń.
+
+**Dźwięki stałe**
+
+| Rola | Plik |
+|---|---|
+| Zamach lekki / ciężki | `bron/zamach-lekki-gorvald` / `bron/zamach-ciezki-gorvald` |
+| Broń przy trafieniu | `bron/ostrze-gorvald` |
+| Kroki | `ruch/krok-gorvald` |
+| Żywioł | `magia/kamien` |
+
+### Moce specjalne
+
+| Moc | Nazwa w kodzie | Obrażenia | Start / całość | Co robi |
+|---|---|---|---|---|
+| Rzut Głazem (sam przycisk) | `gorvaldS`, `SHOT.boulder` | 11,8 | 21 / 46 | Wyrywa głaz z ziemi i rzuca nim po łuku. Wolny, ale przewraca |
+| Chwyt Kowala (do przodu) | `gorvaldF`, rzut `gorvaldT` | 12,9 | 16 / 50 | Krótki dobieg i rzut o ziemię. Łapie z ok. 70 pikseli i omija blok |
+| Wstrząs (w dół) | `gorvaldD`, `ZONE.slab` | 10,8 | 19 / 54 | Młot w ziemię: skały wyrastają kolejno przed nim i trochę za nim. Trafia tylko nisko, więc można przeskoczyć |
+| Spadająca Góra (w powietrzu) | `gorvaldA` | 12,9 | 11 / do ziemi | Spada pionowo. Zablokowana zabiera połowę gardy |
+| Runa Żelaza (do tyłu) | `gorvaldB`, `STONE_TIME` | – | 11 / 28 | Kamienna skóra na 100 klatek (1,7 s): połowa obrażeń, a lekkie ciosy i pociski go nie zatrzymują. Może chodzić, skakać i blokować, ale nie atakuje i nie robi uniku. Ciężki cios z bliska ją rozbija |
+
+| Moc | Na starcie | W trakcie | Przy trafieniu |
+|---|---|---|---|
+| Rzut Głazem | `zamach-ciezki-gorvald` + `kamien` | `rzut-glazem` | `kamien` + `trafienie-ciezkie` + `ostrze-gorvald`, głaz pęka: `pekniecie-glazu` |
+| Chwyt Kowala | `zamach-ciezki-gorvald` + `kamien` | `chwyt` | `wstrzas` + `wybuch-bas` |
+| Wstrząs | `zamach-ciezki-gorvald` + `kamien` | `wstrzas` + `wybuch-bas` | `kamien` + `trafienie-ciezkie` + `ostrze-gorvald` |
+| Spadająca Góra | `zamach-ciezki-gorvald` + `kamien` | `nurkowanie` | `kamien` + `trafienie-ciezkie` + `ostrze-gorvald` |
+| Runa Żelaza | `zamach-ciezki-gorvald` + `kamien` | `runa-zelaza` | gdy skóra pęka: `pekniecie-glazu` |
+
+### Superatak 1: Młot Przodków (`gorvaldU`)
+
+Jeden potężny zamach z bliska, 32,3 obrażeń, najwięcej w grze. Na końcu z ziemi wyrasta rząd skał. Dźwięki według punktu 3.5, żywioł `magia/kamien`, przy uderzeniu także `wstrzas` + `kowadlo`.
+
+### Superatak 2: Przebudzenie Góry (`gorvaldV`, scena `+gorvald`)
+
+Fala po ziemi i przyzwanie, 32,3 obrażeń.
+
+| Co się dzieje | Dźwięki |
+|---|---|
+| Uderza młotem, za rywalem wyrasta twarz w skale | `gong`, potem `wstrzas` + `kowadlo`, `zawal` |
+| Zapalają się oczy, góra ryczy, a ze stropu lecą kamienie | `bicie-serca`, `runa-zelaza`, potem `wstrzas` + `rece-z-ziemi`, 5× `kamien` |
+| Wciąga rywala do paszczy | `wichura`, potem `nurkowanie` |
+| Żuje go | `pekniecie-glazu` + `wybuch`, potem na zmianę `chwyt` i `pekniecie-glazu` |
+| Wypluwa go w górę i się rozpada | `bicie-serca`, potem `wstrzas`, na końcu `pekniecie-glazu` |
+
+### Superatak 3: Kuźnia (`gorvaldW`, scena `+gorvald3`)
+
+Fala po ziemi i szybka scena w ruchu, 32,3 obrażeń.
+
+| Co się dzieje | Dźwięki |
+|---|---|
+| Podbija rywala, a spod ziemi wyrasta kowadło | `unik`, `zawal`, potem `kowadlo` + `ladowanie` |
+| Dziesięć uderzeń, coraz szybszych; rywal się rozżarza | 10× `kowadlo` |
+| Cisza i wyskok | `bicie-serca`, `skok` + `ladowanie-mocy` |
+| Spada razem z olbrzymim młotem z nieba | `nurkowanie`, potem `kowadlo` + `wstrzas` + `wybuch` |
+
+### Finisher 1: Wykuty (`gorvald0`)
+
+| Co się dzieje | Dźwięki |
+|---|---|
+| Pod rywalem wyrasta kowadło | `ladowanie-mocy`, `wstrzas`, `zawal`, `bicie-serca` |
+| Trzy ciężkie uderzenia spłaszczają go w rozżarzoną sztabę | kadr cięcia, 3× `kowadlo` + `trafienie-ciezkie` |
+| Siedem szybkich uderzeń wykuwa z niej ostrze | 7× `kowadlo` |
+| Ostrze syczy i stygnie; na rękojeści został hełm | `syk-weza` + `ladowanie` |
+| Cisza i długi zamach | `tykanie-koniec`, `bicie-serca` |
+| Jednym ciosem wbija je w ziemię po hełm | kadr cięcia, `wybuch` + `kowadlo` + `wstrzas` + `roztrzaskanie` |
+
+### Finisher 2: Zawalony Tunel (`gorvald1`)
+
+| Co się dzieje | Dźwięki |
+|---|---|
+| Nad areną opuszcza się skalny strop | `ladowanie-mocy` + `zawal` |
+| Trzy uderzenia w ziemię, po każdym strop pęka mocniej | 3× `wstrzas`, w środku `kowadlo` |
+| Odwraca się plecami, a strop spada na rywala | `bicie-serca`, `pekniecie-glazu`, potem `zawal` |
+| Cisza. Z gruzu wysuwa się rękawica | `kamien`, `bicie-serca` |
+| Ogląda się i stuka młotem w ziemię | `krok-gorvald`, `kowadlo` |
+| Spada ostatni, olbrzymi głaz | `nurkowanie`, kadr cięcia, `wybuch` + `wstrzas` + `pekniecie-glazu` + `zawal` |
+
+### Finisher 3: Dłoń Góry (`gorvald2`)
+
+| Co się dzieje | Dźwięki |
+|---|---|
+| Uderza w ziemię, a coś pod nią odpowiada | `ladowanie-mocy`, `wstrzas`, 2× `bicie-serca` |
+| Wyrasta kamienna dłoń i podnosi rywala | `zawal` |
+| Gorvald zaciska pięść, a skalna dłoń robi to samo, na raty | `bicie-serca`, `kamien`, `pekniecie-glazu` |
+| Dłoń się zamyka | kadr cięcia, `chwyt` + `pekniecie-glazu` + `wybuch` |
+| Cisza, a potem pięść wali w ziemię | `bicie-serca`, `nurkowanie`, `wybuch` + `wstrzas` + `roztrzaskanie` + `zawal` |
+| Dłoń chowa się pod ziemią | `rece-z-ziemi` |
+
+### Finisher 4: Dzwon Podziemi (`gorvald3`)
+
+| Co się dzieje | Dźwięki |
+|---|---|
+| Z góry zjeżdża wielki dzwon | `ladowanie-mocy`, 5× `tykanie-koniec`, `bicie-serca` |
+| Spada i zamyka rywala w środku, a ten dobija się od środka | `nurkowanie`, `sarkofag` + `wstrzas`, 2× `blok` |
+| Dwa uderzenia młotem; dźwięk faluje w powietrzu, dzwon pęka | 2× `dzwon` + `kowadlo` |
+| Cisza i rozbieg | `bicie-serca` |
+| Trzecie uderzenie rozbija dzwon | `unik`, kadr cięcia, `dzwon` + `kowadlo` + `wybuch` + `roztrzaskanie` |
+| Rywal stoi jeszcze chwilę, drży i rozsypuje się od samego dźwięku | `dzwon` + `garda-zlamana` + `wybuch` |
+
+---
+
+## 12. Gdzie co zmienić
 
 | Chcę zmienić…                                                            | Plik              | Czego szukać                                                                                                                             |
 | --------------------------------------------------------------------------- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
@@ -1027,7 +1144,7 @@ Fala po ziemi i szybka scena w ruchu, 24,2 obrażeń.
 | Okno „Sterowanie”                                                 | `js/help.js`    | `KEY` (oznaczenia przycisków), `LISTS` (lista ciosów)                                                                               |
 | Sam dźwięk                                                                | `assets/sounds` | podmień plik `.wav` pod tą samą nazwą                                                                                               |
 
-Isvara i Zhaira mają prawie wszystko w jednym pliku: `js/postacie/isvara.js` i `js/postacie/zhaira.js`. Są tam wygląd, dźwięki, ruchy, pociski, sceny superataków i finishery. Poza nimi leżą tylko zasady: zamrożenie w `frost(` w `js/game.js`, a tempo trucizny w `js/fighter.js` (`pois`).
+Isvara, Zhaira i Gorvald mają prawie wszystko w jednym pliku: `js/postacie/isvara.js`, `js/postacie/zhaira.js` i `js/postacie/gorvald.js`. Są tam wygląd, dźwięki, ruchy, pociski, sceny superataków i finishery. Poza nimi leżą tylko zasady: zamrożenie w `frost(` w `js/game.js`, tempo trucizny w `js/fighter.js` (`pois`), a chwyt i pancerz w `canGrab(`, `grab(` i `absorb(` w `js/game.js`.
 
 **Najważniejsze wartości w opisie ciosu (`hits`)**
 
@@ -1050,6 +1167,7 @@ Isvara i Zhaira mają prawie wszystko w jednym pliku: `js/postacie/isvara.js` i 
 | `ice: 1`     | zamraża od razu (Isvara); czas to `ICE_TIME` w `js/game.js` |
 | `ven: 1`     | zatruwa (Zhaira) |
 | `bounce: 1`  | atakujący odbija się od trafionego |
+| `grab: 1`    | chwyt: omija blok i zaczyna rzut (Gorvald) |
 
 ### Skąd w kodzie bierze się dźwięk
 
@@ -1163,18 +1281,32 @@ Kod nie używa nazw plików, tylko krótkich nazw zdarzeń. Zdarzenie z końców
 | `step:zhaira` | `ruch/krok-zhaira` | 0,2 |
 | `hit:zhaira` | `walka/trafienie-lekkie` + `bron/ostrze-zhaira` | 0,75 + 0,4 |
 | `heavy:zhaira` | `walka/trafienie-ciezkie` + `bron/ostrze-zhaira` | 1 + 0,55 |
+| `stone` | `magia/kamien` | 0,55 |
+| `boulder` | `magia/rzut-glazem` | 0,6 |
+| `rubble` | `magia/pekniecie-glazu` | 0,75 |
+| `quake` | `magia/wstrzas` + `magia/wybuch-bas` | 0,8 + 0,4 |
+| `rune` | `magia/runa-zelaza` | 0,7 |
+| `cavein` | `magia/zawal` | 0,9 |
+| `grab` | `magia/chwyt` | 0,8 |
+| `anvil` | `magia/kowadlo` | 0,7 |
+| `bell` | `magia/dzwon` | 0,95 |
+| `swing:gorvald` | `bron/zamach-lekki-gorvald` | 0,4 |
+| `swing2:gorvald` | `bron/zamach-ciezki-gorvald` | 0,5 |
+| `step:gorvald` | `ruch/krok-gorvald` | 0,2 |
+| `hit:gorvald` | `walka/trafienie-lekkie` + `bron/ostrze-gorvald` | 0,75 + 0,4 |
+| `heavy:gorvald` | `walka/trafienie-ciezkie` + `bron/ostrze-gorvald` | 1 + 0,55 |
 
 Zdarzenia ogólne `swing` i `swing2` (bez postaci) to tylko zapas dla postaci bez własnych zamachów. Obecnie nic ich nie używa: każda postać ma swoje.
 
 ---
 
-## 12. Jak dodać nową postać
+## 13. Jak dodać nową postać
 
 Cała postać mieści się w jednym pliku. Najłatwiej skopiować `js/postacie/isvara.js` i zmieniać po kolei:
 
 1. **Wygląd**: hełm w `HELM`, dwa zestawy kolorów w `STYLES`, zbroja i peleryna w `LOOK`, broń w `WEAPON`.
 2. **Dźwięki**: własne zdarzenia w `SOUNDS` i wywołanie `heroSounds('<nazwa>')`. Głosy to `VOX` i `CRY`.
-3. **Postać**: wpis w `CHARS` i `ROSTER.push('<nazwa>')`. Pole `back` mówi botowi, kiedy użyć mocy do tyłu.
+3. **Postać**: wpis w `CHARS` i `ROSTER.push('<nazwa>')`. Pole `back` mówi botowi, kiedy użyć mocy do tyłu, a `near` to samo dla mocy do przodu (potrzebne tylko chwytowi).
 4. **Ruchy** w `MOVES`: `<nazwa>S`, `F`, `B`, `D`, `A` i `U`, a potem `bigUlts('<nazwa>')`, które tworzy `<nazwa>V` i `<nazwa>W`.
 5. **Własne pociski i ataki z ziemi** w `SHOT` i `ZONE`, jeśli moce ich potrzebują.
 6. **Sceny** w `Cine`: superataki `+<nazwa>` i `+<nazwa>3`, cztery finishery od `<nazwa>0` do `<nazwa>3` (nazwy po kolei w polu `fin` w `CHARS`).
@@ -1186,9 +1318,9 @@ Poza tym plikiem:
 9. `assets/sounds`: cztery obowiązkowe pliki, `bron/zamach-lekki-…`, `bron/zamach-ciezki-…`, `bron/ostrze-…`, `ruch/krok-…`, oraz dźwięki własnych mocy.
 10. Dopisanie postaci tutaj, dźwięków w `assets/sounds/LISTA.md`, a nowych źródeł w `LICENCJE.md`.
 
-Pierwsza piątka jest zrobiona starszym sposobem i rozłożona po plikach z rozdziału 11.
+Pierwsza piątka jest zrobiona starszym sposobem i rozłożona po plikach z rozdziału 12.
 
-Ekran wyboru sam ustawia portrety na środku.
+Ekran wyboru sam układa portrety w dwóch rzędach na środku.
 
 ### Jak dodać nową arenę
 
@@ -1216,7 +1348,7 @@ Zasady:
 
 ---
 
-## 13. Rzeczy, o których warto wiedzieć
+## 14. Rzeczy, o których warto wiedzieć
 
 ### Dwie kostki: walka i wygląd
 
@@ -1271,12 +1403,12 @@ Runda finałowa jest szybsza i wyższa. W `TRACKS` zmienia się tempo (`bpm`, `f
 | Co                     | Szczegóły                                                                                                                                                                                                                |
 | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Głosy postaci         | Celowo wyłączone. Włącza je `on: true` w `js/voice.js`                                                                                                                                                             |
-| Zasięg superataków   | Superataki 2 i 3 każdej postaci sięgają ok. 300 pikseli. Superatak 1: ataki Ankhara i Morgratha sięgają ok. 260 pikseli, z większej odległości chybiają. Vaelis, Nekros, Kage i Zhaira sięgają dalej, a Isvara najbliżej, ok. 140 pikseli |
+| Zasięg superataków   | Superataki 2 i 3 każdej postaci sięgają ok. 300 pikseli. Superatak 1: ataki Ankhara i Morgratha sięgają ok. 260 pikseli, z większej odległości chybiają. Vaelis, Nekros, Kage i Zhaira sięgają dalej, a Isvara najbliżej, ok. 140 pikseli. Gorvald ma ten sam ruch co Morgrath |
 | Własne dźwięki mocy | Każda moc ma własny dźwięk. Wyjątkami są piorun z nieba Vaelisa (`piorun`) oraz przejście pod piaskiem i ruchome piaski Ankhara (`piasek`). Grad Isvary brzmi jak jej włócznia, a Spadający Kieł Zhairy jak Atak Żmii                                                                      |
 
 ---
 
-## 14. Wyniki testów
+## 15. Wyniki testów
 
 Testy z 25.12.2026. Walczyły ze sobą boty tego samego poziomu, każda postać z każdą. Boty nie grają jak ludzie, więc liczby pokazują kierunek, a nie wyrok.
 
@@ -1284,26 +1416,27 @@ Testy z 25.12.2026. Walczyły ze sobą boty tego samego poziomu, każda postać 
 
 Liczby w tym rozdziale są sprzed osłabienia lekkich ciosów (26.12.2026). Osobna próba na ok. 9 tysiącach rund pokazała, że siła postaci prawie się przez nie nie zmieniła.
 
-### Siedem postaci: stan obecny
+### Osiem postaci: stan obecny
 
-Testy z 26.12.2026, już z Isvarą i Zhairą i z obecnymi zasadami. Ile meczów wygrywa każda postać:
+Testy z 26.12.2026, już z Gorvaldem. Ile meczów wygrywa każda postać:
 
 | Postać | Średni bot | Trudny bot |
 |---|---|---|
-| Nekros | 60% | 60% |
-| Morgrath | 54% | 52% |
-| Zhaira | 51% | 52% |
-| Kage | 50% | 48% |
-| Ankhar | 47% | 50% |
-| Isvara | 51% | 45% |
-| Vaelis | 41% | 43% |
+| Nekros | 58% | 59% |
+| Gorvald | 53% | 49% |
+| Zhaira | 53% | 53% |
+| Morgrath | 52% | 50% |
+| Isvara | 50% | 46% |
+| Ankhar | 48% | 47% |
+| Kage | 47% | 49% |
+| Vaelis | 39% | 47% |
 
-- Ok. 3000 meczów na poziom, ponad 860 na postać, margines ok. 3,5 punktu. Żaden mecz się nie zawiesił.
-- Isvara jest zmierzona osobno, już z zamrażającymi pociskami (ok. 1900 meczów na poziom).
-- Nowe postacie mieszczą się w środku stawki. Nekros nadal jest za silny, a Vaelis za słaby.
-- Bot nie umie wykorzystać zamrożenia, więc w rękach gracza Isvara może być mocniejsza, niż pokazuje tabela.
+- Ok. 3500 meczów na poziom, ok. 850–900 na postać, margines ok. 3,5 punktu. Żaden mecz się nie zawiesił.
+- Gorvald przeciw samemu Morgrathowi wygrywa 47% meczów na obu poziomach (ponad 1500 meczów na poziom).
+- Nekros nadal jest za silny, a Vaelis najsłabszy.
+- Bot trafia chwytem mniej więcej co piąty raz. Człowiek, który umie do niego podejść, może grać Gorvaldem lepiej. Bot nie wykorzystuje też zamrożenia Isvary.
 
-Dalsze punkty (14.1 i 14.2) to starsze pomiary, z czasów pięciu postaci.
+Dalsze punkty (15.1 i 15.2) to starsze pomiary, z czasów pięciu postaci.
 
 ### Klepanie samego lekkiego ciosu
 
@@ -1314,7 +1447,7 @@ Ile rund wygrywa gracz, który tylko idzie do przodu i wciska lekki, z botem:
 | Przed osłabieniem | 99% | 52% | 23% |
 | Teraz | 75% | 4% | 1% |
 
-### 14.1. Turniej: ile meczów wygrywa każda postać
+### 15.1. Turniej: ile meczów wygrywa każda postać
 
 | Postać | Średni bot: przed | po | teraz | Trudny bot: przed | po | teraz |
 |---|---|---|---|---|---|---|
@@ -1338,7 +1471,7 @@ Ile rund wygrywa gracz, który tylko idzie do przodu i wciska lekki, z botem:
 | Kage | 57% | 31% | 45% | – | 40% |
 | Morgrath | 62% | 35% | 58% | 61% | – |
 
-### 14.2. Statystyki mocy
+### 15.2. Statystyki mocy
 
 Średni bot, przed zmianami.
 
@@ -1388,7 +1521,7 @@ Ile rund wygrywa gracz, który tylko idzie do przodu i wciska lekki, z botem:
 
 ---
 
-## 15. Pomysły na później
+## 16. Pomysły na później
 
 Tego jeszcze nie ma w grze.
 
@@ -1398,7 +1531,7 @@ Każda moc miałaby dwa warianty, a gra losowałaby, który wyjdzie. Proponowane
 
 1. **Następny wariant widać z góry**, jako małą ikonę przy pasku mocy. Losowość zostaje, ale obaj gracze wiedzą, czego się spodziewać. Przy losowaniu w ciemno gracz przegrywałby przez pecha, a serii ciosów nie dałoby się powtórzyć.
 2. **Oba warianty mają tę samą rolę**, ten sam koszt i podobną siłę. Różnią się przebiegiem.
-3. **Najpierw tylko moc do przodu**, czyli 7 nowych ruchów zamiast 35. Jeśli się sprawdzi, dojdą następne.
+3. **Najpierw tylko moc do przodu**, czyli 8 nowych ruchów zamiast 40. Jeśli się sprawdzi, dojdą następne.
 
 | Postać | Moc do przodu teraz | Drugi wariant |
 |---|---|---|
@@ -1408,13 +1541,13 @@ Każda moc miałaby dwa warianty, a gra losowałaby, który wyjdzie. Proponowane
 | Kage | Iaido | **Taniec Cieni:** trzy szybkie doskoki, każdy z cięciem |
 | Morgrath | Ognista szarża | **Taran Pożogi:** wolniejszy, ale jeden cios go nie zatrzyma |
 
-Dla Isvary i Zhairy drugi wariant trzeba dopiero wymyślić.
+Dla Isvary, Zhairy i Gorvalda drugi wariant trzeba dopiero wymyślić.
 
-Najpierw warto wyrównać siłę postaci (rozdział 14), bo nowe moce utrudnią balans.
+Najpierw warto wyrównać siłę postaci (rozdział 15), bo nowe moce utrudnią balans.
 
-### Trzy nowe postacie
+### Dwie nowe postacie
 
-Propozycja do dyskusji, nic z tego nie jest jeszcze w kodzie. Z pierwotnej piątki pomysłów Isvara i Zhaira są już w grze (rozdziały 9 i 10). Imiona, moce i liczby można dowolnie zmieniać.
+Propozycja do dyskusji, nic z tego nie jest jeszcze w kodzie. Z pierwotnej piątki pomysłów Isvara, Zhaira i Gorvald są już w grze (rozdziały 9, 10 i 11). Imiona, moce i liczby można dowolnie zmieniać.
 
 **Założenia**
 
@@ -1422,36 +1555,18 @@ Propozycja do dyskusji, nic z tego nie jest jeszcze w kodzie. Z pierwotnej piąt
 2. **Jedna własna zasada na postać.** To ona odróżnia styl gry, reszta działa jak u innych: pięć mocy, trzy superataki, cztery finishery (poniżej są pomysły na pierwsze dwa).
 3. **Każda ma wyraźną słabość**, żeby dało się z nią walczyć.
 
-| | Gorvald | Karmilla | Orryn |
-|---|---|---|---|
-| Przydomek | Kowal Gór | Krwawa Hrabina | Pan Godzin |
-| Żywioł | kamień i żelazo | krew | czas |
-| Broń | wielki młot | rapier | ostrze ze wskazówki zegara |
-| Kolory | szarość i miedź | karmin i czerń | mosiądz i turkus |
-| Styl | podchodzi i rzuca | ryzykuje własnym życiem | zastawia pułapki w czasie |
-| Własna zasada | Rzut i pancerz | Płaci życiem | Echo |
-| Siła / szybkość / magia | 5 / 1 / 2 | 4 / 4 / 3 | 2 / 3 / 5 |
-| Słabość | wolny, łatwo go trzymać z daleka | sama się osłabia | trudny, słaby bez przygotowania |
-| Trudność dla gracza | średnia | trudna | bardzo trudna |
-| Ile pracy w kodzie | dużo | średnio | dużo |
-
-#### Gorvald — Kowal Gór
-
-**Wygląd:** najszersza postać w grze, zbroja z kamiennych płyt ze świecącymi runami, broda z żelaznych pierścieni.
-
-**Własna zasada, Rzut i pancerz:** jako jedyny ma chwyt, którego nie da się zablokować. Można go uniknąć skokiem albo unikiem. Jego ciężki cios wytrzymuje jedno lekkie trafienie bez przerwania.
-
-| Moc | Nazwa | Co robi |
+| | Karmilla | Orryn |
 |---|---|---|
-| Sam przycisk | Rzut Głazem | Wolny, ciężki pocisk po łuku |
-| Do przodu | Chwyt Kowala | Krótki dobieg i rzut o ziemię, omija blok |
-| W dół | Wstrząs | Młot w ziemię: fala trafia tylko stojących na ziemi |
-| W powietrzu | Spadająca Góra | Spada pionowo jak kamień, mocno osłabia gardę |
-| Do tyłu | Runa Żelaza | Kamienna skóra: przez chwilę dostaje połowę obrażeń, ale nie może biec |
-
-- **Superataki:** Młot Przodków (jeden potężny zamach), Przebudzenie Góry (twarz w skale połyka rywala), Kuźnia (rywal na kowadle, seria uderzeń w rytmie).
-- **Finishery:** Wykuty (przekuwa zbroję rywala w miecz), Zawalony Tunel (strop spada, zostaje tylko wystająca rękawica).
-- **Arena:** Podziemna Kuźnia z rzeką płynnego metalu.
+| Przydomek | Krwawa Hrabina | Pan Godzin |
+| Żywioł | krew | czas |
+| Broń | rapier | ostrze ze wskazówki zegara |
+| Kolory | karmin i czerń | mosiądz i turkus |
+| Styl | ryzykuje własnym życiem | zastawia pułapki w czasie |
+| Własna zasada | Płaci życiem | Echo |
+| Siła / szybkość / magia | 4 / 4 / 3 | 2 / 3 / 5 |
+| Słabość | sama się osłabia | trudny, słaby bez przygotowania |
+| Trudność dla gracza | trudna | bardzo trudna |
+| Ile pracy w kodzie | średnio | dużo |
 
 #### Karmilla — Krwawa Hrabina
 
@@ -1492,17 +1607,15 @@ Propozycja do dyskusji, nic z tego nie jest jeszcze w kodzie. Z pierwotnej piąt
 
 **Proponowana kolejność**
 
-1. **Gorvald:** najbardziej zmienia grę, bo wprowadza rzut. Obecne postacie potrzebują do tego także animacji bycia rzucanym.
-2. **Karmilla**.
-3. **Orryn:** najtrudniejszy do zrobienia i do wyważenia.
+1. **Karmilla**.
+2. **Orryn:** najtrudniejszy do zrobienia i do wyważenia.
 
 **Co trzeba przygotować wcześniej**
 
-- **Siła postaci:** Nekros jest za silny, a Vaelis za słaby (rozdział 14). Najlepiej wyrównać ich przed dodaniem nowych.
+- **Siła postaci:** Nekros jest za silny, a Vaelis za słaby (rozdział 15). Najlepiej wyrównać ich przed dodaniem nowych.
 - **Dźwięki:** każda postać potrzebuje co najmniej czterech własnych plików i dźwięków mocy.
-- **Bot:** musi nauczyć się nowych zasad, czyli rzutu, płacenia życiem i Echa.
+- **Bot:** musi nauczyć się nowych zasad, czyli płacenia życiem i Echa.
 
 **Do rozstrzygnięcia**
 
-1. Czy wszystkie trzy pasują, czy któraś jest do wymiany?
-2. Czy chcemy w grze rzut, którego nie da się zablokować?
+1. Czy obie pasują, czy któraś jest do wymiany?

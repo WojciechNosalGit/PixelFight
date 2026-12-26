@@ -1,6 +1,6 @@
 'use strict';
 // ───────── Ekran wyboru: lewa strona = gracz 1, prawa = gracz 2 / bot ─────────
-const PORTRAIT = 25; // odstęp portretów w pikselach; dziesięć postaci też się zmieści
+const PORTRAIT = 27, tile = j => { const n = Math.ceil(ROSTER.length / 2), r = j < n ? 0 : 1; return [193 - (r ? ROSTER.length - n : n) * PORTRAIT / 2 + (j - r * n) * PORTRAIT, 10 + r * 34]; }; // portrety w dwóch rzędach, żeby nie wchodziły na długie imiona
 const SHORT = { kbA: 'KLAWIATURA', touch: 'DOTYK', pad0: 'PAD 1', pad1: 'PAD 2', cpu: 'BOT' };
 const LEVELS = ['ŁATWY', 'NORMALNY', 'TRUDNY'], LVCOL = [col('#6fe07a'), col('#ffc83a'), col('#ff5040')];
 // klawiatura ekranowa do wpisania nazwy padem; ostatni rząd to trzy szerokie klawisze: [od kolumny, ile kolumn, napis, przycisk pada, kolor]
@@ -148,10 +148,10 @@ const Sel = {
 
   draw(L) {
     if (Arena.on) return Arena.draw(L); const T = Game.time, c = Game.cfg; this.boxes = []; const box = (s, i, x, y, w, h) => this.boxes.push({ s, i, x, y, w, h });
-    const tu = Touch.ui, gap = PORTRAIT; text(L, !tu ? 'WYBIERZ WOJOWNIKA' : this.side && !Net.on ? 'WYBIERZ POSTAĆ BOTA' : 'WYBIERZ SWOJĄ POSTAĆ', 192, 5, GOLD.slice(0, 3), 1, .5);
+    const tu = Touch.ui; text(L, !tu ? 'WYBIERZ WOJOWNIKA' : this.side && !Net.on ? 'WYBIERZ POSTAĆ BOTA' : 'WYBIERZ SWOJĄ POSTAĆ', 192, 5, GOLD.slice(0, 3), 1, .5);
     // portrety wszystkich postaci ze znacznikami graczy
     ROSTER.forEach((k, j) => {
-      const x = 193 - ROSTER.length * gap / 2 + (gap - 24) / 2 + j * gap, y = 17, st = STYLES[k][0], on = [c.ch[0] === k, c.ch[1] === k]; L.rect(x - 1, y - 1, 24, 24, BLACK); L.rect(x, y, 22, 22, on[0] || on[1] ? st.cloth[3] : DARK);
+      const q0 = tile(j), x = floor(q0[0] + 1.5), y = q0[1] + 7, st = STYLES[k][0], on = [c.ch[0] === k, c.ch[1] === k]; L.rect(x - 1, y - 1, 24, 24, BLACK); L.rect(x, y, 22, 22, on[0] || on[1] ? st.cloth[3] : DARK);
       st.map.map.forEach((r, v) => { for (let u = 0; u < 22; u++) { const p = st.pal[r[u]]; if (p) L.put(x + u, y + 2 + v, p); } });
       [0, 1].forEach(s => { if (!on[s]) return; const q = Game.f[s].S.en[floor(T / 10) & 1 ? 0 : 1], X = s ? x + 11 : x - 1, both = on[0] && on[1]; const x0 = both ? X : x - 1, w = both ? 12 : 24; L.rect(x0, y - 1, w, 1, q); L.rect(x0, y + 22, w, 1, q); if (!both || !s) L.rect(x - 1, y - 1, 1, 24, q); if (!both || s) L.rect(x + 22, y - 1, 1, 24, q); text(L, 'P' + (s + 1), both ? (s ? x + 24 : x - 1) : x + 11, y + 25, q, 1, both ? s : .5); });
     });
@@ -184,13 +184,13 @@ const Sel = {
     if (Net.on) {
       const m = Net.side, f = Game.f[s], S = f.S, x = s ? 196 : 4, ok = this.ready[s], mine = s === m; this.side = m;
       if (!mine) { L.rect(x, 142, 184, 72, BLACK); L.rect(x + 1, 143, 182, 70, col('#3a3560')); L.rect(x + 2, 144, 180, 68, DARK); text(L, c.names[s], x + 92, 154, WHITE, 1, .5); text(L, ok ? 'GOTOWY!' : 'WYBIERA...', x + 92, 171, ok ? S.en.slice(0, 3) : GREY, 2, .5); text(L, this.net(), x + 92, 196, col('#8a84b0'), 1, .5); return; }
-      ROSTER.forEach((k, j) => add(193 - ROSTER.length * PORTRAIT / 2 + j * PORTRAIT, 10, PORTRAIT, 46, () => { if (ok || c.ch[m] === k) return; c.ch[m] = k; this.refresh(m); Net.tell(); Snd.play('move'); }));
+      ROSTER.forEach((k, j) => add(...tile(j), PORTRAIT, 34, () => { if (ok || c.ch[m] === k) return; c.ch[m] = k; this.refresh(m); Net.tell(); Snd.play('move'); }));
       bt('NAZWA', x, 142, 90, 32, false, c.names[m], () => { if (!ok) this.rename(m, 'touch'); }); bt('← WYJDŹ', x + 94, 142, 90, 32, false, undefined, () => this.quit());
       L.rect(x, 179, 184, 35, BLACK); L.rect(x + 1, 180, 182, 33, ok ? S.en[1] : GOLD[2]); L.rect(x + 2, 181, 180, 31, ok ? S.cloth[3] : col('#5a1c30')); text(L, ok ? 'GOTOWY!' : 'WALCZ!', x + 92, 190, ok ? S.en.slice(0, 3) : floor(T / 14) & 1 ? EN.fire.slice(0, 3) : GOLD.slice(0, 3), 2, .5);
       add(x, 176, 184, 40, () => { if (ok) return this.back(m); this.row[m] = 2; this.confirm(m, 'touch'); }); return;
     }
     if (!s) {
-      ROSTER.forEach((k, j) => add(193 - ROSTER.length * PORTRAIT / 2 + j * PORTRAIT, 10, PORTRAIT, 46, () => { if (rd || c.ch[this.side] === k) return; c.ch[this.side] = k; this.refresh(this.side); Snd.play('move'); }));
+      ROSTER.forEach((k, j) => add(...tile(j), PORTRAIT, 34, () => { if (rd || c.ch[this.side] === k) return; c.ch[this.side] = k; this.refresh(this.side); Snd.play('move'); }));
       bt('NAZWA', 4, 142, 90, 32, false, c.names[0], () => { if (!rd) this.rename(0, 'touch'); }); bt('MOJA POSTAĆ', 98, 142, 90, 32, !this.side && !rd, CHARS[c.ch[0]].name, side(0));
       const S = Game.f[0].S; L.rect(4, 179, 184, 35, BLACK); L.rect(5, 180, 182, 33, rd ? S.en[1] : GOLD[2]); L.rect(6, 181, 180, 31, rd ? S.cloth[3] : col('#5a1c30')); text(L, rd ? 'GOTOWY!' : 'WALCZ!', 96, 190, rd ? S.en.slice(0, 3) : floor(T / 14) & 1 ? EN.fire.slice(0, 3) : GOLD.slice(0, 3), 2, .5);
       add(4, 176, 184, 40, () => { if (rd) return this.back(0); this.row[0] = this.rows(0).indexOf('go'); this.confirm(0, 'touch'); }); if (!rd) bt('← MENU', 162, 116, 60, 22, false, undefined, () => this.quit());

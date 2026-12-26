@@ -18,6 +18,7 @@ Każdy plik nazywa się tak jak to, za co odpowiada. Jeden plik = jeden dźwięk
 | `zamach-lekki-ankhar.wav` | Lekki cios Ankhara | WHSH_MOVEMENT-Wind Sweep Swish |
 | `zamach-lekki-isvara.wav` | Lekki cios Isvary | WHSH_MOVEMENT-Wind Shaker |
 | `zamach-lekki-zhaira.wav` | Lekki cios Zhairy, drugie pchnięcie Ataku Żmii | DSGNMisc_PROJECTILE-High Whoosh |
+| `zamach-lekki-gorvald.wav` | Lekki cios Gorvalda | DSGNMisc_MOVEMENT-Noise Sweeper |
 | `zamach-ciezki-vaelis.wav` | Ciężki cios i moce Vaelisa, zamach w finisherze Sąd Burzy | WHSH_MOVEMENT-Windy Swipy |
 | `zamach-ciezki-kage.wav` | Ciężki cios i moce Kage | DSGNMisc_MELEE-Bit Sword |
 | `zamach-ciezki-nekros.wav` | Ciężki cios i moce Nekrosa | WHSH_MOVEMENT-Windy Passby |
@@ -25,6 +26,7 @@ Każdy plik nazywa się tak jak to, za co odpowiada. Jeden plik = jeden dźwięk
 | `zamach-ciezki-ankhar.wav` | Ciężki cios i moce Ankhara | WHSH_MOVEMENT-Sand Swipe |
 | `zamach-ciezki-isvara.wav` | Ciężki cios i moce Isvary | SWSH_MOVEMENT-Sparkle Passby |
 | `zamach-ciezki-zhaira.wav` | Ciężki cios i moce Zhairy | SWSH_MOVEMENT-Reso Swish |
+| `zamach-ciezki-gorvald.wav` | Ciężki cios i moce Gorvalda | WHSH_MOVEMENT-Windy Passby, obniżony |
 | `ostrze-vaelis.wav` | Dodatek do trafienia: stal Vaelisa | DSGNMisc_MELEE-Sword Reflect |
 | `ostrze-kage.wav` | Dodatek do trafienia: katana Kage | FGHTImpt_MELEE-Swish Hit |
 | `ostrze-nekros.wav` | Dodatek do trafienia: kosa Nekrosa | FGHTImpt_MELEE-Crunch Kick |
@@ -32,6 +34,7 @@ Każdy plik nazywa się tak jak to, za co odpowiada. Jeden plik = jeden dźwięk
 | `ostrze-ankhar.wav` | Dodatek do trafienia: włócznia Ankhara | DSGNMisc_HIT-Hit Rattle |
 | `ostrze-isvara.wav` | Dodatek do trafienia: halabarda Isvary | UIGlitch_USABLE-Glassy Click |
 | `ostrze-zhaira.wav` | Dodatek do trafienia: sztylety Zhairy | CC0, Kenney RPG Audio: knife_slice2 |
+| `ostrze-gorvald.wav` | Dodatek do trafienia: młot Gorvalda | DSGNImpt_MELEE-Hollow Punch |
 | `ciecie.wav` | Ostre cięcie: moce Kage, superataki, finishery | DSGNMisc_MELEE-Sword Slash |
 
 ## walka
@@ -59,6 +62,7 @@ Każdy plik nazywa się tak jak to, za co odpowiada. Jeden plik = jeden dźwięk
 | `krok-ankhar.wav` | Kroki Ankhara | FEETMisc_STEP-Boots on Sand |
 | `krok-isvara.wav` | Kroki Isvary | DSGNTonl_STEP-Magic Step |
 | `krok-zhaira.wav` | Kroki Zhairy | FEETMisc_STEP-Boots on Grass |
+| `krok-gorvald.wav` | Kroki Gorvalda | FEETMisc_STEP-Boots on Concrete, obniżony |
 
 ## magia
 
@@ -109,6 +113,15 @@ Każdy plik nazywa się tak jak to, za co odpowiada. Jeden plik = jeden dźwięk
 | `gniazdo.wav` | Zhaira: Gniazdo; także wpadnięcie pod lód (finisher Isvary) | CC0, lentikula Basic Spell Impacts: Water Spell Impact 4 |
 | `zrzucona-skora.wav` | Zhaira: Zrzucona Skóra | CC0, lentikula Druid Spell Impacts: Plant Spell Impact 1 |
 | `syk-weza.wav` | Zhaira: Sto Ukąszeń, pęknięcie skóry, węże w scenach | DSGNImpt_EXPLOSION-Flare Extinguish |
+| `kamien.wav` | Moce i pancerz Gorvalda | CC0, lentikula Druid Spell Impacts: Earth Spell Impact 2 |
+| `rzut-glazem.wav` | Gorvald: Rzut Głazem | CC0, lentikula Druid Spell Impacts: Earth Spell Impact 4 |
+| `pekniecie-glazu.wav` | Pęka głaz albo kamienna skóra, gruz w scenach | CC0, lentikula Druid Spell Impacts: Earth Spell Impact 2 |
+| `wstrzas.wav` | Gorvald: Wstrząs, rzut o ziemię, uderzenia w scenach | CC0, lentikula Druid Spell Impacts: Earth Spell Impact 5 |
+| `zawal.wav` | Gorvald: wyrastające skały i zawalony strop w scenach | CC0, lentikula Druid Spell Impacts: Earth Spell Impact 3 |
+| `runa-zelaza.wav` | Gorvald: Runa Żelaza, zapalające się oczy góry | DSGNSynth_BUFF-Bonus Max Shield |
+| `chwyt.wav` | Gorvald: złapanie rywala, żucie i zgniatanie w scenach | DSGNImpt_EXPLOSION-Crunching |
+| `kowadlo.wav` | Młot o kowadło w scenach Gorvalda | własny, zrobiony od zera |
+| `dzwon.wav` | Finisher Dzwon Podziemi | własny, zrobiony od zera |
 | `ladowanie-mocy.wav` | Początek superataku i finishera | MAGSpel_CAST-Energy Riser |
 | `wybuch.wav` | Wybuchy, K.O. | DSGNImpt_EXPLOSION-Cruncher |
 | `wybuch-bas.wav` | Niski dół pod każdym wybuchem | DSGNImpt_EXPLOSION-Bass Hit |

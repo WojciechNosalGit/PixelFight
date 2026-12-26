@@ -128,7 +128,7 @@ const CHARS = {
   vaelis: { name: 'VAELIS', title: 'RYCERZ BURZY', el: 'bolt', stat: [3, 5, 5], spd: 1.12, pw: .95, ult: ['GROM OSTATECZNY', 'SMOK BURZY', 'PRĘDKOŚĆ GROMU'], fin: ['SĄD BURZY', 'TYSIĄC CIĘĆ', 'NIEBIAŃSKA KUŹNIA', 'OSTATNI POJEDYNEK'] },
   kage: { name: 'KAGE', title: 'OSTRZE ZMIERZCHU', el: 'petal', stat: [2, 5, 4], spd: 1.16, pw: .94, ult: ['TANIEC OSTRZY', 'DESZCZ OSTRZY', 'DZIEWIĘĆ OGONÓW'], fin: ['KWIAT WIŚNI', 'KSIĘŻYC CIENI', 'TEATR CIENI', 'TYSIĄC ŻURAWI'] },
   nekros: { name: 'NEKROS', title: 'ŻNIWIARZ DUSZ', el: 'soul', stat: [3, 4, 5], spd: 1.04, pw: .98, ult: ['OSTATNIE ŻNIWA', 'KRÓL UMARŁYCH', 'DZIKI GON'], fin: ['WYRWANA DUSZA', 'BRAMA OTCHŁANI', 'WŁASNY GRÓB', 'MARIONETKA'] },
-  morgrath: { name: 'MORGRATH', title: 'WŁADCA POŻOGI', el: 'fire', stat: [5, 3, 4], spd: .98, pw: 1.08, ult: ['PIEKIELNY WYROK', 'UPADEK GWIAZDY', 'LOT FENIKSA'], fin: ['SERCE POŻOGI', 'GNIEW ZAĆMIENIA', 'ŻYWY POMNIK', 'SMOCZA PASZCZA'] }
+  morgrath: { name: 'MORGRATH', title: 'WŁADCA POŻOGI', el: 'fire', stat: [4, 3, 4], spd: .98, pw: 1.08, ult: ['PIEKIELNY WYROK', 'UPADEK GWIAZDY', 'LOT FENIKSA'], fin: ['SERCE POŻOGI', 'GNIEW ZAĆMIENIA', 'ŻYWY POMNIK', 'SMOCZA PASZCZA'] }
 };
 const ROSTER = ['vaelis', 'nekros', 'ankhar', 'kage', 'morgrath']; // postacie z js/postacie dopisują się same
 // własne pociski (SHOT) i ataki z ziemi (ZONE) postaci z osobnych plików; klucz = pole k
