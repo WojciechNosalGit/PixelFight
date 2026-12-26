@@ -17,7 +17,7 @@ class Fighter {
     this.hp = this.hpLag = 100; this.guard = 100; this.power = START_POWER; this.full = false; this.st = 'move'; this.t = 0; this.pose = { ...POSE.intro }; this.J = solve(this.pose);
     this.mv = null; this.mn = ''; this.inv = 0; this.combo = 0; this.comboT = 0; this.juggle = 0; this.walk = 0; this.flash = 0; this.blockT = 99;
     this.held = {}; this.prev = {}; this.press = {}; this.trail = []; this.vis = true; this.tint = null; this.tintK = 0; this.slice = null; this.airDash = 0; this.grav = 1;
-    this.mc = 0; this.mcT = 0; this.gc = 0; this.gcT = 0; this.blade = 0; this.bladeT = 0; this.aura = 0; this.hot = false; this.lock = false; this.doomed = false; this.cried = this.dead = this.freeze = this.fix = this.noSword = false; this.rushT = 0; this.bounced = 0; this.lowT = 0; this.flashC = null; this.sink = false; this.ghost = 0; this.ghosts.length = 0; this.shakeX = 0; this.shoved = false; this.brk = 0; this.freeT = 99;
+    this.mc = 0; this.mcT = 0; this.gc = 0; this.gcT = 0; this.blade = 0; this.bladeT = 0; this.aura = 0; this.hot = false; this.lock = false; this.doomed = false; this.cried = this.dead = this.freeze = this.fix = this.noSword = false; this.rushT = 0; this.bounced = 0; this.lowT = 0; this.flashC = null; this.sink = false; this.ghost = 0; this.ghosts.length = 0; this.shakeX = 0; this.shoved = false; this.brk = 0; this.freeT = 99; this.lowHp = 0;
     const mk = (n, p) => Array.from({ length: n }, (_, i) => ({ x: this.x - this.face * (6 + i * p), y: GROUND - 38 + i, vx: 0, vy: 0 }));
     this.cape = mk(8, 5.4); this.plume = this.char === 'vaelis' ? mk(7, 4) : null;
   }

@@ -190,7 +190,7 @@ Po ostatnim potrzebnym zwycięstwie pojawia się napis „DOBIJ GO!” i zwycię
 
 | Moment                        | Pliki                                                                               |
 | ----------------------------- | ----------------------------------------------------------------------------------- |
-| Napis „DOBIJ GO!”           | `sygnaly/gong`, potem co chwilę `sygnaly/bicie-serca`                          |
+| Napis „DOBIJ GO!”           | `sygnaly/gong`, potem trzy razy `sygnaly/bicie-serca`                          |
 | Start finishera               | `sygnaly/gong`                                                                    |
 | Doskok, gdy rywal stoi daleko | `ruch/unik`                                                                       |
 | Napis z nazwą finishera      | `sygnaly/gong`, chwilę później dźwięk żywiołu (u Vaelisa `magia/piorun`) |
@@ -205,7 +205,7 @@ W rozpiskach postaci te cztery momenty są pominięte.
 | Początek rundy, koniec czasu       | `sygnaly/gong`                                                   |
 | „WALCZ!”                          | `walka/starcie-ostrzy`                                           |
 | K.O.                                | `magia/wybuch` + `magia/wybuch-bas`                            |
-| Mało życia                        | `sygnaly/bicie-serca` (poniżej 25, szybciej poniżej 12)        |
+| Mało życia                        | `sygnaly/bicie-serca` (trzy uderzenia przy spadku poniżej 25 i znów poniżej 12)        |
 | Zegar                               | `sygnaly/tykanie` (10–4 s), `sygnaly/tykanie-koniec` (3–1 s) |
 
 ---

@@ -22,7 +22,7 @@ const Game = {
     this.demo = demo; this.f = [new Fighter(0, ch[0], 0, dv[0]), new Fighter(1, ch[1], ch[0] === ch[1] ? 1 : 0, dv[1])]; this.round = 1; this.need = demo ? 1 : c.need; Stage.theme = demo ? irnd(0, 2) : 0; this.startRound(); this.mode = !demo ? 'fight' : this.mode === 'help' || this.mode === 'settings' ? this.mode : 'menu'; /* nowa walka w tle nie zamyka otwartego okna */ Snd.intensity = demo ? 0 : 1;
   },
   startRound() {
-    for (const f of this.f) { f.reset(); f.lock = true; f.build(); } Object.assign(this, { shots: [], zones: [], tweens: [], cine: null, hook: null, paint: null, ink: null, phase: 'intro', pt: 0, clock: 90, ts: 1, tsT: 0, stop: 0, dimT: 0, dim: 0, bars: 0, hudT: 1, msg: null, sub: '', phaseBack: null });
+    for (const f of this.f) { f.reset(); f.lock = true; f.build(); } Object.assign(this, { beats: 0, shots: [], zones: [], tweens: [], cine: null, hook: null, paint: null, ink: null, phase: 'intro', pt: 0, clock: 90, ts: 1, tsT: 0, stop: 0, dimT: 0, dim: 0, bars: 0, hudT: 1, msg: null, sub: '', phaseBack: null });
     Fx.clear(); Cam.tgt = null; Cam.ext = 0; Cam.x = SW / 2; this.flash('#000000', 1);
     if (this.demo) { this.phase = 'fight'; for (const f of this.f) { f.lock = false; f.power = 90; } }
   },
@@ -42,13 +42,13 @@ const Game = {
       if (p === s) { Cam.tgt = null; for (const f of this.f) f.set_('move'); this.banner(this.round === this.need * 2 - 1 && this.round > 1 ? 'RUNDA FINAŁOWA' : 'RUNDA ' + this.round, 60, GOLD, 3); Snd.play('gong'); }
       if (p === s + 64) { this.banner('WALCZ!', 40, EN.fire, 5, 64); Snd.play('clash'); this.flash('#ffd080', .4); this.phase = 'fight'; this.pt = 0; for (const f of this.f) f.lock = false; }
     } else if (this.phase === 'fight') {
-      const c0 = Math.ceil(this.clock), low = this.f.filter(f => f.hp > 0 && f.hp < 25 && (!f.ai || f.opp.ai)); // bicie serca: ostrzeżenie dla gracza
-      if (low.length && !this.cine && p % (low.some(f => f.hp < 12) ? 38 : 56) === 0) Snd.play('pulse');
+      const c0 = Math.ceil(this.clock), low = this.f.filter(f => f.hp > 0 && f.hp < 25 && (!f.ai || f.opp.ai)); // bicie serca: po trzy uderzenia przy spadku poniżej 25 i poniżej 12 życia, potem cisza
+      for (const f of low) { const n = f.hp < 12 ? 2 : 1; if (n > f.lowHp) { f.lowHp = n; this.beats = 3; } } if (this.beats > 0 && !this.cine && p % 44 === 0) { this.beats--; Snd.play('pulse'); }
       if (!this.cine && !this.demo && (this.clock -= 1 / 60) <= 0) { this.clock = 0; const w = a.hp === b.hp ? null : a.hp > b.hp ? a : b; this.phase = 'ko'; this.pt = 0; this.w = w; if (w) { w.wins++; } this.banner(w ? 'KONIEC CZASU' : 'REMIS', 110); for (const f of this.f) f.lock = true; Snd.play('gong'); }
       const c1 = Math.ceil(this.clock); if (c1 !== c0 && c1 > 0 && c1 <= 10) Snd.play(c1 <= 3 ? 'tick2' : 'tick');
       if (this.demo && p > 60 * 75) this.newMatch(true);
     } else if (this.phase === 'finish') {
-      const w = a.doomed ? b : a, v = w.opp; if (p % 50 === 1) Snd.play('heart');
+      const w = a.doomed ? b : a, v = w.opp; if (p % 50 === 1 && p < 150) Snd.play('heart');
       if (p > 540) { v.scream(); v.dead = true; v.set_('launched'); v.vy = -2; v.y = -.1; w.wins++; this.w = w; this.phase = 'ko'; this.pt = 40; this.dimT = 0; }
     } else if (this.phase === 'ko') {
       if (p === 70 && this.w) { this.w.lock = true; if (this.w.grounded) this.w.set_('win'); }
