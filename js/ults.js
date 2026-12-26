@@ -149,7 +149,7 @@ Object.assign(Cine, {
   // ── KAGE: Deszcz Ostrzy — dziesiątki katan zawisają w powietrzu i spadają na rywala ──
   *'+kage'(a, v, d, en) {
     const G = { k: 0, t: 0, lit: 0 }, X = v.x, C = [a.x - d * 6, GROUND - 40], B0 = Array.from({ length: 62 }, (_, i) => {
-      const r = i % 3, m = floor(i / 3), an = PI + .1 + (m + r * .33) / 21 * (PI - .2), R = 54 + r * 26, x1 = X + rnd(-88, 88), y1 = GROUND + rnd(4, 14), x0 = C[0] + cos(an) * R * 1.15, y0 = C[1] + sin(an) * R; return { x0, y0, x1, y1, an, a: atan2(y1 - y0, x1 - x0), on: i * .4, go: 46 + i * 1.35, done: 0, f: i % 2 };
+      const r = i % 3, m = floor(i / 3), an = PI + .1 + (m + r * .33) / 21 * (PI - .2), R = 54 + r * 26, x1 = X + Dice.rnd(-88, 88), y1 = GROUND + Dice.rnd(4, 14), x0 = C[0] + cos(an) * R * 1.15, y0 = C[1] + sin(an) * R; return { x0, y0, x1, y1, an, a: atan2(y1 - y0, x1 - x0), on: i * .4, go: 46 + i * 1.35, done: 0, f: i % 2 };
     });
     this.wide(a, v); a.play([[12, IAI, 'back']]); Snd.play('gong'); Snd.play('stance'); Game.tween(G, { k: 1 }, 34, 'back'); Fx.petals(a.x, GROUND - 40, 70, en);
     Game.paint = (F, B) => {
@@ -167,7 +167,7 @@ Object.assign(Cine, {
 
   // ── MORGRATH: Upadek Gwiazdy — deszcz meteorów i jeden ogromny na koniec ──
   *'+morgrath'(a, v, d, en) {
-    const G = { c: 0, t: 0, m: 0, b: 0, r: 46 }, X = v.x, sky = ramp('#b83a28', '#8a2430', '#5c1a30', '#3c1430', '#240e24'), M = Array.from({ length: 36 }, (_, i) => ({ x: X + [0, -120, 96, -46, 150, 38, -160, -14][i % 8] + rnd(-16, 16), go: 22 + i * 2.8, r: rnd(5, 12), done: 0, hit: i % 8 === 0 }));
+    const G = { c: 0, t: 0, m: 0, b: 0, r: 46 }, X = v.x, sky = ramp('#b83a28', '#8a2430', '#5c1a30', '#3c1430', '#240e24'), M = Array.from({ length: 36 }, (_, i) => ({ x: X + [0, -120, 96, -46, 150, 38, -160, -14][i % 8] + Dice.rnd(-16, 16), go: 22 + i * 2.8, r: Dice.rnd(5, 12), done: 0, hit: i % 8 === 0 }));
     this.wide(a, v); a.play([[14, POSE.win, 'back']]); Snd.play('gong'); Snd.play('charge'); Game.tween(G, { c: 1 }, 30);
     Game.paint = (F, B) => {
       const t = Game.time; Big.clouds(B, G.c, sky, t); if (G.m > 0 && G.m < 1) { const x = lerp(X - d * 215, X, G.m), y = lerp(-70, GROUND - 26, G.m); B.disc(X, GROUND + 3, 20 + 60 * G.m, en[3], 5 + 9 * G.m, (20 + 60 * G.m) * .2); Big.meteor(G.m > .55 ? F : B, x, y, G.r, d, en, t); }

@@ -804,6 +804,15 @@ Ekran wyboru sam ustawia portrety na środku.
 
 ## 11. Rzeczy, o których warto wiedzieć
 
+### Dwie kostki: walka i wygląd
+
+Gra online wymaga, żeby oba komputery policzyły dokładnie tę samą walkę. Dlatego losowanie jest rozdzielone:
+
+- **Kostka walki** (`Dice.rnd`, `Dice.irnd`, `Dice.pick`, `Dice.chance`): wszystko, co wpływa na przebieg gry, czyli pozycje, trafienia, wybór superataku i decyzje bota.
+- **Kostka wyglądu** (`rnd`, `irnd`, `pick`, `chance`): iskry, płatki, drgania ekranu i głosy.
+
+W kodzie walki trzeba też używać `sin`, `cos`, `atan2`, `hypot` i `pow` z `js/core.js`, a nie `Math.sin` i podobnych, bo wbudowane mogą się minimalnie różnić między przeglądarkami.
+
 ### Obecny stan
 
 | Co                     | Szczegóły                                                                                                                                                                                                                |

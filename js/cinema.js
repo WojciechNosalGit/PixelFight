@@ -56,7 +56,7 @@ const Cine = {
     v.play([[4, POSE.hit]]);
     for (let i = 0; i < 17; i++) {
       const q = rnd(PI), cx = v.x + rnd(-7, 7), cy = v.gx - rnd(14, 54), s = i & 1 ? 1 : -1; Fx.add({ k: 'slash', x: cx, y: cy, a: q, s: rnd(60, 110), w: 4, life: 15, c: en }); Fx.sparks(cx, cy, en, 9, 6, q, 1.2);
-      a.x = v.x + s * rnd(28, 60); a.y = -rnd(0, 40); a.face = -s; a.pose = { ...pick([MOVES.L1, MOVES.L2, MOVES.L3, MOVES.H]).keys[1][1] }; a.J = solve(a.pose); a.build(); a.addGhost();
+      a.x = v.x + s * Dice.rnd(28, 60); a.y = -Dice.rnd(0, 40); a.face = -s; a.pose = { ...Dice.pick([MOVES.L1, MOVES.L2, MOVES.L3, MOVES.H]).keys[1][1] }; a.J = solve(a.pose); a.build(); a.addGhost();
       v.pose = { ...(i & 1 ? POSE.hit : POSE.hit2) }; v.play([[20, v.pose]]); v.flash = 2; v.flashC = en[1]; Snd.play(i % 3 ? 'slice' : 'hit'); Game.shake(4); Cam.tgt.roll = s * .035;
       if (i === 8 || i === 14) { a.vis = true; this.ink(a, v, q); yield 8; Game.ink = null; a.vis = false; } yield max(2, 9 - i * .6);
     }

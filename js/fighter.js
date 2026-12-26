@@ -293,22 +293,22 @@ class Fighter {
   }
   think() {
     const a = this.ai, o = this.opp, L = Game.demo ? 1 : Game.cfg.lvl[this.side], d = abs(o.x - this.x), fw = o.x > this.x ? 'r' : 'l', bk = fw === 'r' ? 'l' : 'r', out = {};
-    if (Game.phase === 'finish') { if (!this.doomed) { a.f = (a.f || 0) + 1; if (a.f > 70) { a.f = 0; return chance(.5) ? { S: 1 } : { H: 1 }; } } return {}; }
-    if (!PINNED[this.st]) a.esc = 0; else if (!a.esc && this.power >= BREAK_COST && this.power < 100 && o.combo >= 2 && (this.x < 90 || this.x > SW - 90)) { a.esc = 1; if (chance([.1, .25, .45][L])) return { B: 1, D: 1 }; } // bot w rogu
+    if (Game.phase === 'finish') { if (!this.doomed) { a.f = (a.f || 0) + 1; if (a.f > 70) { a.f = 0; return Dice.chance(.5) ? { S: 1 } : { H: 1 }; } } return {}; }
+    if (!PINNED[this.st]) a.esc = 0; else if (!a.esc && this.power >= BREAK_COST && this.power < 100 && o.combo >= 2 && (this.x < 90 || this.x > SW - 90)) { a.esc = 1; if (Dice.chance([.1, .25, .45][L])) return { B: 1, D: 1 }; } // bot w rogu
     const threat = (o.st === 'attack' && d < 88 && o.t < (o.mv.hits ? o.mv.hits[0].e : 20)) || Game.shots.some(s => s.own !== this && abs(s.x - this.x) < (s.bomb ? Game.bomb.r + 14 : 60) && (s.bomb ? s.land : (s.vx > 0) === (this.x > s.x)));
-    if (threat && !a.seen) { a.seen = 1; if (chance([.22, .5, .78][L])) { a.held = chance(.85) ? { B: 1 } : { D: 1, [bk]: 1 }; a.t = irnd(12, 26); a.w = [9, 4, 1][L]; } } if (!threat) a.seen = 0;
+    if (threat && !a.seen) { a.seen = 1; if (Dice.chance([.22, .5, .78][L])) { a.held = Dice.chance(.85) ? { B: 1 } : { D: 1, [bk]: 1 }; a.t = Dice.irnd(12, 26); a.w = [9, 4, 1][L]; } } if (!threat) a.seen = 0;
     if (a.w > 0) { a.w--; return {}; }
     if (a.q) { if (--a.qt <= 0) { if (a.q.length) { a.cur = a.q.shift(); a.qt = a.cur.n || 7; a.hold = 4; } else a.q = null; } if (a.q) return a.hold-- > 0 ? a.cur : {}; }
     if (--a.t > 0) return a.held;
-    a.held = out; a.t = irnd([14, 8, 4][L], [34, 20, 12][L]);
+    a.held = out; a.t = Dice.irnd([14, 8, 4][L], [34, 20, 12][L]);
     const seq = (...q) => { a.q = q; a.qt = 1; a.t = 6; };
     if (o.st === 'down' || o.st === 'getup') { if (d < 60) out[bk] = 1; return out; }
-    if (this.power >= 100 && d < 130 && chance([.2, .45, .75][L])) { out.U = 1; a.t = 3; return out; }
-    if (o.st === 'launched' && d < 80) { chance(.5) ? seq({ L: 1 }, { L: 1, n: 8 }, { L: 1 }) : (out.H = 1, a.t = 3); return out; }
-    if (this.power >= 20 && chance([.6, 1, 1.3][L] * this.backIdea(d))) { out[bk] = 1; out.S = 1; a.t = 4; return out; }
-    if (d > 135) { const r = rnd(); if (this.power >= 20 && r < .34) { out.S = 1; a.t = 3; } else if (r < .5) { out[fw] = 1; out.D = 1; a.t = 4; } else if (r < .62) { out[fw] = 1; out.u = 1; } else out[fw] = 1; }
-    else if (d > 62) { const r = rnd(); if (this.power >= 20 && r < .16) { out[fw] = 1; out.S = 1; a.t = 4; } else if (this.power >= 20 && r < .24) { out.d = 1; out.S = 1; a.t = 4; } else if (r < .36) seq({ [fw]: 1, u: 1, n: 16 }, chance(.6) ? { L: 1, n: 10 } : { H: 1 }, this.power > 50 ? { S: 1 } : {}); else if (r < .46) { out[fw] = 1; out.H = 1; a.t = 4; } else if (r < .54) out[bk] = 1; else out[fw] = 1; }
-    else { const r = rnd(); if (r < [.18, .34, .44][L]) seq({ L: 1, n: 8 }, { L: 1, n: 9 }, { L: 1, n: 10 }, this.power >= 20 ? { [fw]: 1, S: 1 } : {}); else if (r < .55) seq({ d: 1, L: 1, n: 13 }, { u: 1, n: 9 }, { L: 1, n: 9 }, { H: 1 }); else if (r < .66) { out.d = 1; out.H = 1; a.t = 4; } else if (r < .76) { out.H = 1; a.t = 4; } else if (r < .86) { out.B = 1; a.t = 18; } else { out[bk] = 1; if (chance(.4)) out.D = 1; } }
+    if (this.power >= 100 && d < 130 && Dice.chance([.2, .45, .75][L])) { out.U = 1; a.t = 3; return out; }
+    if (o.st === 'launched' && d < 80) { Dice.chance(.5) ? seq({ L: 1 }, { L: 1, n: 8 }, { L: 1 }) : (out.H = 1, a.t = 3); return out; }
+    if (this.power >= 20 && Dice.chance([.6, 1, 1.3][L] * this.backIdea(d))) { out[bk] = 1; out.S = 1; a.t = 4; return out; }
+    if (d > 135) { const r = Dice.rnd(); if (this.power >= 20 && r < .34) { out.S = 1; a.t = 3; } else if (r < .5) { out[fw] = 1; out.D = 1; a.t = 4; } else if (r < .62) { out[fw] = 1; out.u = 1; } else out[fw] = 1; }
+    else if (d > 62) { const r = Dice.rnd(); if (this.power >= 20 && r < .16) { out[fw] = 1; out.S = 1; a.t = 4; } else if (this.power >= 20 && r < .24) { out.d = 1; out.S = 1; a.t = 4; } else if (r < .36) seq({ [fw]: 1, u: 1, n: 16 }, Dice.chance(.6) ? { L: 1, n: 10 } : { H: 1 }, this.power > 50 ? { S: 1 } : {}); else if (r < .46) { out[fw] = 1; out.H = 1; a.t = 4; } else if (r < .54) out[bk] = 1; else out[fw] = 1; }
+    else { const r = Dice.rnd(); if (r < [.18, .34, .44][L]) seq({ L: 1, n: 8 }, { L: 1, n: 9 }, { L: 1, n: 10 }, this.power >= 20 ? { [fw]: 1, S: 1 } : {}); else if (r < .55) seq({ d: 1, L: 1, n: 13 }, { u: 1, n: 9 }, { L: 1, n: 9 }, { H: 1 }); else if (r < .66) { out.d = 1; out.H = 1; a.t = 4; } else if (r < .76) { out.H = 1; a.t = 4; } else if (r < .86) { out.B = 1; a.t = 18; } else { out[bk] = 1; if (Dice.chance(.4)) out.D = 1; } }
     return out;
   }
 }

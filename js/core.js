@@ -4,13 +4,40 @@ const W = 384, H = 216, SCALE = 5;      // rozdzielczość gry (x5 = 1920x1080)
 const EDGE = 200;                       // dorysowany pas za krawędzią areny (kamera w scenkach)
 const SW = 640, GROUND = 188;           // szerokość areny, linia ziemi
 const PI = Math.PI, TAU = PI * 2;
-const { sin, cos, abs, min, max, floor, round, sqrt, atan2, hypot, pow, random } = Math;
+const { abs, min, max, floor, round, sqrt, random } = Math;
+// Własne sin, cos, atan2, hypot i pow: wbudowane mogą się różnić ostatnią cyfrą między przeglądarkami,
+// a w grze online obie strony muszą policzyć dokładnie to samo. Tu są tylko + - * / i sqrt (wzory fdlibm).
+const sinK = x => { const z = x * x; return x + x * z * (-1.66666666666666324348e-1 + z * (8.33333333332248946124e-3 + z * (-1.98412698298579493134e-4 + z * (2.75573137070700676789e-6 + z * (-2.50507602534068634195e-8 + z * 1.58969099521155010221e-10))))); };
+const cosK = x => { const z = x * x; return 1 - .5 * z + z * z * (4.16666666666666019037e-2 + z * (-1.38888888888741095749e-3 + z * (2.48015872894767294178e-5 + z * (-2.75573143513906633035e-7 + z * (2.08757232129817482790e-9 - z * 1.13596475577881948265e-11))))); };
+const turn = (x, q) => { const n = floor(x * .6366197723675814 + .5), r = x - n * 1.57079632673412561417 - n * 6.07710050650619224932e-11, k = n + q & 3, v = k & 1 ? cosK(r) : sinK(r); return k & 2 ? -v : v; };
+const sin = x => turn(x, 0), cos = x => turn(x, 1), hypot = (x, y) => sqrt(x * x + y * y);
+const atanK = x => { // 0 <= x <= 1
+  let b = 0; if (x > .4142135623730951) { b = PI / 4; x = (x - 1) / (x + 1); } const z = x * x;
+  return b + x - x * z * (3.33333333333329318027e-1 + z * (-1.99999999998764832476e-1 + z * (1.42857142725034663711e-1 + z * (-1.11111104054623557880e-1 + z * (9.09088713343650656196e-2 + z * (-7.69187620504482999495e-2 + z * (6.66107313738753120669e-2 + z * (-5.83357013379057348645e-2 + z * (4.97687799461593236017e-2 + z * (-3.65315727442169155270e-2 + z * 1.62858201153657823623e-2))))))))));
+};
+const atan2 = (y, x) => { const Y = abs(y), X = abs(x); if (!X && !Y) return 0; let r = Y > X ? PI / 2 - atanK(X / Y) : atanK(Y / X); if (x < 0) r = PI - r; return y < 0 ? -r : r; };
+const acos = x => atan2(sqrt(1 - x * x), x);
+const LN2 = .6931471805599453;
+const ln = x => { let k = 0; while (x > 1.4142135623730951) { x /= 2; k++; } while (x < .7071067811865476) { x *= 2; k--; } const s = (x - 1) / (x + 1), z = s * s; let r = 0; for (let i = 23; i > 0; i -= 2) r = r * z + 1 / i; return k * LN2 + 2 * s * r; };
+const exp = x => { const k = round(x / LN2); if (k < -1000) return 0; let v = 1, r = x - k * LN2; for (let i = 13; i > 0; i--) v = 1 + v * r / i; for (let i = k; i > 0; i--) v *= 2; for (let i = k; i < 0; i++) v /= 2; return v; };
+const pow = (x, y) => { // x < 0 tylko z całkowitym y
+  if (y === floor(y) && y >= 0 && y < 64) { let r = 1; for (let i = y; i > 0; i--) r *= x; return r; }
+  return x <= 0 ? 0 : exp(y * ln(x));
+};
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const lerp = (a, b, t) => a + (b - a) * t;
+// Kostka wyglądu: iskry, płatki, drgania. Każdy komputer może rzucać po swojemu.
 const rnd = (a = 1, b) => b === undefined ? random() * a : a + random() * (b - a);
 const irnd = (a, b) => floor(rnd(a, b + 1));
 const pick = a => a[floor(random() * a.length)];
 const chance = p => random() < p;
+// Kostka walki: wszystko, co wpływa na przebieg gry. To samo ziarno = te same rzuty na obu komputerach.
+const Dice = {
+  s: floor(random() * 4294967296), seed(n) { this.s = n >>> 0; },
+  next() { let t = this.s = this.s + 0x6D2B79F5 >>> 0; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; },
+  rnd(a = 1, b) { return b === undefined ? this.next() * a : a + this.next() * (b - a); }, irnd(a, b) { return floor(this.rnd(a, b + 1)); },
+  pick(a) { return a[floor(this.next() * a.length)]; }, chance(p) { return this.next() < p; }
+};
 const EASE = {
   lin: t => t, in: t => t * t * t, out: t => 1 - pow(1 - t, 3),
   io: t => t < .5 ? 4 * t * t * t : 1 - pow(-2 * t + 2, 3) / 2,

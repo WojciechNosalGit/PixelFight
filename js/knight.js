@@ -33,7 +33,7 @@ class PartBuf extends Layer {
 const at = (o, a, u, v) => { const c = cos(a), s = sin(a); return [o[0] + u * c - v * s, o[1] + u * s + v * c]; };
 function ik(a, t, l1, l2, bend) {
   const dx = t[0] - a[0], dy = t[1] - a[1], d = clamp(hypot(dx, dy), abs(l1 - l2) + .5, l1 + l2 - .3), g = atan2(dy, dx);
-  const q = g + bend * Math.acos(clamp((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1)), m = [a[0] + cos(q) * l1, a[1] + sin(q) * l1];
+  const q = g + bend * acos(clamp((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1)), m = [a[0] + cos(q) * l1, a[1] + sin(q) * l1];
   return [m, [a[0] + cos(g) * d, a[1] + sin(g) * d]];
 }
 

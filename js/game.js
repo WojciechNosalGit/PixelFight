@@ -18,7 +18,7 @@ const Game = {
 
   // ── przebieg meczu ──
   newMatch(demo) {
-    const c = this.cfg, ch = demo ? ROSTER.slice().sort(() => random() - .5).slice(0, 2) : c.ch, dv = demo ? ['cpu', 'cpu'] : c.dev;
+    JOBS.length = 0; const c = this.cfg, ch = demo ? ROSTER.slice().sort(() => random() - .5).slice(0, 2) : c.ch, dv = demo ? ['cpu', 'cpu'] : c.dev;
     this.demo = demo; this.f = [new Fighter(0, ch[0], 0, dv[0]), new Fighter(1, ch[1], ch[0] === ch[1] ? 1 : 0, dv[1])]; this.round = 1; this.need = demo ? 1 : c.need; Stage.theme = demo ? irnd(0, 2) : 0; this.startRound(); this.mode = !demo ? 'fight' : this.mode === 'help' || this.mode === 'settings' ? this.mode : 'menu'; /* nowa walka w tle nie zamyka otwartego okna */ Snd.intensity = demo ? 0 : 1;
   },
   startRound() {
@@ -60,7 +60,9 @@ const Game = {
   // ── walka ──
   // losowanie superataku z puli: wylosowany odpada, a pusta pula napełnia się od nowa (osobna dla każdej strony i postaci, przechodzi do kolejnych meczów)
   ultPool: {},
-  ultDraw(f) { const k = (this.demo ? 'demo' : '') + f.side + f.char, p = this.ultPool[k] && this.ultPool[k].length ? this.ultPool[k] : this.ultPool[k] = f.info.ult.map((_, i) => i); return p.splice(irnd(0, p.length - 1), 1)[0]; },
+  // początek gry online: to samo ziarno i czysta pula u obu graczy dają tę samą walkę
+  sync(seed) { Dice.seed(seed); this.ultPool = {}; JOBS.length = 0; this.time = this.wait = 0; Object.assign(Cam, { y: 125, z: 1.4, roll: 0, ext: 0, tgt: null }); },
+  ultDraw(f) { const k = (this.demo ? 'demo' : '') + f.side + f.char, p = this.ultPool[k] && this.ultPool[k].length ? this.ultPool[k] : this.ultPool[k] = f.info.ult.map((_, i) => i); return p.splice(Dice.irnd(0, p.length - 1), 1)[0]; },
   ultStart(f, n = this.ultDraw(f)) { f.set_('move'); this.run(Cine.ultIn(f, n)); },
   finisher(a, n) { this.run(Cine.finisher(a, a.opp, n)); this.phase = 'cine'; for (const f of this.f) f.lock = true; },
   area(a, r, h) { const v = a.opp, b = v.hurt(); if (hit(r, b)) this.strike(a, v, h, [v.x, v.gx - 20], v.x >= a.x ? 1 : -1); },
@@ -132,7 +134,7 @@ const Game = {
     v.flash = h.big ? 5 : 3; v.flashC = null; v.vx = dir * abs(h.kb); if (h.kb < 0) v.vx = dir * .8; v.mv = null; v.rushT = 0; v.hot = false;
     const air = !v.grounded, vy = h.vy || (air ? h.avy || -3.6 : 0);
     if (h.kd || air) { v.juggle++; v.grav = 1 + v.juggle * .1; v.bounced = 0; v.set_('launched'); v.vy = vy; v.y = min(v.y, -.1); }
-    else { v.set_('hit'); v.dur = h.st * clamp(1 - .12 * (a.combo - COMBO_FULL), .3, 1); v.hitP = chance(.5) ? POSE.hit : POSE.hit2; }
+    else { v.set_('hit'); v.dur = h.st * clamp(1 - .12 * (a.combo - COMBO_FULL), .3, 1); v.hitP = Dice.chance(.5) ? POSE.hit : POSE.hit2; }
     if (h.pull) { const D = max(0, abs(v.x - a.x) - 44), q = a.x >= v.x ? 1 : -1; v.vx = q * (v.st === 'hit' ? D * .136 : min(3.3, D / 20)); Fx.dust(v.x, GROUND, 10, q); } // tarcie w stanie „hit” zatrzyma go tuż przed atakującym
     // jatka wizualna
     const [x, y] = pt; Fx.star(x, y, en, h.big ? 30 : 18); Fx.sparks(x, y, en, h.big ? 26 : 12, h.big ? 7 : 5, dir > 0 ? -.3 : PI + .3, 2.2); Fx.add({ k: 'slash', x, y, a: rnd(-.9, .9), s: h.big ? 46 : 28, w: 3, life: 10, c: a.S.en });
