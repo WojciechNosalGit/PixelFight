@@ -250,7 +250,7 @@ const Game = {
     if (this.fl > .02 && !this.ink) { s.globalAlpha = min(1, this.fl) * (this.mode === 'menu' ? .4 : .85); s.fillStyle = this.flc; s.fillRect(0, 0, 1920, 1080); s.globalAlpha = 1; }
     if (this.barK > .01) { s.fillStyle = '#000'; const h = floor(this.barK * 16) * SCALE; s.fillRect(0, 0, 1920, h); s.fillRect(0, 1080 - h, 1920, h); }
     if (this.mode === 'menu' || this.mode === 'help' || this.mode === 'settings' || this.mode === 'pause' || this.mode === 'confirm') { s.fillStyle = this.mode === 'menu' ? 'rgba(6,5,20,.58)' : 'rgba(6,5,20,.84)'; s.fillRect(0, 0, 1920, 1080); }
-    hud.clear(); this.drawHud(hud); if (this.padMsg > 0 && this.mode !== 'help') text(hud, 'PAD ' + (this.padN + 1) + ' PODŁĄCZONY!', 192, 128, LVCOL[0], 1, .5); hud.flush(); s.imageSmoothingEnabled = false; s.drawImage(hud.cv, 0, 0, 1920, 1080); Touch.draw();
+    hud.clear(); this.drawHud(hud); hud.flush(); s.imageSmoothingEnabled = false; s.drawImage(hud.cv, 0, 0, 1920, 1080); Touch.draw();
   },
   drawWorld(F, B) {
     for (const s of this.shots) {
@@ -381,9 +381,9 @@ const Game = {
     const q = it[this.sel]; if (q.ch && (I.l || I.r || I.ok)) { q.ch(I.l ? -1 : 1); } else if (q.go && I.ok) { q.go(I.src); Snd.play('ok', '', 1); } else if (I.back && this.mode === 'settings') this.leave(); else if (I.back && this.mode === 'confirm') { this.unask(); Snd.play('ok', '', 1); } else if (I.back && this.mode === 'pause') this.resume();
   },
   // pierwszy przycisk naciśnięty na nowym padzie
-  padJoined(n) { const c = this.cfg; this.padMsg = 200; this.padN = n; Snd.play('ok'); if (Touch.on) return; /* pada przejmuje Touch.tick */ if (this.mode === 'menu' && !c.touched) c.dev = Pads.count() > 1 ? ['pad0', 'pad1'] : ['pad' + n, 'kbA']; },
+  padJoined(n) { const c = this.cfg; Snd.play('ok'); if (Touch.on) return; /* pada przejmuje Touch.tick */ if (this.mode === 'menu' && !c.touched) c.dev = Pads.count() > 1 ? ['pad0', 'pad1'] : ['pad' + n, 'kbA']; },
   tick() {
-    Pads.scan(); Touch.tick(); if (Snd.blocked && Pads.any()) Snd.init(); if (this.padMsg > 0) this.padMsg--; const I = MenuIn.read();
+    Pads.scan(); Touch.tick(); if (Snd.blocked && Pads.any()) Snd.init(); const I = MenuIn.read();
     if (Touch.upright && this.mode !== 'fight') { Keys.hit.clear(); return; } // telefon w pionie: czekamy na obrót
     if (this.mode === 'fight') { if (I.start) this.pause(); else { for (const f of this.f) if (f.dev.startsWith('pad') && !Pads.get(+f.dev[3])) this.pause(); } }
     else if (this.mode === 'select') Sel.tick(); else this.menuTick(I);
