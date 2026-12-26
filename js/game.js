@@ -99,12 +99,16 @@ const Game = {
     if (hit({ x: s.x - R, y: GROUND - 74, w: R * 2, h: 78 }, o.hurt())) this.strike(f, o, { dmg: 7, st: 32, kb: 3, vy: -5.6, kd: 1, big: 1, el: 1, gd: 22 }, [o.x, o.gx - 26], o.x >= f.x ? 1 : -1, true); // kierunek od rzucającego, żeby blok zawsze działał
   },
 
+  counter(a, v, pt) { // a atakował, v (Kage) znika i tnie zza pleców
+    for (const s of this.shots) if (s.ring && s.own === v) s.ring.used = 1; // shurikeny już tylko wracają
+    Fx.petals(v.x, v.gx - 30, 34, v.S.en); Fx.ring(v.x, v.gx - 30, v.S.en, 50); Fx.star(...pt, v.S.en, 30); Fx.say(v.x, v.gx - 78, 'KONTRA!', v.S.en); Snd.play('parry'); this.stop = 9; this.slow(.4, 22); this.flash(v.S.flash, .35); v.addGhost();
+    let x = a.x - a.face * 38; if (x < 26 || x > SW - 26) x = a.x + a.face * 38; v.x = x; v.vx = 0; if (a.grounded) { a.set_('stun'); a.dur = 32; a.vx = 0; } v.start('C'); Fx.petals(x, GROUND - 30, 20, v.S.en);
+  },
   strike(a, v, h, pt, dir, shot) {
     if (a.doomed || a.dead || this.phase === 'ko' || this.phase === 'over') return false; // pokonany już nie rani
     if (v.inv > 0 || v.st === 'down' || v.st === 'getup' || v.dead || !v.vis || v.lock) return false;
     const ct = v.mv && v.mv.counter; if (ct && v.t >= ct[0] && v.t < ct[1] && !h.ult) { // kontra: zniknięcie i cięcie zza pleców
-      Fx.petals(v.x, v.gx - 30, 34, v.S.en); Fx.ring(v.x, v.gx - 30, v.S.en, 50); Fx.star(...pt, v.S.en, 30); Fx.say(v.x, v.gx - 78, 'KONTRA!', v.S.en); Snd.play('parry'); this.stop = 9; this.slow(.4, 22); this.flash(v.S.flash, .35); v.addGhost();
-      let x = a.x - a.face * 38; if (x < 26 || x > SW - 26) x = a.x + a.face * 38; v.x = x; v.vx = 0; if (a.grounded) { a.set_('stun'); a.dur = 32; a.vx = 0; } v.start('C'); Fx.petals(x, GROUND - 30, 20, v.S.en); return 'parry';
+      this.counter(a, v, pt); return 'parry';
     }
     v.shoved = !shot; // pocisk nie odpycha strzelającego od ściany
     const front = v.face === -dir || a.x === v.x;
@@ -153,6 +157,15 @@ const Game = {
     a.done[i] = b.done[0] = 1; const x = (a.x + b.x) / 2, y = min(a.gx, b.gx) - 38; for (const f of [a, b]) { f.vx = -f.face * 5; f.set_('guard'); f.dur = 14; f.power = min(100, f.power + 6); }
     Fx.star(x, y, GOLD, 44); Fx.ring(x, y, GOLD, 60, 20); Fx.ring(x, GROUND, GOLD, 70, 20, .25); Fx.sparks(x, y, a.S.en, 26, 8); Fx.sparks(x, y, b.S.en, 26, 8); Fx.say(x, y - 34, 'STARCIE!'); Snd.play('clash'); this.stop = 12; this.slow(.35, 22); this.shake(9); this.flash('#ffffff', .4);
   },
+  starRing(f) { // kontra Kage: shurikeny wylatują na boki, zawisają i wracają; cała obręcz trafia najwyżej raz
+    const ring = { x: f.x, y: f.gx - 34, far: 111 }; Snd.play('shuriken'); // 111 + promień pocisku 7 = 118, czyli 1,5 zasięgu cięcia z kontry (79)
+    for (let i = 0; i < 10; i++) this.shots.push({ own: f, x: f.x, y: ring.y, vx: 0, vy: 0, t: 0, star: 1, r: 7, ring, a: i * PI / 5, hit: { dmg: 4, st: 22, kb: 3, el: 1, gd: 8 } });
+  },
+  ringHit(s, o) { // rywal w trakcie ciosu wręcz: shuriken uruchamia kontrę; w innym wypadku lekko rani
+    const f = s.own, c = f.mv && f.mv.counter, h = o.st === 'attack' && o.mv.hits;
+    if (c && f.t < c[1] && h && !h[0].ult && o.t < h[h.length - 1].e && !(o.inv > 0) && this.phase === 'fight') { this.counter(o, f, [s.x, s.y]); return true; }
+    return this.strike(f, o, s.hit, [s.x, s.y], o.x >= s.ring.x ? 1 : -1, true);
+  },
   worldTick(dt) {
     const S = this.shots;
     for (const s of S) {
@@ -165,15 +178,19 @@ const Game = {
         if (!s.land) { s.vy += .34 * dt; Fx.flame(s.x, s.y, chance(dt) ? 1 : 0, .7, en, 5); if (s.y >= GROUND - 7 && s.vy > 0) { s.y = GROUND - 7; s.vx = s.vy = 0; s.land = s.t; Fx.dust(s.x, GROUND, 6); Fx.debris(s.x, GROUND, 5, 3); Snd.play('land'); this.shake(3); } }
         else { if (chance(.6 * dt)) Fx.add({ k: 'ember', x: s.x + rnd(-6, 6), y: s.y - 5, vx: rnd(-.8, .8), vy: -rnd(1, 2.4), life: 30, c: en }); if (this.cine) s.land += dt; else if (s.t > s.land + this.bomb.fuse) this.bombBurst(s); }
       }
+      else if (s.ring) {
+        const k = s.ring.far * sin(PI * min(1, s.t / 34)), sy = sin(s.a), x = clamp(s.ring.x + cos(s.a) * k, 6, SW - 6), y = min(GROUND - 5, s.ring.y + sy * k * (sy < 0 ? .75 : .3));
+        s.vx = x - (s.px === undefined ? x : s.px); s.vy = y - (s.py === undefined ? y : s.py); s.px = s.x = x; s.py = s.y = y; if (chance(.12 * dt)) Fx.petals(x, y, 1, en); if (s.t >= 34) s.dead = 1;
+      }
       else if (s.star) { if (chance(.3 * dt)) Fx.petals(s.x, s.y, 1, en); if (s.y > GROUND) { s.dead = 1; Fx.sparks(s.x, GROUND, en, 7, 3); } }
       else if (s.whirl) { if (chance(.9 * dt)) Fx.sand(s.x + rnd(-10, 10), GROUND - rnd(6), 2, en, 1.6, 2.2); if (s.t > 85) { s.dead = 1; Fx.sand(s.x, s.y, 24, en, 2); } }
       else if (s.boom) { s.vx -= s.dir * .13 * dt; s.cool -= dt; if (!s.back && s.vx * s.dir < 0) { s.back = 1; s.used = 0; } if (chance(.5 * dt)) Fx.flame(s.x + rnd(-14, 14), s.y + rnd(-14, 14), 1, .6, en, 4); if (chance(.1 * dt)) Fx.souls(s.x, s.y, 1, en); if (s.back && (abs(s.x - s.own.x) < 14 || (s.x - s.own.x) * s.dir < 0)) { s.dead = 1; Fx.ring(s.x, s.y, en, 20, 10); } if (s.t % 14 < dt) Snd.play('swing', 'nekros'); }
       else if (s.b) { if (chance(.8 * dt)) Fx.sparks(s.x, s.y + rnd(-14, 14), en, 1, 2, s.vx > 0 ? PI : 0, 1); if (chance(.35 * dt)) Fx.bolt(s.x, s.y + rnd(-12, 12), s.x - s.vx * rnd(4, 8), s.y + rnd(-22, GROUND - s.y), en, 5, .5); }
       else { Fx.flame(s.x - s.vx, s.y, chance(dt) ? 2 : 1, .8, en, 6.5); if (chance(.3 * dt)) Fx.add({ k: 'smoke', x: s.x - s.vx * 3, y: s.y, vy: -.3, life: 26, s: 4, c: EN.smoke }); }
       if (s.x < 0 || s.x > SW) s.dead = 1; if (s.dead) continue;
-      if (s.dead || s.bomb) continue; const z = S.find(q => q.own !== s.own && !q.dead && !q.bomb && abs(q.x - s.x) < 20 && abs(q.y - s.y) < 30); if (z) { z.dead = s.dead = 1; Fx.boom((s.x + z.x) / 2, s.y, en, 1.3); Fx.sparks(s.x, s.y, z.own.S.en, 30, 7); Snd.play('boom'); this.shake(9); this.flash('#ffffff', .35); continue; }
+      if (s.dead || s.bomb || (s.ring && (s.ring.used || s.t < 2))) continue; const z = !s.ring && S.find(q => q.own !== s.own && !q.dead && !q.bomb && !q.ring && abs(q.x - s.x) < 20 && abs(q.y - s.y) < 30); if (z) { z.dead = s.dead = 1; Fx.boom((s.x + z.x) / 2, s.y, en, 1.3); Fx.sparks(s.x, s.y, z.own.S.en, 30, 7); Snd.play('boom'); this.shake(9); this.flash('#ffffff', .35); continue; }
       if (s.boom && (s.used || s.cool > 0)) continue;
-      const b = o.hurt(); if (hit({ x: s.x - s.r, y: s.y - s.r, w: s.r * 2, h: s.r * 2 }, b)) { const r = this.strike(s.own, o, s.hit, [s.x, s.y], s.boom ? s.dir : s.hunt ? (o.x >= s.x ? 1 : -1) : sign(s.vx), true); if (r === 'parry') { s.own = o; s.vx *= -1.35; if (s.boom) { s.vx = sign(s.vx) * 6.2; s.dir = sign(s.vx); s.back = s.used = 0; s.cool = 6; } s.t = 0; } else if (r && s.boom) { s.used = 1; s.cool = 12; } else if (r) { s.dead = 1; if (s.star) Fx.sparks(s.x, s.y, en, 10, 4); else if (s.whirl) Fx.sand(s.x, s.y, 46, en, 4, 2); else if (s.hunt) { Fx.souls(s.x, s.y, 14, en); Fx.ring(s.x, s.y, en, 36, 14); Snd.play('bite'); } else { Fx.boom(s.x, s.y, en, .9); Snd.play('boom'); } } }
+      const b = o.hurt(); if (hit({ x: s.x - s.r, y: s.y - s.r, w: s.r * 2, h: s.r * 2 }, b)) { if (s.ring) { if (this.ringHit(s, o)) s.ring.used = 1; continue; } const r = this.strike(s.own, o, s.hit, [s.x, s.y], s.boom ? s.dir : s.hunt ? (o.x >= s.x ? 1 : -1) : sign(s.vx), true); if (r === 'parry') { s.own = o; s.vx *= -1.35; if (s.boom) { s.vx = sign(s.vx) * 6.2; s.dir = sign(s.vx); s.back = s.used = 0; s.cool = 6; } s.t = 0; } else if (r && s.boom) { s.used = 1; s.cool = 12; } else if (r) { s.dead = 1; if (s.star) Fx.sparks(s.x, s.y, en, 10, 4); else if (s.whirl) Fx.sand(s.x, s.y, 46, en, 4, 2); else if (s.hunt) { Fx.souls(s.x, s.y, 14, en); Fx.ring(s.x, s.y, en, 36, 14); Snd.play('bite'); } else { Fx.boom(s.x, s.y, en, .9); Snd.play('boom'); } } }
     }
     this.shots = this.shots.filter(s => !s.dead);
     for (const z of this.zones) {
