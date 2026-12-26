@@ -23,7 +23,7 @@ const Game = {
     this.demo = demo; this.f = [new Fighter(0, ch[0], 0, dv[0]), new Fighter(1, ch[1], ch[0] === ch[1] ? 1 : 0, dv[1])]; this.round = 1; this.need = demo ? 1 : c.need; Stage.theme = demo ? irnd(0, 2) : 0; Arena.on = false; if (demo) Stage.arena = Stage.random(); Stage.keep(); this.startRound(); this.mode = !demo ? 'fight' : this.mode === 'help' || this.mode === 'settings' || this.mode === 'online' ? this.mode : 'menu'; /* nowa walka w tle nie zamyka otwartego okna */ Snd.intensity = demo ? 0 : 1;
   },
   startRound() {
-    for (const f of this.f) { f.reset(); f.lock = true; f.build(); } Object.assign(this, { beats: 0, shots: [], zones: [], tweens: [], cine: null, hook: null, paint: null, ink: null, phase: 'intro', pt: 0, clock: 90, ts: 1, tsT: 0, stop: 0, dimT: 0, dim: 0, bars: 0, hudT: 1, msg: null, sub: '', phaseBack: null });
+    for (const f of this.f) { f.reset(); f.lock = true; f.build(); } Object.assign(this, { beats: 0, shots: [], zones: [], tweens: [], cine: null, hook: null, paint: null, ink: null, warp: null, phase: 'intro', pt: 0, clock: 90, ts: 1, tsT: 0, stop: 0, dimT: 0, dim: 0, bars: 0, hudT: 1, msg: null, sub: '', phaseBack: null });
     Fx.clear(); Cam.tgt = null; Cam.ext = 0; Cam.x = SW / 2; this.flash('#000000', 1);
     if (this.demo) { this.phase = 'fight'; for (const f of this.f) { f.lock = false; f.power = 90; } }
   },
@@ -272,6 +272,7 @@ const Game = {
       for (const f of this.f) f.reflect(c); c.drawImage(B.cv, 0, 0);
       const o = this.f[0].st === 'attack' || this.f[0].st === 'win' ? [1, 0] : [0, 1]; for (const i of o) this.f[i].draw(c);
       c.drawImage(F.cv, 0, 0); Stage.drawFg(c, Cam.ox);
+      if (this.warp) for (let y = 0; y < H; y++) { const o = round(sin(y * .07 + this.time * .09) * this.warp.a); if (o) c.drawImage(view, 0, y, W, 1, o, y, W, 1); } // obraz faluje (Pocałunek Żmii)
     }
     // na ekran: kadr kamery w dużych pikselach + poświata
     const s = sctx, k = this.shk, z = max(1, Cam.z) * (1 + k * .004), vw = W / z, vh = H / z, sx = clamp(Cam.x - Cam.ox - vw / 2 + rnd(-k, k), 0, W - vw), sy = clamp(Cam.y - vh / 2 + rnd(-k, k), 0, this.mode === 'select' ? H : H - vh); if (this.mode === 'select') { s.fillStyle = '#0b0918'; s.fillRect(0, 0, 1920, 1080); }
@@ -356,9 +357,9 @@ const Game = {
       L.disc(192, 18 + oy, 16, BLACK); L.disc(192, 18 + oy, 15, GOLD[2]); L.disc(192, 18 + oy, 13, DARK); const s = String(Math.ceil(this.clock)).padStart(2, '0'); text(L, s, 193, 11 + oy, this.clock < 11 ? RED : WHITE, 2, .5);
     }
     if (this.phase === 'finish' && !this.ink && this.pt > 60 && !this.cine) {
-      const w = this.f.find(f => !f.doomed), n = (w.dev === 'kbA') ? ['H', 'G'] : w.dev === 'cpu' || w.dev === 'net' ? ['', ''] : ['B', 'Y'];
+      const w = this.f.find(f => !f.doomed), n = w.dev === 'kbA' ? 'HGFY' : 'BYXA'; // moc, ciężki, lekki, superatak
       if (floor(T / 20) % 3) text(L, 'DOBIJ GO!', 192, 46, EN.fire.slice(0, 4), 3, .5);
-      if (w.dev !== 'cpu' && w.dev !== 'net') { text(L, `${n[0]} = ${w.info.fin[0]}`, 192, 76, WHITE, 1, .5); text(L, `${n[1]} = ${w.info.fin[1]}`, 192, 88, WHITE, 1, .5); } L.rect(142, 101, 100, 3, BLACK); L.rect(143, 102, 98 * (1 - this.pt / 540), 1, GOLD[1]);
+      if (w.dev !== 'cpu' && w.dev !== 'net') w.info.fin.forEach((s, i) => { const x = i & 1 ? 200 : 60, y = i > 1 ? 88 : 76; text(L, n[i], x, y, Help.COL['SHLU'[i]]); text(L, '= ' + s, x + 10, y); }); L.rect(142, 101, 100, 3, BLACK); L.rect(143, 102, 98 * (1 - this.pt / 540), 1, GOLD[1]);
     } else if (this.msg && !this.ink && m !== 'pause') {
       const g = this.msg, p = g.t < 7 ? 1 : 0, sc = g.sc + p; if (!(g.t > g.life - 10 && g.t & 2)) { text(L, g.s, 192, g.y - p * 3, [g.c[0], g.c[1], g.c[1], g.c[2], g.c[2], g.c[3]], sc, .5); if (this.sub) text(L, this.sub, 192, g.y + sc * 7 + 6, WHITE, 1, .5); }
     }

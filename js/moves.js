@@ -124,11 +124,11 @@ for (const c of ['vaelis', 'nekros', 'ankhar', 'kage', 'morgrath']) bigUlts(c);
 // stat = paski siła / szybkość / magia na ekranie wyboru; magia (trzecia liczba) działa naprawdę: ustala, jak szybko sama ładuje się moc
 const MAGIC = [0, .8, .87, .93, 1, 1.08];
 const CHARS = {
-  ankhar: { name: 'ANKHAR', title: 'STRAŻNIK PIASKÓW', el: 'sand', stat: [4, 3, 3], spd: 1.02, pw: 1, ult: ['GNIEW PUSTYNI', 'OKO SŁOŃCA', 'PIĘŚCI ANUBISA'], fin: ['WAGA DUSZ', 'GROBOWIEC'] },
-  vaelis: { name: 'VAELIS', title: 'RYCERZ BURZY', el: 'bolt', stat: [3, 5, 5], spd: 1.12, pw: .95, ult: ['GROM OSTATECZNY', 'SMOK BURZY', 'PRĘDKOŚĆ GROMU'], fin: ['SĄD BURZY', 'TYSIĄC CIĘĆ'] },
-  kage: { name: 'KAGE', title: 'OSTRZE ZMIERZCHU', el: 'petal', stat: [2, 5, 4], spd: 1.16, pw: .94, ult: ['TANIEC OSTRZY', 'DESZCZ OSTRZY', 'DZIEWIĘĆ OGONÓW'], fin: ['KWIAT WIŚNI', 'KSIĘŻYC CIENI'] },
-  nekros: { name: 'NEKROS', title: 'ŻNIWIARZ DUSZ', el: 'soul', stat: [3, 4, 5], spd: 1.04, pw: .98, ult: ['OSTATNIE ŻNIWA', 'KRÓL UMARŁYCH', 'DZIKI GON'], fin: ['WYRWANA DUSZA', 'BRAMA OTCHŁANI'] },
-  morgrath: { name: 'MORGRATH', title: 'WŁADCA POŻOGI', el: 'fire', stat: [5, 3, 4], spd: .98, pw: 1.08, ult: ['PIEKIELNY WYROK', 'UPADEK GWIAZDY', 'LOT FENIKSA'], fin: ['SERCE POŻOGI', 'GNIEW ZAĆMIENIA'] }
+  ankhar: { name: 'ANKHAR', title: 'STRAŻNIK PIASKÓW', el: 'sand', stat: [4, 3, 3], spd: 1.02, pw: 1, ult: ['GNIEW PUSTYNI', 'OKO SŁOŃCA', 'PIĘŚCI ANUBISA'], fin: ['WAGA DUSZ', 'GROBOWIEC', 'PLAGA SKARABEUSZY', 'KLEPSYDRA'] },
+  vaelis: { name: 'VAELIS', title: 'RYCERZ BURZY', el: 'bolt', stat: [3, 5, 5], spd: 1.12, pw: .95, ult: ['GROM OSTATECZNY', 'SMOK BURZY', 'PRĘDKOŚĆ GROMU'], fin: ['SĄD BURZY', 'TYSIĄC CIĘĆ', 'NIEBIAŃSKA KUŹNIA', 'OSTATNI POJEDYNEK'] },
+  kage: { name: 'KAGE', title: 'OSTRZE ZMIERZCHU', el: 'petal', stat: [2, 5, 4], spd: 1.16, pw: .94, ult: ['TANIEC OSTRZY', 'DESZCZ OSTRZY', 'DZIEWIĘĆ OGONÓW'], fin: ['KWIAT WIŚNI', 'KSIĘŻYC CIENI', 'TEATR CIENI', 'TYSIĄC ŻURAWI'] },
+  nekros: { name: 'NEKROS', title: 'ŻNIWIARZ DUSZ', el: 'soul', stat: [3, 4, 5], spd: 1.04, pw: .98, ult: ['OSTATNIE ŻNIWA', 'KRÓL UMARŁYCH', 'DZIKI GON'], fin: ['WYRWANA DUSZA', 'BRAMA OTCHŁANI', 'WŁASNY GRÓB', 'MARIONETKA'] },
+  morgrath: { name: 'MORGRATH', title: 'WŁADCA POŻOGI', el: 'fire', stat: [5, 3, 4], spd: .98, pw: 1.08, ult: ['PIEKIELNY WYROK', 'UPADEK GWIAZDY', 'LOT FENIKSA'], fin: ['SERCE POŻOGI', 'GNIEW ZAĆMIENIA', 'ŻYWY POMNIK', 'SMOCZA PASZCZA'] }
 };
 const ROSTER = ['vaelis', 'nekros', 'ankhar', 'kage', 'morgrath']; // postacie z js/postacie dopisują się same
 // własne pociski (SHOT) i ataki z ziemi (ZONE) postaci z osobnych plików; klucz = pole k

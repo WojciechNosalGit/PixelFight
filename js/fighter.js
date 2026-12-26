@@ -58,8 +58,8 @@ class Fighter {
   act(cancel) {
     const h = this.held, fw = this.face > 0 ? h.r : h.l, bk = this.face > 0 ? h.l : h.r, g = this.grounded, c = this.char;
     if (Game.phase === 'finish' && !this.doomed && g && !cancel) {
-      if (this.press.S > 0 || this.press.U > 0) { this.press = {}; Game.finisher(this, 0); return true; }
-      if (this.press.H > 0) { this.press = {}; Game.finisher(this, 1); return true; }
+      const n = 'SHLU'.split('').findIndex(k => this.press[k] > 0); // moc, ciężki, lekki, superatak
+      if (n >= 0) { this.press = {}; if (Game.pt <= 60) return false; Game.finisher(this, n); return true; } // przyciski z ostatniej serii się nie liczą: wybór dopiero z napisem
     }
     if (this.press.U > 0 && g && this.power >= 100) { this.take('U'); this.power = 0; Game.ultStart(this); return true; }
     if (this.press.S > 0) {
@@ -297,7 +297,7 @@ class Fighter {
   }
   think() {
     const a = this.ai, o = this.opp, L = Game.demo ? 1 : Game.cfg.lvl[this.side], d = abs(o.x - this.x), fw = o.x > this.x ? 'r' : 'l', bk = fw === 'r' ? 'l' : 'r', out = {};
-    if (Game.phase === 'finish') { if (!this.doomed) { a.f = (a.f || 0) + 1; if (a.f > 70) { a.f = 0; return Dice.chance(.5) ? { S: 1 } : { H: 1 }; } } return {}; }
+    if (Game.phase === 'finish') { if (!this.doomed) { a.f = (a.f || 0) + 1; if (a.f > 70) { a.f = 0; return { [Dice.pick(['S', 'H', 'L', 'U'])]: 1 }; } } return {}; }
     if (!PINNED[this.st]) a.esc = 0; else if (!a.esc && this.power >= BREAK_COST && this.power < 100 && o.combo >= 2 && (this.x < 90 || this.x > SW - 90)) { a.esc = 1; if (Dice.chance([.1, .25, .45][L])) return { B: 1, D: 1 }; } // bot w rogu
     const threat = (o.st === 'attack' && d < 88 && o.t < (o.mv.hits ? o.mv.hits[0].e : 20)) || Game.shots.some(s => s.own !== this && abs(s.x - this.x) < (s.bomb ? Game.bomb.r + 14 : 60) && (s.bomb ? s.land : (s.vx > 0) === (this.x > s.x)));
     if (threat && !a.seen) { a.seen = 1; if (Dice.chance([.22, .5, .78][L])) { a.held = Dice.chance(.85) && !(o.mv && o.mv.ult && this.guard < 100) ? { B: 1 } : { D: 1, [bk]: 1 }; a.t = Dice.irnd(12, 26); a.w = [9, 4, 1][L]; } } if (!threat) a.seen = 0;

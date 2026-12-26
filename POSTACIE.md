@@ -54,6 +54,8 @@ Każda postać ma w kodzie i w plikach dźwiękowych tę samą nazwę co w grze,
 | Superatak 3                                          | Prędkość Gromu          | Dziki Gon                | Pięści Anubisa        | Dziewięć Ogonów              | Lot Feniksa           | Taniec na Lodzie | Splot |
 | Finisher 1                                           | Sąd Burzy                 | Wyrwana Dusza            | Waga Dusz               | Kwiat Wiśni                    | Serce Pożogi         | Lodowa Rzeźba | Kamienny Wzrok |
 | Finisher 2                                           | Tysiąc Cięć             | Brama Otchłani          | Grobowiec               | Księżyc Cieni                 | Gniew Zaćmienia      | Pod Taflą | Jama Węży |
+| Finisher 3 | Niebiańska Kuźnia | Własny Grób | Plaga Skarabeuszy | Teatr Cieni | Żywy Pomnik | Kula Śnieżna | Wylinka |
+| Finisher 4 | Ostatni Pojedynek | Marionetka | Klepsydra | Tysiąc Żurawi | Smocza Paszcza | Zimowy Walc | Pocałunek Żmii |
 
 Isvara i Zhaira mają też po jednej własnej zasadzie: Szron (rozdział 9) i Truciznę (rozdział 10).
 
@@ -189,7 +191,16 @@ Wszystkie postacie mają ten sam zestaw. Różnią się siłą, a Nekros i Ankha
 
 ### 3.6. Finishery
 
-Po ostatnim potrzebnym zwycięstwie pojawia się napis „DOBIJ GO!” i zwycięzca ma 9 sekund na wybór: moc specjalna lub superatak = finisher 1, cios ciężki = finisher 2.
+Po ostatnim potrzebnym zwycięstwie pojawia się napis „DOBIJ GO!” i zwycięzca ma 9 sekund na wybór jednego z czterech finisherów:
+
+| Przycisk | Klawiatura | Pad i telefon | Finisher |
+|---|---|---|---|
+| Moc | H | B | 1 |
+| Cios ciężki | G | Y | 2 |
+| Cios lekki | F | X | 3 |
+| Superatak | Y | A | 4 |
+
+Nazwy czterech finisherów i ich przyciski są wypisane pod napisem. Wybór działa dopiero wtedy, gdy ta lista się pokaże (po sekundzie), żeby ciosy wciskane jeszcze z ostatniej serii nie odpaliły finishera przypadkiem. Pasek mocy nie jest potrzebny. Bot losuje z czterech.
 
 **Wspólne dźwięki każdego finishera:**
 
@@ -300,6 +311,28 @@ Fala po ziemi i szybka scena w ruchu, 26,2 obrażeń.
 | Rywal zamarza                           | `prad`, potem `bicie-serca`                                                    |
 | Lód pęka                              | `roztrzaskanie` + `wybuch` + `wybuch-bas`, na koniec znów `roztrzaskanie` |
 
+### Finisher 3: Niebiańska Kuźnia (`vaelis2`)
+
+| Co się dzieje | Dźwięki |
+|---|---|
+| Zbiera moc, nadciągają chmury | `ladowanie-mocy` + `piorun` |
+| Cztery uderzenia: z każdym piorunem rośnie w niebie kawałek olbrzymiego miecza | 4× `piorun` + `starcie-ostrzy` + `parada` |
+| Miecz obraca się sztychem w dół nad rywalem | `gong`, `zamach-ciezki-vaelis`, potem `bicie-serca` |
+| Spada i przygważdża rywala | kadr cięcia, `wybuch` + `piorun` |
+| Vaelis wskakuje na jelec i opiera się o rękojeść: cisza | `skok`, `ladowanie`, `bicie-serca` |
+| Pioruny schodzą po mieczu, rywal wybucha | `piorun`, `wybuch` + `roztrzaskanie` + `krag-gromow` |
+
+### Finisher 4: Ostatni Pojedynek (`vaelis3`)
+
+| Co się dzieje | Dźwięki |
+|---|---|
+| Obaj odchodzą na dwa końce, zaczyna padać | `piorun` |
+| Zbliżenie na jednego, potem na drugiego | `bicie-serca` |
+| Jedno minięcie w świetle błyskawicy | `piorun` + `unik` + `starcie-ostrzy` + `ciecie` |
+| Cisza. Vaelisowi odpada kawałek naramiennika i klęka | `parada`, potem `bicie-serca` |
+| Rywal prostuje się, jakby wygrał, i dopiero wtedy widać cięcie | `bicie-serca`, potem `ciecie` |
+| Sześć piorunów naraz rozrywa go na strzępy | `piorun` + `wybuch` + `krag-gromow` + `roztrzaskanie` |
+
 ---
 
 ## 5. Nekros — Żniwiarz Dusz
@@ -388,6 +421,28 @@ Fala po ziemi i szybka scena w ruchu, 27,0 obrażeń.
 | Cztery szarpnięcia w głąb         | 4× `trafienie-ciezkie` + `dusza`    |
 | Cisza                                | `bicie-serca`                          |
 | Brama się zatrzaskuje               | `wybuch` + `wybuch-bas` + `piorun` |
+
+### Finisher 3: Własny Grób (`nekros2`)
+
+| Co się dzieje | Dźwięki |
+|---|---|
+| Wbija kosę, z ziemi wyrasta nagrobek | `ladowanie-mocy`, `wybuch`, `rece-z-ziemi` + `sarkofag` |
+| Na kamieniu litera po literze pojawia się imię rywala | `tykanie-koniec` na każdą literę |
+| Kościotrupy wciągają go pod ziemię | `rece-z-ziemi`, 3× `trafienie-ciezkie`, kadr cięcia, `sarkofag` |
+| Nekros kładzie na grobie różę i odchodzi | `bicie-serca` + `dusza` |
+| Z ziemi wystrzeliwuje ręka | `garda-zlamana` + `rece-z-ziemi` |
+| Nekros, nawet się nie oglądając, uderza kosą: grób wybucha, kamień pęka | `wybuch` + `gong` + `roztrzaskanie` |
+
+### Finisher 4: Marionetka (`nekros3`)
+
+| Co się dzieje | Dźwięki |
+|---|---|
+| Z góry wysuwa się ręka śmierci z krzyżakiem, nici łapią rywala | `dusza`, `glodna-dusza`, `bicz-pustyni` |
+| Rywal tańczy, Nekros dyryguje | pozytywka grana przez grę + `tykanie` |
+| Widmowa kosa przecina nici jedna po drugiej, za każdym razem opada jedna kończyna | 4× `rzut-kosa` + `ciecie` |
+| Zostaje nić, na której wisi głowa: cisza i ostatnie cięcie | `bicie-serca`, kadr cięcia |
+| Ciało rozpada się na części, głowa toczy się pod nogi Nekrosa | `garda-zlamana`, `ladowanie`, `tykanie-koniec` |
+| Uderzenie kosą zamienia wszystko w dusze | `wybuch` + `roztrzaskanie` + `gong` |
 
 ---
 
@@ -481,6 +536,26 @@ Fala po ziemi i szybka scena w ruchu, 28,5 obrażeń.
 | Sarkofag tonie w piasku             | `piasek` + `wir-piasku`         |
 | Ostatni wybuch piachu               | `wybuch` + `wybuch-bas`         |
 
+### Finisher 3: Plaga Skarabeuszy (`ankhar2`)
+
+| Co się dzieje | Dźwięki |
+|---|---|
+| Uderza włócznią w ziemię, słychać szelest | `ladowanie-mocy`, `wybuch` + `piasek`, `tykanie` |
+| Czarna fala skarabeuszy oblepia rywala | `gniazdo` + `wir-piasku`, na zmianę `gniazdo` i `ciecia-klona` |
+| Odpełzają. W zbroi nikogo już nie ma | `piasek`, potem `bicie-serca` |
+| Pusta zbroja zaczyna się trząść | na zmianę `blok` i `tykanie-koniec` |
+| Rozrywa ją olbrzymi złoty skarabeusz na tle słońca | kadr cięcia, `wybuch` + `roztrzaskanie` + `sarkofag`, potem `gong` |
+
+### Finisher 4: Klepsydra (`ankhar3`)
+
+| Co się dzieje | Dźwięki |
+|---|---|
+| Z ziemi wyrasta wielka klepsydra z rywalem w środku | `sarkofag`, `gong` + `waga-dusz` |
+| Rywal wali w szkło | 3× `blok` |
+| Przesypuje się od stóp do głowy | `piasek` + `wir-piasku`, `tykanie` coraz głośniej |
+| Ankhar odwraca klepsydrę, a piasek układa się z powrotem w rywala | `waga-dusz` + `sarkofag`, `piasek`, `tykanie` |
+| Rozbija ją jednym ciosem | `zamach-ciezki-ankhar`, `pekajacy-lod`, kadr cięcia, `roztrzaskanie` + `wybuch` |
+
 ---
 
 ## 7. Kage — Ostrze Zmierzchu
@@ -568,6 +643,26 @@ Fala po ziemi i szybka scena w ruchu, 25,9 obrażeń.
 | Kage klęka, rywal dzieli się na cztery | `bicie-serca` + `ciecie`                  |
 | Części rozpadają się w płatki       | `roztrzaskanie`                             |
 
+### Finisher 3: Teatr Cieni (`kage2`)
+
+| Co się dzieje | Dźwięki |
+|---|---|
+| Zasuwają się papierowe drzwi, widać już tylko sylwetki | `dusza`, `slizg`, `blok` + `sarkofag` |
+| Rywal tnie pustkę, a cień staje za jego plecami | `tykanie-koniec`, `zamach-ciezki-vaelis`, `teleport`, `bicie-serca` |
+| Jedno cięcie, czerwień na papierze | `iaido` + `ciecie` |
+| Klik pochwy i sylwetka się rozsuwa | `parada` |
+| Cięcie idzie dalej i rozcina cały ekran na pół | `iaido` + `ciecie`, potem `roztrzaskanie` + `wybuch` |
+
+### Finisher 4: Tysiąc Żurawi (`kage3`)
+
+| Co się dzieje | Dźwięki |
+|---|---|
+| Rywal zamienia się w papier | `dusza`, `zrzucona-skora`, `bicie-serca` |
+| Składa się zgięcie po zgięciu w żurawia | `zrzucona-skora` + `tykanie` na każde zgięcie |
+| Odlatuje na tle różowego księżyca z całym stadem | `zamach-lekki-kage`, `teleport` i cicha melodia grana przez grę |
+| Kage skacze przez księżyc i tnie | `skok` + `unik`, `iaido`, kadr cięcia |
+| Klik pochwy: żuraw i stado wybuchają skrawkami | `parada`, potem `roztrzaskanie` + `wybuch` + `ciecie` |
+
 ---
 
 ## 8. Morgrath — Władca Pożogi
@@ -651,6 +746,27 @@ Fala po ziemi i szybka scena w ruchu, 31,8 obrażeń.
 | Wybuch                                  | `wybuch` + `wybuch-bas` + `piorun` |
 | Zwęglony rywal stoi w dymie            | `bicie-serca`                          |
 | Rozsypuje się w popiół               | `garda-zlamana`                        |
+
+### Finisher 3: Żywy Pomnik (`morgrath2`)
+
+| Co się dzieje | Dźwięki |
+|---|---|
+| Z góry zjeżdża tygiel na łańcuchach | `ladowanie-mocy`, `waga-dusz`, `tykanie-koniec` |
+| Zalewa rywala płynnym metalem | `sarkofag`, `rzut-bomby`, na zmianę `zarowa-bomba` i `ogien` |
+| Metal stygnie, zostaje posąg. Morgrath odchodzi | `ognista-szarza`, `sarkofag` |
+| W posągu zapala się oko | `bicie-serca`, `garda-zlamana` |
+| Morgrath odwraca się i rozbija go pięścią, w środku jest już tylko żar | `unik`, kadr cięcia, `wybuch` + `roztrzaskanie` + `starcie-ostrzy` + `ogien` |
+
+### Finisher 4: Smocza Paszcza (`morgrath3`)
+
+| Co się dzieje | Dźwięki |
+|---|---|
+| Pęka ziemia, trzy wstrząsy coraz bliżej | `wybuch`, 3× `bicie-serca` + `trafienie-ciezkie` |
+| Spod areny wynurza się paszcza lawowego smoka | `slup-ognia`, `nurkowanie` + `rece-z-ziemi` + `ogien` |
+| Rywal wisi między szczękami: cisza | `syk-weza`, `bicie-serca` |
+| Szczęki się zatrzaskują | 2× kadr cięcia, `ugryzienie-duszy` + `wybuch` + `sarkofag` |
+| Smok przeżuwa, zieje w niebo, wypluwa hełm i wraca pod ziemię | 3× `ugryzienie-duszy`, `slup-ognia` + `ogien`, `sarkofag` |
+| Zostaje dymiący hełm. Morgrath go rozdeptuje | `bicie-serca`, `garda-zlamana` + `wybuch` |
 
 ---
 
@@ -743,6 +859,26 @@ Fala po ziemi i szybka scena w ruchu, 28,7 obrażeń.
 | Rywal wpada pod lód | `roztrzaskanie` + `pekajacy-lod` + `gniazdo` |
 | Przerębel zamarza nad nim | `zamrozenie` |
 | Dłonie uderzają od spodu, coraz słabiej | 3× `bicie-serca` |
+
+### Finisher 3: Kula Śnieżna (`isvara2`)
+
+| Co się dzieje | Dźwięki |
+|---|---|
+| Wokół rywala zamyka się szklana kula | `ladowanie-mocy`, `zamrozenie` + `wichura`, `lodowa-sciana` |
+| Rywal wali w szkło, a kula maleje i leci do jej ręki | `blok`, `teleport` + `pekajacy-lod`, `lod` |
+| Zbliżenie: wielka Isvara zagląda do środka | `dusza` |
+| Potrząsa kulą, rywal lata w śnieżycy | na zmianę `blok` i `pekajacy-lod`, `wichura` |
+| Nudzi się i upuszcza ją | kadr cięcia |
+| Z rozbitej kuli wybucha cała zima | `roztrzaskanie` + `pekajacy-lod` + `wybuch` + `wichura` |
+
+### Finisher 4: Zimowy Walc (`isvara3`)
+
+| Co się dzieje | Dźwięki |
+|---|---|
+| Arena zamarza, Isvara kłania się i podaje rękę | `ladowanie-mocy`, `zamrozenie`, `bicie-serca` |
+| Osiem taktów walca: z każdym obrotem rywal bardziej zamarza, a na niebie rośnie płatek śniegu | walc grany przez grę, `slizg`, `lod`, pod koniec `pekajacy-lod` |
+| Ostatni obrót i ukłon, rywal stoi z wyciągniętą ręką | `zamrozenie`, `bicie-serca`, `pekajacy-lod` |
+| Rozpada się w wielki płatek śniegu | kadr cięcia, `roztrzaskanie` + `pekajacy-lod` + `wybuch` + `gong` |
 
 ---
 
@@ -838,6 +974,27 @@ Fala po ziemi i szybka scena w ruchu, 24,2 obrażeń.
 | Kły się zatrzaskują, rywal rozpada się w deszcz jadu | 2× kadr cięcia, `ugryzienie-duszy` + `roztrzaskanie` + `wybuch` |
 | Kobra syczy, wraca do jamy, a oczy gasną | `syk-weza`, potem `sarkofag` + `wybuch` |
 
+### Finisher 3: Wylinka (`zhaira2`)
+
+| Co się dzieje | Dźwięki |
+|---|---|
+| Jedno ukłucie | `syk-weza`, `atak-zmii` + `ugryzienie-duszy` |
+| Jad działa od środka | 4× `bicie-serca` |
+| Rywal puchnie, a jego skóra pęka | `zrzucona-skora` + `garda-zlamana`, potem `bicie-serca` |
+| Ze szczelin wychodzi dwanaście węży | na zmianę `gniazdo` i `syk-weza` |
+| Skóra pęka do końca, w środku urosła olbrzymia kobra | `ladowanie-mocy`, kadr cięcia, `roztrzaskanie` + `wybuch` + `syk-weza`, `gong` |
+| Małe węże wracają do Zhairy, kobra chowa się w ziemi | `syk-weza` |
+
+### Finisher 4: Pocałunek Żmii (`zhaira3`)
+
+| Co się dzieje | Dźwięki |
+|---|---|
+| Podchodzi bez pośpiechu i gryzie w szyję | `tykanie-koniec`, `bicie-serca`, `ugryzienie-duszy` |
+| Obraz zaczyna falować, rywal widzi trzy Zhairy | `zrzucona-skora`, `dusza`, `klon-cienia` + `syk-weza` |
+| Dwa razy uderza, za każdym razem w złudzenie | 2× `zamach-ciezki-vaelis`, `teleport` + `jad` |
+| Prawdziwa stoi za nim, w górze otwierają się wielkie oczy | `syk-weza`, `bicie-serca` |
+| Trzy żmije uderzają naraz | `atak-zmii` + `unik`, 3× kadr cięcia + `ugryzienie-duszy`, `wybuch` + `roztrzaskanie` |
+
 ---
 
 ## 11. Gdzie co zmienić
@@ -854,7 +1011,9 @@ Fala po ziemi i szybka scena w ruchu, 24,2 obrażeń.
 | Moc na początku rundy | `js/fighter.js` | `START_POWER` |
 | Wyrwanie się (koszt, siła odrzucenia)                                     | `js/fighter.js` | `BREAK_COST`, `breakOut(`                                                                                                             |
 | Koszt mocy, ładowanie, chodzenie, skok, bota                               | `js/fighter.js` | `act(`, `tick(`, `think(`                                                                                                           |
-| Finishery i scenę superataku 1                                             | `js/cinema.js`  | np. `*ankhar0`, `*ultIn`, `*ultHit`                                                                                                 |
+| Finishery 1 i 2 i scenę superataku 1                                             | `js/cinema.js`  | np. `*ankhar0`, `*ultIn`, `*ultHit`                                                                                                 |
+| Finishery 3 i 4 starej piątki | `js/finishery.js` | np. `*ankhar2`, `*ankhar3`; rysunki (miecz, nagrobek, klepsydra, żuraw, paszcza) w `Object.assign(Big` |
+| Który przycisk odpala który finisher | `js/fighter.js`, `js/game.js` | `'SHLU'` w `act(`; napisy pod „DOBIJ GO!” przy `'HGFY'` |
 | Sceny superataku 2                                                          | `js/ults.js`    | np. `+vaelis`; rysunki (smok, żniwiarz, meteor) w `const Big`                                                                        |
 | Sceny superataku 3                                                          | `js/ults3.js`   | np. `+vaelis3`; rysunki (koń, pięść, Anubis, lis, feniks) w `Object.assign(Big`                                                   |
 | Losowanie superataku                                                        | `js/game.js`    | `ultDraw(`                                                                                                                              |
@@ -1018,7 +1177,7 @@ Cała postać mieści się w jednym pliku. Najłatwiej skopiować `js/postacie/i
 3. **Postać**: wpis w `CHARS` i `ROSTER.push('<nazwa>')`. Pole `back` mówi botowi, kiedy użyć mocy do tyłu.
 4. **Ruchy** w `MOVES`: `<nazwa>S`, `F`, `B`, `D`, `A` i `U`, a potem `bigUlts('<nazwa>')`, które tworzy `<nazwa>V` i `<nazwa>W`.
 5. **Własne pociski i ataki z ziemi** w `SHOT` i `ZONE`, jeśli moce ich potrzebują.
-6. **Sceny** w `Cine`: superataki `+<nazwa>` i `+<nazwa>3`, finishery `<nazwa>0` i `<nazwa>1`.
+6. **Sceny** w `Cine`: superataki `+<nazwa>` i `+<nazwa>3`, cztery finishery od `<nazwa>0` do `<nazwa>3` (nazwy po kolei w polu `fin` w `CHARS`).
 
 Poza tym plikiem:
 
@@ -1260,7 +1419,7 @@ Propozycja do dyskusji, nic z tego nie jest jeszcze w kodzie. Z pierwotnej piąt
 **Założenia**
 
 1. **Każda postać gra inaczej niż obecne postacie**, a nie tylko ma inny kolor.
-2. **Jedna własna zasada na postać.** To ona odróżnia styl gry, reszta działa jak u innych: pięć mocy, trzy superataki, dwa finishery.
+2. **Jedna własna zasada na postać.** To ona odróżnia styl gry, reszta działa jak u innych: pięć mocy, trzy superataki, cztery finishery (poniżej są pomysły na pierwsze dwa).
 3. **Każda ma wyraźną słabość**, żeby dało się z nią walczyć.
 
 | | Gorvald | Karmilla | Orryn |
