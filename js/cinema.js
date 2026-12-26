@@ -7,7 +7,7 @@ const Cine = {
   ink(a, v, ang, x, y) { Game.ink = { a, v, ang, x: x === undefined ? v.x : x, y: y === undefined ? v.gx - 32 : y, t: 0, seed: irnd(1, 9999) }; Snd.play('slice'); Snd.play('heavy', a.char); Game.shake(9); if (Game.phase === 'cine' && a.char !== 'kage') v.scream(); }, // finishery Kage: cisza aż do końca
   end(f) { f.mcT = f.gcT = f.bladeT = f.aura = 0; f.fix = false; },
   tipBolt(a, big) { const t = a.wp(a.J.tip); Fx.bolt(t[0] + rnd(-50, 50), SKY, t[0], t[1], a.S.en, 13, 2); Fx.sparks(...t, a.S.en, 22, 6); Fx.star(...t, a.S.en, 24); Game.flash('#bff4ff', big ? .7 : .4); Game.shake(big ? 9 : 5); Snd.play('thunder'); },
-  jets(a, n = 14) { if (a.sand) { Fx.sand(a.x, GROUND - 6, n * 5, a.S.en, 4, 6); Fx.ring(a.x, GROUND, a.S.en, 60, 18, .25); } else for (let i = 0; i < n; i++) Fx.flame(a.x + rnd(-30, 30), GROUND, 2, 1.2, a.S.en, 7); Game.shake(5); Snd.play(a.snd); if (a.soul) Fx.souls(a.x, GROUND - 30, n / 2, a.S.en); if (a.petal) Fx.petals(a.x, GROUND - 40, n * 3, a.S.en); },
+  jets(a, n = 14) { if (a.info.burst) { for (let i = 0; i < 4; i++) a.info.burst(a.x + (i - 1.5) * 18, GROUND - 6, n, 4); Fx.ring(a.x, GROUND, a.S.en, 60, 18, .25); } else if (a.sand) { Fx.sand(a.x, GROUND - 6, n * 5, a.S.en, 4, 6); Fx.ring(a.x, GROUND, a.S.en, 60, 18, .25); } else for (let i = 0; i < n; i++) Fx.flame(a.x + rnd(-30, 30), GROUND, 2, 1.2, a.S.en, 7); Game.shake(5); Snd.play(a.snd); if (a.soul) Fx.souls(a.x, GROUND - 30, n / 2, a.S.en); if (a.petal) Fx.petals(a.x, GROUND - 40, n * 3, a.S.en); },
 
   // Wejście w superatak: zatrzymanie czasu, zbliżenie, krąg magiczny
   *ultIn(a, n) {
@@ -27,9 +27,9 @@ const Cine = {
       this.ink(a, v, cuts[i], v.x + rnd(-5, 5), v.gx - rnd(22, 42)); yield i === 4 ? 16 : 7;
     }
     Game.ink = null; Game.flash('#ffffff', .9); Fx.boom(v.x, v.gx - 32, a.S.en, 1.7); Snd.play('boom'); Game.shake(14); Fx.crack(v.x, a.S.en, 60); Fx.debris(v.x, GROUND, 24, 7);
-    if (a.elec) for (let i = 0; i < 4; i++) Fx.bolt(v.x + rnd(-80, 80), SKY, v.x + rnd(-14, 14), GROUND, a.S.en, 18, 2); else if (a.sand) Fx.sand(v.x, GROUND - 34, 150, a.S.en, 6, 3); else for (let i = 0; i < 26; i++) Fx.flame(v.x + rnd(-24, 24), GROUND - rnd(70), 1, 2, a.S.en, 10);
+    if (a.elec) for (let i = 0; i < 4; i++) Fx.bolt(v.x + rnd(-80, 80), SKY, v.x + rnd(-14, 14), GROUND, a.S.en, 18, 2); else if (a.sand) Fx.sand(v.x, GROUND - 34, 150, a.S.en, 6, 3); else if (a.info.burst) a.info.burst(v.x, GROUND - 34, 90, 7); else for (let i = 0; i < 26; i++) Fx.flame(v.x + rnd(-24, 24), GROUND - rnd(70), 1, 2, a.S.en, 10);
     a.face = d; a.x = clamp(v.x - d * 40, 24, SW - 24); this.end(a); this.end(v); a.set_('move'); a.flash = 0; Cam.tgt = null; Game.bars = 0; Game.dimT = 0; Game.hudT = 1; Game.phase = Game.phaseBack || 'fight';
-    if (a.sand) Game.dune(a); else if (a.char === 'morgrath') Game.inferno(a); // fala piachu / słupy ognia po ostatnim cięciu
+    if (a.sand) Game.dune(a); else if (a.char === 'morgrath') Game.inferno(a); else if (a.info.after) a.info.after(a); // fala piachu / słupy ognia po ostatnim cięciu
     Game.hurt(a, v, h, d); Game.slow(.3, 34);
   },
 

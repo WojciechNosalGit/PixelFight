@@ -38,6 +38,19 @@ const INST = {
   },
   pozytywka(R, f) { return ringing(R, 1, [[f, 1, 5], [f * 2.76, .35, 11], [f * 5.4, .16, 22]], .15); },
   dzwon(R, f) { return ringing(R, 3, [[f * .5, .6, .9], [f, 1, 1.3], [f * 1.19, .7, 1.6], [f * 1.5, .4, 2], [f * 2, .7, 2.4], [f * 2.52, .35, 3.4], [f * 3.01, .25, 4.5]], .3); },
+  smyczki(R, f, d) { // sekcja smyczków: rozstrojone piły; krótka nuta = ostre pociągnięcie smyczka
+    const st = d < .35, e0 = d + (st ? .09 : .2), n = floor(R * e0), o = new Float32Array(n), F = [.995, 1, 1.004, 1.009], p = F.map(() => random()); let a = 0, b = 0, h = 0;
+    for (let i = 0; i < n; i++) { const t = i / R, vib = st ? 0 : min(1, t * 3) * .006 * Math.sin(TAU * 5.4 * t); let s = 0; for (let j = 0; j < 4; j++) { p[j] += f * F[j] * (1 + vib) / R; p[j] -= floor(p[j]); s += p[j] * 2 - 1; } s += (random() * 2 - 1) * (st ? .5 * Math.exp(-t * 40) : .06); const c = 1 - Math.exp(-TAU * (st ? 900 + 3200 * Math.exp(-t * 16) : 2300) / R); a += (s - a) * c; b += (a - b) * c; h += (b - h) * .02; o[i] = (b - h * .7) * min(1, t / (st ? .006 : .07)) * (st ? Math.exp(-t * 7) : 1) * (t > d ? max(0, 1 - (t - d) / (e0 - d)) : 1); } return o;
+  },
+  szklo(R, f) { return ringing(R, 2.2, [[f, 1, 2.4], [f * 1.003, .5, 2.1], [f * 2.01, .28, 4], [f * 3.98, .2, 8], [f * 6.8, .08, 16]], .06); }, // uderzony kielich
+  janczary(R) { const n = floor(R * .22), o = new Float32Array(n), F = [4180, 5230, 6120, 7350, 8640]; for (let i = 0; i < n; i++) { const t = i / R; let s = 0; for (let j = 0; j < 5; j++) { const q = t - j * .011; if (q > 0) s += Math.sin(TAU * F[j] * q) * Math.exp(-q * (26 + j * 5)); } o[i] = s * min(1, (n - i) / 300); } return o; }, // dzwonki u sań
+  pungi(R, f, d) { // piszczałka zaklinacza węży: dwa stroiki, podjazd od dołu i coraz szersze drżenie
+    const n = floor(R * (d + .1)), o = new Float32Array(n); let p = 0, q = 0, a = 0, h = 0;
+    for (let i = 0; i < n; i++) { const t = i / R, k = 1 + (t < .11 ? -.075 * (1 - t / .11) : 0) + clamp((t - .16) * 3, 0, 1) * .015 * Math.sin(TAU * 6.3 * t); p += f * k / R; q += f * k * 1.006 / R; p -= floor(p); q -= floor(q); const s = (p < .3 ? 1 : -.43) + (q < .22 ? .8 : -.23) + (random() * 2 - 1) * .12; a += (s - a) * .3; h += (a - h) * .035; o[i] = (a - h) * min(1, t / .02) * (.9 + .1 * Math.sin(TAU * 6.3 * t)) * (t > d ? max(0, 1 - (t - d) / .1) : 1); } return o;
+  },
+  marimba(R, f) { return ringing(R, .6, [[f, 1, 8], [f * 2.01, .12, 14], [f * 3.93, .34, 26], [f * 9.3, .1, 60]], .14); },
+  conga(R, f) { return drum(R, .32, f, f * 1.3, 45, 12, .32, 2800, 1.2); },
+  grzechotka(R, f, d) { const n = floor(R * (d + .05)), o = new Float32Array(n), sh = d < .2; let l = 0, m = 0; for (let i = 0; i < n; i++) { const t = i / R, v = random() * 2 - 1, y = v - l; l = v; m += (y - m) * .6; o[i] = m * (sh ? Math.exp(-t * 34) * min(1, t / .008) : (.35 + .65 * pow(abs(Math.sin(PI * 21 * t)), 3)) * Math.sin(PI * min(1, t / d)) ** 1.5); } return o; }, // ogon grzechotnika; krótka nuta = jedno potrząśnięcie
   // bębny i metal; nuta = wysokość tam, gdzie ma znaczenie
   taiko(R, f) { return drum(R, .75, f, f * 1.7, 24, 5.5, .35, 700); },
   shime(R, f) { return drum(R, .16, f, f * 1.25, 60, 26, .55, 3800); },
@@ -56,9 +69,10 @@ function drum(R, d, f0, f1, drop, decay, noise, cut, drive = 1) { const n = floo
 // dzwoniący metal albo drewno: składowe [częstotliwość, siła, szybkość gaśnięcia]
 function ringing(R, d, parts, click) { const n = floor(R * d), o = new Float32Array(n); for (let i = 0; i < n; i++) { const t = i / R; let s = (random() * 2 - 1) * click * Math.exp(-t * 300); for (const [f, v, k] of parts) s += Math.sin(TAU * f * t) * v * Math.exp(-t * k); o[i] = s * min(1, i / 20) * min(1, (n - i) / 200); } return o; }
 
-const FIXED = ['taiko', 'shime', 'stopa', 'werbel', 'kociol', 'klocki', 'kowadlo', 'talerz', 'blacha', 'dum', 'tek']; // tych finał nie podwyższa
+const FIXED = ['taiko', 'shime', 'stopa', 'werbel', 'kociol', 'klocki', 'kowadlo', 'talerz', 'blacha', 'dum', 'tek', 'janczary', 'conga', 'grzechotka']; // tych finał nie podwyższa
 // skale: stopień -> nuta
 const IN = [0, 1, 5, 7, 8], HIJAZ = [0, 1, 4, 5, 7, 8, 10], deg = (b, d, S = IN) => b + S[d % S.length] + 12 * floor(d / S.length);
+const JAD = [0, 1, 3, 5, 6, 7, 10]; // frygijska z obniżoną kwintą
 const TRACKS = {
   // Świątynia Wiśni: koto i taiko, od 9. taktu melodia fletu
   wisnie: {
@@ -121,6 +135,43 @@ const TRACKS = {
       if ((full ? [0, 3, 8, 10, 14] : [0, 8, 10]).includes(s) || (fin && s % 4 === 0)) o.push(['stopa', 36, s % 8 ? .75 : .95, 1]); if (s === 4 || (s === 12 && b !== 7)) o.push(['werbel', 36, .62, 1, .12]);
       if (s % 2 === 0 || fin) o.push(['talerz', 60, s % 4 === 2 ? .26 : .15, 1]); if (b === 7 && s > 11) { o.push(['kociol', [48, 45, 43, 38][s - 12], .65, 1]); o.push(['werbel', 36, .3 + (s - 12) * .1, 1]); }
       if (full) for (const [q, n, l] of this.MEL[b]) if (q === s) { o.push(['chor', n, .5, l, .3]); o.push(['organy', n, .16, l, .2]); } return o;
+    }
+  },
+  // Zamarznięta Twierdza: ostre smyczki, szklane dzwonki i janczary, od 9. taktu skrzypce z rogami i chór
+  twierdza: {
+    bpm: 114, fin: 130, bars: 16, vol: .4,
+    CH: [[59, 62, 66, 71], [55, 59, 62, 67], [57, 62, 66, 69], [57, 61, 64, 69], [59, 62, 66, 71], [55, 59, 64, 67], [55, 59, 62, 67], [54, 58, 61, 66]],
+    BASS: [35, 31, 38, 33, 35, 40, 31, 30], OST: ['0.02.02.0.02.321', '0.03.02.0.03.212'],
+    ICE: [[[2, 90], [6, 86], [8, 85], [12, 83]], [[2, 86], [6, 83], [10, 91]], [[2, 90], [6, 88], [8, 86], [12, 81]], [[4, 88], [10, 85]], [[2, 90], [6, 86], [8, 85], [12, 83]], [[2, 91], [6, 88], [8, 86], [12, 83]], [[2, 95], [6, 91], [8, 90], [12, 86]], [[4, 85], [8, 82], [12, 78]]],
+    MEL: [[[0, 71, 6], [6, 73, 2], [8, 74, 4], [12, 78, 4]], [[0, 79, 6], [6, 78, 2], [8, 74, 8]], [[0, 78, 4], [4, 76, 2], [6, 74, 2], [8, 81, 8]], [[0, 76, 6], [6, 78, 2], [8, 73, 8]], [[0, 74, 6], [6, 76, 2], [8, 78, 4], [12, 83, 4]], [[0, 83, 6], [6, 81, 2], [8, 79, 8]], [[0, 79, 4], [4, 78, 4], [8, 74, 4], [12, 71, 4]], [[0, 73, 8], [8, 70, 8]]],
+    notes(k, fin) {
+      const s = k & 15, bar = k >> 4, b = bar & 7, full = bar > 7, o = [], C = this.CH[b], r = this.BASS[b], c = this.OST[b & 1][s];
+      if (c !== '.') o.push(['smyczki', C[+c], s % 8 === 0 || s === 3 || s === 11 ? .62 : .42, 1, .12]); if (full && (s === 0 || s === 8)) o.push(['smyczki', C[0] - 12, .3, 7]);
+      if (full) { if (s === 0) for (const n of C.slice(0, 3)) o.push(['chor', n, .17, 14, .2]); } else for (const [q, n] of this.ICE[b]) if (q === s) o.push(['szklo', n, .34, 1, .45]); if (full && s % 4 === 2) o.push(['szklo', C[3 - (s >> 2)] + 24, .17, 1, .4]);
+      if (s === 0 || s === 6 || s === 8 || s === 14) o.push(['bas', r + (s === 14 ? 12 : 0), s % 8 ? .42 : .6, s % 8 ? 2 : 5]);
+      if ((full ? [0, 3, 6, 8, 11, 14] : [0, 6, 10]).includes(s)) o.push(['taiko', 36, s % 8 ? .62 : .95, 1]); if (full && s % 8 === 0) o.push(['stopa', 36, .7, 1]);
+      if (bar > 3 || fin) { if (s === 4 || s === 12) o.push(['werbel', 36, full ? .5 : .32, 1, .2]); if (full && s === 15) o.push(['werbel', 36, .2, 1]); }
+      if (s % 4 === 0 || (s % 2 === 0 && (full || fin))) o.push(['janczary', 60, s % 4 ? .16 : .3, 1, .1]); if (fin && s & 1) o.push(['talerz', 60, .13, 1]);
+      if (s === 0 && b === 0) { o.push(['blacha', 60, .28, 1]); o.push(['dzwon', 59, .32, 1, .3]); } if (b === 7 && s > 7) o.push(['kociol', [54, 54, 50, 50, 47, 45, 42, 42][s - 8], .4 + (s - 8) * .05, 1]);
+      if (full) for (const [q, n, l] of this.MEL[b]) if (q === s) { o.push(['smyczki', n, .52, l, .35]); o.push(['rog', n - 12, .26, l, .2]); } return o;
+    }
+  },
+  // Świątynia Węży: marimba, kongi i grzechotka, od 9. taktu piszczałka zaklinacza węży i plemienny chór
+  dzungla: {
+    bpm: 118, fin: 136, bars: 16, vol: .4,
+    MAR: ['0.20.25.0.20.54.', '0.20.25.7.5.4.2.', '0.20.25.0.20.54.', '8.7.5.4.5.2.1.0.', '3.53.57.3.53.65.', '2.52.57.2.52.65.', '1.31.36.1.31.65.', '5.4.5.4.55446789'],
+    BASS: [33, 33, 33, 34, 38, 36, 34, 28],
+    MEL: [[[0, 5, 6], [6, 4, 2], [8, 5, 4], [12, 6, 2], [14, 5, 2]], [[0, 4, 3], [3, 2, 3], [6, 1, 2], [8, 0, 8]], [[0, 5, 6], [6, 6, 2], [8, 7, 4], [12, 8, 2], [14, 7, 2]], [[0, 8, 4], [4, 7, 4], [8, 5, 8]], [[0, 7, 6], [6, 6, 2], [8, 5, 4], [12, 3, 4]], [[0, 5, 6], [6, 4, 2], [8, 2, 8]], [[0, 3, 3], [3, 4, 3], [6, 5, 2], [8, 6, 4], [12, 8, 4]], [[0, 7, 4], [4, 5, 4], [8, 4, 2], [10, 2, 2], [12, 1, 4]]],
+    notes(k, fin) {
+      const s = k & 15, bar = k >> 4, b = bar & 7, full = bar > 7, o = [], c = this.MAR[b][s], r = this.BASS[b];
+      if (c !== '.') { o.push(['marimba', deg(57, +c, JAD), s % 8 && s !== 3 && s !== 11 ? .5 : .72, 1, .2]); if (full && s % 8 === 0) o.push(['marimba', deg(69, +c, JAD), .3, 1, .3]); }
+      if ([0, 3, 6, 8, 11, 14].includes(s)) o.push(['bas', r + (s === 14 ? 12 : 0), s % 8 ? .46 : .62, s % 8 ? 1.7 : 2.6]);
+      if ([0, 3, 6, 10, 11, 14].includes(s)) o.push(['conga', 50, s % 8 ? .62 : .8, 1]); if ([2, 5, 7, 8, 12, 13, 15].includes(s) && (bar > 1 || s > 7)) o.push(['conga', s === 12 || s === 5 ? 62 : 57, s === 12 ? .6 : .36, 1, .1]);
+      if (s === 0 || (s === 8 && bar > 3) || (full && s === 6)) o.push(['taiko', 33, s ? .7 : 1, 1]); if (s % 4 === 2 || (s % 2 === 1 && (full || fin))) o.push(['grzechotka', 60, s % 4 === 2 ? .34 : .14, 1]);
+      if (b % 4 === 3 && s === 6) o.push(['grzechotka', 60, .3, 10, .3]); if (s === 4 && bar > 3) o.push(['klocki', 60, .3, 1, .4]); if (fin && s % 4 === 0) o.push(['stopa', 36, .7, 1]);
+      if (full && (s === 0 || s === 6 || (b & 1 && s === 12))) for (const n of [r + 12, r + 19]) o.push(['chor', n < 45 ? n + 12 : n, .34, s ? 1.6 : 3, .15]); if (!full && bar > 3 && s === 0) o.push(['dron', 45, .16, 15]);
+      if (s === 0 && b === 0) o.push(['blacha', 60, .22, 1]); if (b === 7 && s > 9) o.push(['kociol', [45, 45, 48, 48, 52, 52][s - 10], .45 + (s - 10) * .06, 1]);
+      if (full) for (const [q, d, l] of this.MEL[b]) if (q === s) o.push(['pungi', deg(69, d, JAD), .3, l, .4]); return o;
     }
   }
 };

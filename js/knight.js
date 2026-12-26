@@ -126,7 +126,10 @@ const STYLES = {
 const SCYTHE = [[32, -5], [39, -4], [44, 3], [43, 12], [38, 20], [28, 27], [34, 17], [36, 9], [33, 3]];
 // kosa z czystej energii (pociski, ostrza widmowe)
 function scytheFx(L, o, a, s, c, f = 1) { const m = k => SCYTHE.map(([u, v]) => at(o, a, (36 + (u - 36) * k) * s, v * k * s * f)); L.line(...at(o, a, -10 * s, 0), ...at(o, a, 36 * s, 0), c[2], 2); L.poly(m(1.22), c[3]); L.poly(m(1.08), c[2]); L.poly(m(.92), c[1]); L.poly(m(.66), c[0]); }
+// postacie z osobnych plików (js/postacie): WEAPON = rysunek broni, LOOK = szczegóły zbroi
+const WEAPON = {}, LOOK = {};
 function drawSword(L, S, J, hot, en) {
+  if (WEAPON[S.kind]) return WEAPON[S.kind](L, S, J, hot, en);
   const a = J.sw, h = J.hF, k = J.sl, q = (u, v) => at(h, a, u > 6 ? 6 + (u - 6) * k : u, v), T = S.trim, A = S.arm, C = hot ? en : null;
   if (S.kind === 'vaelis') {
     L.poly([q(6, -3), q(35, -2.6), q(43, 0), q(35, 2.6), q(6, 3)], C ? C[1] : col('#8fb4d8'));
@@ -174,12 +177,13 @@ function drawRibbon(L, c, w0, w1, C, t, rag, trim) {
 }
 
 function drawKnight(L, J, S, o) {
-  const A = S.arm, C = S.cloth, T = S.trim, red = S.kind === 'morgrath', bone = S.kind === 'nekros', sam = S.kind === 'kage', sun = S.kind === 'ankhar', sl = bone ? .8 : sam || sun ? .9 : 1, D = [A[1], A[2], A[3], A[4], A[4]], hip = J.hip, a = J.ln;
+  const A = S.arm, C = S.cloth, T = S.trim, red = S.kind === 'morgrath', bone = S.kind === 'nekros', sam = S.kind === 'kage', sun = S.kind === 'ankhar', own = LOOK[S.kind], sl = own ? own.sl : bone ? .8 : sam || sun ? .9 : 1, D = [A[1], A[2], A[3], A[4], A[4]], hip = J.hip, a = J.ln;
   L.clear(); L.out = o.glow ? S.en[3] : S.out;
-  if (sam) { drawRibbon(L, o.cape.map((p, i) => [p[0], p[1] + 5 + sin(o.t * .1 - i) * 2]), 1.6, 3, D[2] ? C : C, o.t + 30, .8); drawRibbon(L, o.cape, 2, 3.6, C, o.t, .9); }
+  if (own) own.cape(L, J, S, o);
+  else if (sam) { drawRibbon(L, o.cape.map((p, i) => [p[0], p[1] + 5 + sin(o.t * .1 - i) * 2]), 1.6, 3, D[2] ? C : C, o.t + 30, .8); drawRibbon(L, o.cape, 2, 3.6, C, o.t, .9); }
   else drawRibbon(L, o.cape, bone ? 6 : 4, red ? 11 : bone ? 12 : sun ? 7.5 : 10, S.cape, o.t, bone ? 1.5 : .8, red ? T[1] : S.cape[0]);
   // tylna ręka
-  L.limb(...J.shB, ...J.elB, 3.6 * sl, 3 * sl, D); L.end(); L.limb(...J.elB, ...J.hB, 3.3 * sl, 3.6 * sl, D); L.end(); L.ball(...J.hB, 3.4, D); L.end();
+  L.limb(...J.shB, ...J.elB, 3.6 * sl, 3 * sl, D); L.end(); L.limb(...J.elB, ...J.hB, 3.3 * sl, 3.6 * sl, D); L.end(); L.ball(...J.hB, 3.4, D); L.end(); if (own && own.off) own.off(L, S, J, o);
   const boot = (an, r, R) => { const q = (u, v) => at(an, r, u, v); L.poly([q(-4, -3), q(2.5, -4), q(6, -.5), q(11, 1.5), q(11.5, 4), q(-4.5, 4)], R[2]); L.poly([q(1, -3.5), q(3, -3), q(10.5, 1.6), q(9, 2.4), q(4, 0)], R[1]); L.line(...q(-4, 3.4), ...q(11, 3.4), R[4]); if (red) L.line(...q(7, 1), ...q(10, 2), T[1]); L.end(); };
   const leg = (h, k, an, r, R) => { L.limb(...h, ...k, 5.4 * sl, 4.3 * sl, R); L.end(); boot(an, r, R); L.limb(...k, an[0], an[1], 4.2 * sl, 3.6 * sl, R); L.end(); L.ball(k[0] + .8, k[1], 3.7, red ? [T[0], T[1], R[2], R[3], R[4]] : [A[0], R[0], R[1], R[2], R[3]]); L.end(); };
   leg(at(hip, a, -2, 1), J.knB, J.anB, J.ba, D);
@@ -187,7 +191,8 @@ function drawKnight(L, J, S, o) {
   const h = (u, v) => at(hip, a, u, v);
   L.limb(...h(0, 0), ...h(0, -6), 6.6, 6, D); L.end();
   L.limb(...h(0, -7), ...h(1, -13), bone ? 5.6 : sun ? 5.8 : 7, bone ? 8.2 : sun ? 8.8 : 9.4, bone ? S.cape : A);
-  if (bone) { for (let i = 0; i < 4; i++) { L.line(...h(-4 + i * .4, -15 + i * 3), ...h(3, -14 + i * 3), A[i < 2 ? 1 : 2]); L.line(...h(3, -14 + i * 3), ...h(8 - i * .8, -15.5 + i * 3), A[i < 2 ? 0 : 1]); } L.line(...h(3, -16), ...h(3, -4), A[0]); L.ball(...h(3, -10), 1.6, S.cloth); }
+  if (own) own.chest(L, S, h);
+  else if (bone) { for (let i = 0; i < 4; i++) { L.line(...h(-4 + i * .4, -15 + i * 3), ...h(3, -14 + i * 3), A[i < 2 ? 1 : 2]); L.line(...h(3, -14 + i * 3), ...h(8 - i * .8, -15.5 + i * 3), A[i < 2 ? 0 : 1]); } L.line(...h(3, -16), ...h(3, -4), A[0]); L.ball(...h(3, -10), 1.6, S.cloth); }
   else
   if (red) { L.line(...h(-5, -14), ...h(3, -7), T[2]); L.line(...h(8, -14), ...h(3, -7), T[1]); L.line(...h(-4, -10), ...h(2, -5), T[3]); L.ball(...h(3.5, -9), 1.7, T); }
   else if (sun) { L.line(...h(-4, -5), ...h(4, -5), A[3]); L.line(...h(1, -9), ...h(2, -4), A[3]); L.line(...h(-7, -11), ...h(9, -11), T[2], 2); L.line(...h(-7, -13), ...h(9, -13), C[1], 2); L.line(...h(-7, -15), ...h(9, -15), T[1], 2); for (const u of [-4, 0, 4, 7]) L.set(...h(u, -10), T[0]); }
@@ -205,9 +210,10 @@ function drawKnight(L, J, S, o) {
     L.poly([h(-7, -2), h(8, -2), G, m, E], N[1]); for (const u of [.2, .5, .8]) L.line(...X(h(-7, -2), h(8, -2), u), ...(u < .5 ? X(E, m, u * 2) : X(m, G, u * 2 - 1)), N[2]); L.line(...h(5, -1), ...X(m, G, .8), N[0]); L.line(...E, ...m, T[1], 2); L.line(...m, ...G, T[1], 2); L.end();
   }
   if (bone) { const w = sin(o.t * .07) * 1.5; L.poly([h(-7, -2), h(7, -2), [hip[0] + 10 + w, hip[1] + 12], [hip[0] + 6 + w, hip[1] + 17], [hip[0] + 3 + w, hip[1] + 12], [hip[0] - 1 + w, hip[1] + 19], [hip[0] - 5 + w, hip[1] + 13], [hip[0] - 9 + w, hip[1] + 17]].map(p => J.sp ? at(hip, J.sp, p[0] - hip[0], p[1] - hip[1]) : p), S.cape[2]); L.line(...h(-2, 0), ...at(hip, J.sp, -1 + w, 16), S.cape[1]); L.line(...h(4, 0), ...at(hip, J.sp, 6 + w, 14), S.cape[1]); L.end(); }
-  if (!bone && !sam && !sun) { L.limb(...h(-3, 0), hip[0] - 2 + cos(kb) * 7, hip[1] + sin(kb) * 7, 5, 5.4, A, .5); L.end(); L.limb(...h(3, 0), hip[0] + 3 + cos(ka) * 6, hip[1] + sin(ka) * 6, 4.6, 5, A); if (red) L.line(hip[0] + cos(ka) * 9 - 1, hip[1] + sin(ka) * 9 + 3, hip[0] + cos(ka) * 9 + 7, hip[1] + sin(ka) * 9, T[1]); L.end(); }
+  if (own) own.skirt(L, J, S, o, h);
+  if (!own && !bone && !sam && !sun) { L.limb(...h(-3, 0), hip[0] - 2 + cos(kb) * 7, hip[1] + sin(kb) * 7, 5, 5.4, A, .5); L.end(); L.limb(...h(3, 0), hip[0] + 3 + cos(ka) * 6, hip[1] + sin(ka) * 6, 4.6, 5, A); if (red) L.line(hip[0] + cos(ka) * 9 - 1, hip[1] + sin(ka) * 9 + 3, hip[0] + cos(ka) * 9 + 7, hip[1] + sin(ka) * 9, T[1]); L.end(); }
   const sw = sin(o.t * .06) * 1.2 + o.sway, da = J.sp, tb = (u, v) => at(h(2, 0), da, u, v);
-  L.poly([tb(-4, -1), tb(5, -1), tb(6 + sw, 10), tb(1.5 + sw, 15), tb(-3.5 + sw, 10)], red ? T[2] : C[2]); L.poly([tb(-2.5, 0), tb(1.5, 0), tb(1.2 + sw, 13), tb(-2 + sw, 10)], red ? T[1] : C[1]); L.line(...tb(5, 0), ...tb(5.5 + sw, 10), red ? T[3] : C[3]); if (red) L.line(...tb(1, 3), ...tb(1 + sw, 11), C[1]); L.end();
+  if (!own || !own.bare) { L.poly([tb(-4, -1), tb(5, -1), tb(6 + sw, 10), tb(1.5 + sw, 15), tb(-3.5 + sw, 10)], red ? T[2] : C[2]); L.poly([tb(-2.5, 0), tb(1.5, 0), tb(1.2 + sw, 13), tb(-2 + sw, 10)], red ? T[1] : C[1]); L.line(...tb(5, 0), ...tb(5.5 + sw, 10), red ? T[3] : C[3]); if (red) L.line(...tb(1, 3), ...tb(1 + sw, 11), C[1]); L.end(); }
   L.limb(...h(-6, -1.5), ...h(7, -1.5), 1.8, 1.8, red ? T : [T[1], T[2], T[2], T[3], T[4]]); L.ball(...h(4, -1.5), 2, red ? T : C); L.end();
   // szal i głowa
   L.limb(...h(-6, -17), ...h(7, -16), 3.8, 3.2, S.cape); L.end();
@@ -217,8 +223,9 @@ function drawKnight(L, J, S, o) {
   // miecz i przednia ręka
   if (!o.noSword) drawSword(L, S, J, o.hot, S.en);
   L.limb(...J.shF, ...J.elF, 3.9 * sl, 3.4 * sl, A); L.end(); L.limb(...J.elF, ...J.hF, 3.4 * sl, 4 * sl, A); if (sun) L.line(lerp(J.elF[0], J.hF[0], .45), lerp(J.elF[1], J.hF[1], .45) - 2, lerp(J.elF[0], J.hF[0], .45), lerp(J.elF[1], J.hF[1], .45) + 3, T[1], 3); if (red) { const m = [(J.elF[0] + J.hF[0]) / 2, (J.elF[1] + J.hF[1]) / 2]; L.ball(...m, 1.5, T); } L.end(); L.ball(...J.hF, 3.6, A); L.end();
-  const s = J.shF; L.ball(s[0] - .5, s[1] - .5, bone ? 5.4 : sam ? 4 : sun ? 5 : 6.2, sun ? T : A);
-  if (sam) { for (let i = 0; i < 4; i++) { const w = 5 + i * .8, y = -5 + i * 3.4; L.poly([at(s, a * .5, -w, y), at(s, a * .5, w, y), at(s, a * .5, w + .6, y + 2.6), at(s, a * .5, -w - .6, y + 2.6)], A[i ? 2 : 1]); L.line(...at(s, a * .5, -w, y + 2.7), ...at(s, a * .5, w, y + 2.7), i === 3 ? T[1] : C[1]); } }
+  const s = J.shF; L.ball(s[0] - .5, s[1] - .5, own ? own.sr : bone ? 5.4 : sam ? 4 : sun ? 5 : 6.2, sun ? T : A);
+  if (own) own.shoulder(L, S, s, a);
+  else if (sam) { for (let i = 0; i < 4; i++) { const w = 5 + i * .8, y = -5 + i * 3.4; L.poly([at(s, a * .5, -w, y), at(s, a * .5, w, y), at(s, a * .5, w + .6, y + 2.6), at(s, a * .5, -w - .6, y + 2.6)], A[i ? 2 : 1]); L.line(...at(s, a * .5, -w, y + 2.7), ...at(s, a * .5, w, y + 2.7), i === 3 ? T[1] : C[1]); } }
   else if (sun) { L.line(...at(s, a, -4, 2), ...at(s, a, 3, 3), C[1], 2); L.set(s[0], s[1] - 1, C[0]); }
   else if (red) { L.poly([at(s, a, -7, -2), at(s, a, -10, -11), at(s, a, -2, -6)], T[1]); L.poly([at(s, a, -3, -5), at(s, a, -2, -12), at(s, a, 3, -4)], T[2]); L.line(...at(s, a, -5, 3), ...at(s, a, 4, 3), T[1]); }
   else if (bone) { for (const [x, y] of [[-6, -10], [-1, -12], [4, -9]]) L.poly([at(s, a, x * .5 - 2, -3), at(s, a, x, y), at(s, a, x * .5 + 2, -3)], A[1]); L.set(s[0] - 2, s[1] + 1, S.out); L.set(s[0] + 2, s[1] + 1, S.out); L.set(s[0] - 1, s[1] + 1, S.en[2]); L.set(s[0] + 1, s[1] + 1, S.en[2]); }

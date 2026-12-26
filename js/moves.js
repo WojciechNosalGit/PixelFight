@@ -113,11 +113,14 @@ Object.assign(MOVES, {
   morgrathB: { dur: 42, sp: 1, keys: [[11, P({ hx: -5, hy: -19, ln: -.3, hd: .1, wx: -9, wy: 9, sw: 2.6, ox: -13, oy: -9 })], [16, P({ hx: 5, hy: -19, ln: .35, fx: 15, bx: -12, wx: -10, wy: 9, sw: 2.6, ox: 18, oy: -11 }), 'in'], [26, P({ hx: 5, hy: -19, ln: .35, fx: 15, bx: -12, wx: -10, wy: 9, sw: 2.6, ox: 18, oy: -4 })], [42, STANCE]], ev: [[15, f => Game.lob(f)]] }
 });
 // ── Drugi (<nazwa>V) i trzeci (<nazwa>W) superatak: ta sama fala mocy po ziemi, inna scena po trafieniu (ults.js, ults3.js) ──
-for (const c of ['vaelis', 'nekros', 'ankhar', 'kage', 'morgrath']) MOVES[c + 'V'] = {
-  dur: 60, ult: 1, sp: 1, keys: [[7, P({ hx: -4, hy: -24, ln: -.25, wx: 1, wy: -18, sw: -1.8, ox: 6, oy: -15 })], [12, P({ hx: 5, hy: -13, ln: .6, hd: -.2, fx: 15, bx: -14, wx: 13, wy: 10, sw: 1.3, sl: .6, ox: 14, oy: 9 }), 'in'], [40, P({ hx: 5, hy: -13, ln: .55, hd: -.2, fx: 15, bx: -14, wx: 13, wy: 10, sw: 1.3, sl: .6, ox: 14, oy: 9 })], [60, STANCE]],
-  trail: [7, 15], ev: [[12, f => Cine.surge(f)]], hits: [{ s: 13, e: 36, grow: 21, x: [-110, 300], y: [-46, 4], dmg: MOVES[c + 'U'].hits[0].dmg, st: 40, kb: 7, vy: -6.5, kd: 1, big: 1, ult: 2, gd: 100, el: 1 }]
-};
-for (const c of ['vaelis', 'nekros', 'ankhar', 'kage', 'morgrath']) MOVES[c + 'W'] = { ...MOVES[c + 'V'], hits: [{ ...MOVES[c + 'V'].hits[0], ult: 3 }] };
+function bigUlts(c) {
+  MOVES[c + 'V'] = {
+    dur: 60, ult: 1, sp: 1, keys: [[7, P({ hx: -4, hy: -24, ln: -.25, wx: 1, wy: -18, sw: -1.8, ox: 6, oy: -15 })], [12, P({ hx: 5, hy: -13, ln: .6, hd: -.2, fx: 15, bx: -14, wx: 13, wy: 10, sw: 1.3, sl: .6, ox: 14, oy: 9 }), 'in'], [40, P({ hx: 5, hy: -13, ln: .55, hd: -.2, fx: 15, bx: -14, wx: 13, wy: 10, sw: 1.3, sl: .6, ox: 14, oy: 9 })], [60, STANCE]],
+    trail: [7, 15], ev: [[12, f => Cine.surge(f)]], hits: [{ s: 13, e: 36, grow: 21, x: [-110, 300], y: [-46, 4], dmg: MOVES[c + 'U'].hits[0].dmg, st: 40, kb: 7, vy: -6.5, kd: 1, big: 1, ult: 2, gd: 100, el: 1 }]
+  };
+  MOVES[c + 'W'] = { ...MOVES[c + 'V'], hits: [{ ...MOVES[c + 'V'].hits[0], ult: 3 }] };
+}
+for (const c of ['vaelis', 'nekros', 'ankhar', 'kage', 'morgrath']) bigUlts(c);
 // stat = paski siła / szybkość / magia na ekranie wyboru; magia (trzecia liczba) działa naprawdę: ustala, jak szybko sama ładuje się moc
 const MAGIC = [0, .8, .87, .93, 1, 1.08];
 const CHARS = {
@@ -127,7 +130,9 @@ const CHARS = {
   nekros: { name: 'NEKROS', title: 'ŻNIWIARZ DUSZ', el: 'soul', stat: [3, 4, 5], spd: 1.04, pw: .98, ult: ['OSTATNIE ŻNIWA', 'KRÓL UMARŁYCH', 'DZIKI GON'], fin: ['WYRWANA DUSZA', 'BRAMA OTCHŁANI'] },
   morgrath: { name: 'MORGRATH', title: 'WŁADCA POŻOGI', el: 'fire', stat: [5, 3, 4], spd: .98, pw: 1.08, ult: ['PIEKIELNY WYROK', 'UPADEK GWIAZDY', 'LOT FENIKSA'], fin: ['SERCE POŻOGI', 'GNIEW ZAĆMIENIA'] }
 };
-const ROSTER = ['vaelis', 'nekros', 'ankhar', 'kage', 'morgrath'];
+const ROSTER = ['vaelis', 'nekros', 'ankhar', 'kage', 'morgrath']; // postacie z js/postacie dopisują się same
+// własne pociski (SHOT) i ataki z ziemi (ZONE) postaci z osobnych plików; klucz = pole k
+const SHOT = {}, ZONE = {};
 function evalKeys(from, keys, t, out) {
   let a = from, ta = 0;
   for (const [tb, p, e] of keys) { if (t < tb) return mixPose(a, p, (EASE[e] || EASE.out)(clamp((t - ta) / (tb - ta), 0, 1)), out); a = p; ta = tb; }

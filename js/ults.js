@@ -9,6 +9,8 @@ function curve(P) {
   }
   return o;
 }
+// przyciemniona rampa: wielkie bryły dostają poświatę na cały ekran, więc bez tego byłyby wyprane z cieni
+const shade = (c, k) => c.map(v => (255 << 24 | (v >> 16 & 255) * k << 16 | (v >> 8 & 255) * k << 8 | (v & 255) * k) >>> 0);
 const Big = {
   // chmury pod górną krawędzią kadru
   clouds(L, k, c, t) { for (let r = 0; r < 3; r++) for (let i = -1; i < 15; i++) { const x = Cam.ox + i * 30 + ((t * (.2 + r * .15) + r * 13) % 30), y = 26 - r * 9 - (1 - k) * 60 + sin(i * 2.3 + r + t * .02) * 5; L.disc(x, y, 24, c[4 - r], 16, 13); } },

@@ -17,7 +17,8 @@ class Fighter {
     this.hp = this.hpLag = 100; this.guard = 100; this.power = START_POWER; this.full = false; this.st = 'move'; this.t = 0; this.pose = { ...POSE.intro }; this.J = solve(this.pose);
     this.mv = null; this.mn = ''; this.inv = 0; this.combo = 0; this.comboT = 0; this.juggle = 0; this.walk = 0; this.flash = 0; this.blockT = 99;
     this.held = {}; this.prev = {}; this.press = {}; this.trail = []; this.vis = true; this.tint = null; this.tintK = 0; this.slice = null; this.airDash = 0; this.grav = 1;
-    this.mc = 0; this.mcT = 0; this.gc = 0; this.gcT = 0; this.blade = 0; this.bladeT = 0; this.aura = 0; this.hot = false; this.lock = false; this.doomed = false; this.cried = this.dead = this.freeze = this.fix = this.noSword = false; this.rushT = 0; this.bounced = 0; this.lowT = 0; this.flashC = null; this.sink = false; this.ghost = 0; this.ghosts.length = 0; this.shakeX = 0; this.shoved = false; this.brk = 0; this.freeT = 99; this.lowHp = 0;
+    this.mc = 0; this.mcT = 0; this.gc = 0; this.gcT = 0; this.blade = 0; this.bladeT = 0; this.aura = 0; this.hot = false; this.lock = false; this.doomed = false; this.cried = this.dead = this.freeze = this.fix = this.noSword = false; this.rushT = 0; this.bounced = 0; this.lowT = 0; this.flashC = null; this.sink = false; this.ghost = 0; this.ghosts.length = 0; this.shakeX = 0; this.shoved = this.freezeCape = false; this.brk = 0; this.freeT = 99; this.lowHp = 0;
+    this.frost = this.frostT = this.iced = this.icedOnce = this.pois = 0; // szron i zamrożenie (Isvara), trucizna (Zhaira)
     const mk = (n, p) => Array.from({ length: n }, (_, i) => ({ x: this.x - this.face * (6 + i * p), y: GROUND - 38 + i, vx: 0, vy: 0 }));
     this.cape = mk(8, 5.4); this.plume = this.char === 'vaelis' ? mk(7, 4) : null;
   }
@@ -79,7 +80,7 @@ class Fighter {
   get petal() { return this.char === 'kage'; }
   get sand() { return this.char === 'ankhar'; }
   get soul() { return this.char === 'nekros'; }
-  get snd() { return { bolt: 'zap', fire: 'fire', soul: 'soul', petal: 'slice', sand: 'sand' }[this.info.el]; }
+  get snd() { return this.info.snd || { bolt: 'zap', fire: 'fire', soul: 'soul', petal: 'slice', sand: 'sand' }[this.info.el]; }
   get elec() { return this.char === 'vaelis'; }
   dash() {
     const h = this.held, d = h.l ? -1 : h.r ? 1 : this.face; this.set_('dash'); this.dd = d; this.vx = d * 6.6; if (!this.grounded) this.vy = -1; this.inv = max(this.inv, 9);
@@ -91,6 +92,8 @@ class Fighter {
     if (this.brk > 0) { this.brk--; if (this.power >= BREAK_COST && (PINNED[this.st] || FREE[this.st] || this.st === 'air' || this.st === 'dash')) this.breakOut(); }
     this.t += dt; this.inv -= dt; this.flash -= dt; this.ghost -= dt; if (this.lowT > 0) this.lowT--;
     const h = this.held, o = this.opp, g = this.grounded; let tgt = null, sp = .72;
+    if (this.frostT > 0 && (this.frostT -= dt) <= 0) this.frost = 0; if (this.iced > 0) { this.iced -= dt; if (this.st !== 'hit') this.iced = 0; else if (this.iced <= 0) Fx.ice(this.x, this.gx - 30, 14); }
+    if (this.pois > 0 && Game.phase === 'fight' && !Game.cine) { this.pois -= dt; this.hp = max(min(this.hp, 1), this.hp - dt / 60); if (chance(.12 * dt)) Fx.add({ k: 'bub', x: this.x + rnd(-10, 10), y: this.gx - rnd(20, 56), vy: -.5, life: 30, s: rnd(1.5, 3), c: EN.venom }); }
     this.freeT = this.st === 'hit' || this.st === 'launched' ? 0 : this.freeT + dt; // ile klatek temu odzyskał kontrolę
     if (this.comboT > 0 && (this.comboT -= dt) <= 0) this.combo = 0;
     if (Game.phase === 'fight') this.power = min(100, this.power + .045 * MAGIC[this.info.stat[2]] * dt); const full = this.power >= 100; if (full && !this.full) Snd.play('ready', this.char); this.full = full;
@@ -116,7 +119,7 @@ class Fighter {
       case 'dash': tgt = this.dd === this.face ? POSE.dash : POSE.bdash; sp = .45; this.vx *= pow(.955, dt); if (!g) this.vy = min(this.vy, .3);
         if (this.t > 7 && (this.press.L > 0 || this.press.H > 0 || this.press.S > 0) && this.act()) break; if (this.t > 15) this.set_(g ? 'move' : 'air'); break;
       case 'attack': this.tickMove(dt); break;
-      case 'hit': tgt = this.hitP; sp = .4; this.vx *= pow(.88, dt); if (this.t > this.dur) { this.juggle = 0; this.set_('move'); if (this.doomed) this.set_('dizzy'); } break;
+      case 'hit': tgt = this.iced > 0 ? null : this.hitP; sp = .4; this.vx *= pow(.88, dt); if (this.t > this.dur) { this.juggle = 0; this.set_('move'); if (this.doomed) this.set_('dizzy'); } break;
       case 'guard': tgt = POSE.block; sp = .5; this.vx *= pow(.86, dt); if (this.t > this.dur) this.set_(h.B ? 'block' : 'move'); break;
       case 'stun': tgt = POSE.dizzy; this.vx *= pow(.85, dt); if (chance(.12 * dt)) Fx.add({ k: 'star', x: this.x + rnd(-12, 12), y: this.gx - 58 + rnd(-5, 5), c: EN.gold, s: 5, life: 14, a: 0 }); if (this.t > this.dur) { this.guard = 60; this.set_('move'); } break;
       case 'launched': tgt = { ...POSE.air, sp: this.vy > 2 ? -1.35 : -.7 - this.t * .012 }; sp = .7;
@@ -186,7 +189,7 @@ class Fighter {
   play(keys, tr) { this.st = 'script'; this.t = 0; this.an = { from: { ...this.pose }, keys, t: 0, tr }; return this; }
   smolder(n) { for (let i = 0; i < n; i++) Fx.add({ k: 'smoke', x: this.x + rnd(-10, 10), y: this.gx - rnd(10, 50), vx: rnd(-.2, .2), vy: rnd(-.7, -.3), life: rnd(25, 45), s: rnd(2, 4), c: EN.smoke }); }
   emit(dt) {
-    if (!this.vis) return; if (this.petal && chance(.35 * dt)) Fx.petals(this.x, this.gx - 30, 1, this.S.en); if (this.soul && chance(.09 * dt)) Fx.souls(...this.wp(this.J.tip), 1, this.S.en);
+    if (!this.vis) return; if (this.info.emit) return this.info.emit(this, dt); if (this.petal && chance(.35 * dt)) Fx.petals(this.x, this.gx - 30, 1, this.S.en); if (this.soul && chance(.09 * dt)) Fx.souls(...this.wp(this.J.tip), 1, this.S.en);
     const t = this.wp(this.J.tip), b = this.wp(this.J.base), en = this.S.en, k = rnd(), x = lerp(b[0], t[0], k), y = lerp(b[1], t[1], k);
     if (this.elec) { if (chance(.7 * dt)) Fx.sparks(x, y, en, 1, 2.5); if (chance(.3 * dt)) Fx.bolt(x, y, x + rnd(-18, 18), y + rnd(-18, 18), en, 4, .5); }
     else if (this.sand) { if (chance(dt)) Fx.sand(x, y, 1, en, 1, .5); }
@@ -194,6 +197,7 @@ class Fighter {
     if (this.aura && chance(.8 * dt)) { const X = this.x + rnd(-26, 26); Fx.add({ k: 'spark', x: X, y: GROUND - rnd(4), vx: 0, vy: -rnd(1.5, 4), drag: .97, life: rnd(12, 26), c: en }); }
   }
   capeTick(dt) {
+    if (this.freezeCape) return; // zamarznięty albo skamieniały
     const step = (c, anchor, len, up, wind) => {
       if (hypot(c[0].x - anchor[0], c[0].y - anchor[1]) > 45) { const dx = anchor[0] - c[0].x, dy = anchor[1] - c[0].y; for (const p of c) { p.x += dx; p.y += dy; } }
       c[0].x = anchor[0]; c[0].y = anchor[1];
@@ -206,7 +210,7 @@ class Fighter {
     };
     step(this.cape, this.wp(this.J.cape), 5.4, this.aura ? .2 : 0, .52); if (this.plume) step(this.plume, this.wp(this.J.plume), 4, .06, .42);
   }
-  hurt() { const c = this.st === 'crouch' || (this.mv && this.mv.low) || (this.st === 'block' && this.held.d); if (this.st === 'launched' || this.st === 'down') return { x: this.x - 20, y: this.gx - 38, w: 40, h: 40 }; return { x: this.x - 11, y: this.gx - (c ? 42 : 60), w: 22, h: c ? 42 : 60 }; }
+  hurt() { if (this.mv && this.mv.flat && this.t >= this.mv.flat[0] && this.t < this.mv.flat[1]) return { x: this.x - 14, y: this.gx - 21, w: 28, h: 21 }; const c = this.st === 'crouch' || (this.mv && this.mv.low) || (this.st === 'block' && this.held.d); if (this.st === 'launched' || this.st === 'down') return { x: this.x - 20, y: this.gx - 38, w: 40, h: 40 }; return { x: this.x - 11, y: this.gx - (c ? 42 : 60), w: 22, h: c ? 42 : 60 }; }
   box(h) { const k = h.grow ? clamp((this.t - h.s + 3) / h.grow, 0, 1) : 1, x0 = h.x[0] * k, x1 = h.x[1] * k, a = this.face > 0 ? x0 : -x1; return { x: this.x + a, y: this.gx + h.y[0], w: x1 - x0, /* grow: fala dochodzi do pełnego zasięgu po tylu klatkach */ h: h.y[1] - h.y[0] }; }
 
   // ── Rysowanie ──
@@ -215,7 +219,7 @@ class Fighter {
     drawKnight(this.buf, this.J, this.S, { cape: loc(this.cape), plume: this.plume && loc(this.plume), t: Game.time + this.side * 40, sway: clamp(-this.vx * F * .5, -3, 3), hot: this.hot || this.blade > .4, glow: this.hot || this.aura, noSword: this.noSword });
     const px = this.buf.px;
     if (this.flash > 0) { const w = this.flashC || WHITE; for (let i = 0; i < px.length; i++) if (px[i]) px[i] = w; }
-    else if (this.tint) { const R = this.tint, k = this.tintK * 16; for (let i = 0; i < px.length; i++) if (px[i]) { const x = i % FW, y = (i / FW) | 0; if (BAYER[(y & 3) << 2 | (x & 3)] >= k) continue; const c = px[i], l = (c & 255) * .35 + (c >> 8 & 255) * .45 + (c >> 16 & 255) * .2; px[i] = R[l > 170 ? 0 : l > 115 ? 1 : l > 65 ? 2 : l > 32 ? 3 : 4]; } }
+    else if (this.tint || this.iced > 0) { const R = this.tint || EN.ice, k = this.tint ? this.tintK * 16 : 14; for (let i = 0; i < px.length; i++) if (px[i]) { const x = i % FW, y = (i / FW) | 0; if (BAYER[(y & 3) << 2 | (x & 3)] >= k) continue; const c = px[i], l = (c & 255) * .35 + (c >> 8 & 255) * .45 + (c >> 16 & 255) * .2; px[i] = R[l > 170 ? 0 : l > 115 ? 1 : l > 65 ? 2 : l > 32 ? 3 : 4]; } }
     this.buf.flush();
   }
   addGhost() {
@@ -288,6 +292,7 @@ class Fighter {
   // szansa bota na moc do tyłu w tej chwili
   backIdea(d) {
     const o = this.opp, mine = k => Game.shots.some(s => s[k] && s.own === this) || Game.zones.some(z => z.k === k && z.own === this); if (!this.grounded) return 0;
+    if (this.info.back) return this.info.back(this, o, d, mine);
     switch (this.char) { case 'vaelis': return d < 72 && o.y < -20 ? .4 : 0; case 'nekros': return d > 100 && !mine('hunt') ? .14 : 0; case 'ankhar': return d > 85 && d < 245 && o.grounded ? .13 : 0; case 'kage': return d < 85 && !mine('clone') ? .09 : 0; default: return d > 90 && !mine('bomb') ? .13 : 0; }
   }
   think() {

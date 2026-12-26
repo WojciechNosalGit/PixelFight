@@ -4,7 +4,7 @@ Każdy plik nazywa się tak jak to, za co odpowiada. Jeden plik = jeden dźwięk
 
 **Jak podmienić dźwięk:** wklej inny plik `.wav` pod tą samą nazwą i odśwież grę (Ctrl+F5). Głośność ustawia się w `js/sounds.js`.
 
-Źródło: paczka „Helton Yan's Pixel Combat". Pliki są przycięte i wyrównane głośnością.
+Źródło: paczka „Helton Yan's Pixel Combat". Pliki są przycięte i wyrównane głośnością. Wyjątkiem są pozycje z dopiskiem „CC0”, z innych darmowych źródeł (adresy w `LICENCJE.md`).
 
 
 ## bron
@@ -16,16 +16,22 @@ Każdy plik nazywa się tak jak to, za co odpowiada. Jeden plik = jeden dźwięk
 | `zamach-lekki-nekros.wav` | Lekki cios Nekrosa, lecąca kosa | DSGNMisc_MOVEMENT-Whoosh Sweep |
 | `zamach-lekki-morgrath.wav` | Lekki cios Morgratha | WHSH_MOVEMENT-Noise Zap |
 | `zamach-lekki-ankhar.wav` | Lekki cios Ankhara | WHSH_MOVEMENT-Wind Sweep Swish |
+| `zamach-lekki-isvara.wav` | Lekki cios Isvary | WHSH_MOVEMENT-Wind Shaker |
+| `zamach-lekki-zhaira.wav` | Lekki cios Zhairy, drugie pchnięcie Ataku Żmii | DSGNMisc_PROJECTILE-High Whoosh |
 | `zamach-ciezki-vaelis.wav` | Ciężki cios i moce Vaelisa, zamach w finisherze Sąd Burzy | WHSH_MOVEMENT-Windy Swipy |
 | `zamach-ciezki-kage.wav` | Ciężki cios i moce Kage | DSGNMisc_MELEE-Bit Sword |
 | `zamach-ciezki-nekros.wav` | Ciężki cios i moce Nekrosa | WHSH_MOVEMENT-Windy Passby |
 | `zamach-ciezki-morgrath.wav` | Ciężki cios i moce Morgratha | DSGNMisc_SKILL RELEASE-Flame Ball |
 | `zamach-ciezki-ankhar.wav` | Ciężki cios i moce Ankhara | WHSH_MOVEMENT-Sand Swipe |
+| `zamach-ciezki-isvara.wav` | Ciężki cios i moce Isvary | SWSH_MOVEMENT-Sparkle Passby |
+| `zamach-ciezki-zhaira.wav` | Ciężki cios i moce Zhairy | SWSH_MOVEMENT-Reso Swish |
 | `ostrze-vaelis.wav` | Dodatek do trafienia: stal Vaelisa | DSGNMisc_MELEE-Sword Reflect |
 | `ostrze-kage.wav` | Dodatek do trafienia: katana Kage | FGHTImpt_MELEE-Swish Hit |
 | `ostrze-nekros.wav` | Dodatek do trafienia: kosa Nekrosa | FGHTImpt_MELEE-Crunch Kick |
 | `ostrze-morgrath.wav` | Dodatek do trafienia: ognisty miecz Morgratha | DSGNImpt_EXPLOSION-Pyro Burst |
 | `ostrze-ankhar.wav` | Dodatek do trafienia: włócznia Ankhara | DSGNMisc_HIT-Hit Rattle |
+| `ostrze-isvara.wav` | Dodatek do trafienia: halabarda Isvary | UIGlitch_USABLE-Glassy Click |
+| `ostrze-zhaira.wav` | Dodatek do trafienia: sztylety Zhairy | CC0, Kenney RPG Audio: knife_slice2 |
 | `ciecie.wav` | Ostre cięcie: moce Kage, superataki, finishery | DSGNMisc_MELEE-Sword Slash |
 
 ## walka
@@ -51,6 +57,8 @@ Każdy plik nazywa się tak jak to, za co odpowiada. Jeden plik = jeden dźwięk
 | `krok-nekros.wav` | Kroki Nekrosa | DSGNMisc_STEP-Critter Step |
 | `krok-morgrath.wav` | Kroki Morgratha | FEETMisc_STEP-Boots on Concrete Dungeon |
 | `krok-ankhar.wav` | Kroki Ankhara | FEETMisc_STEP-Boots on Sand |
+| `krok-isvara.wav` | Kroki Isvary | DSGNTonl_STEP-Magic Step |
+| `krok-zhaira.wav` | Kroki Zhairy | FEETMisc_STEP-Boots on Grass |
 
 ## magia
 
@@ -87,6 +95,20 @@ Każdy plik nazywa się tak jak to, za co odpowiada. Jeden plik = jeden dźwięk
 | `ciecia-klona.wav` | Kage: klon zmienia się w serię cięć | DSGNMisc_SKILL RELEASE-Thousand Needles |
 | `rzut-bomby.wav` | Morgrath: rzut Żarową Bombą (moc do tyłu) | DSGNMisc_SKILL RELEASE-Fire Sphere |
 | `zarowa-bomba.wav` | Morgrath: wybuch Żarowej Bomby | DSGNImpt_EXPLOSION-Eruption |
+| `lod.wav` | Moce lodu Isvary | CC0, lentikula Basic Spell Impacts: Ice Spell Impact 5 |
+| `lodowa-wlocznia.wav` | Isvara: Lodowa Włócznia i każdy sopel Gradu | CC0, lentikula Basic Spell Impacts: Ice Spell Impact 4 |
+| `slizg.wav` | Isvara: Ślizg i przejazdy w Tańcu na Lodzie | DSGNMisc_MOVEMENT-Sparkly Water |
+| `kolce-lodu.wav` | Isvara: Kolce Zimy | CC0, lentikula Basic Spell Impacts: Ice Spell Impact 1 |
+| `lodowa-sciana.wav` | Isvara: postawienie Lodowej Ściany | CC0, lentikula Basic Spell Impacts: Ice Spell Impact 2 |
+| `zamrozenie.wav` | Zamrożenie rywala i sceny Isvary | CC0, lentikula Basic Spell Impacts: Ice Spell Impact 3 |
+| `pekajacy-lod.wav` | Pękający lód: sople, ściana, wyjście z zamrożenia | CC0, CoMiGo's Bleeps and Bloops: BreakGlass_02 |
+| `wichura.wav` | Isvara: Oddech Zimy i śnieżyca w scenach | CC0, lentikula Druid Spell Impacts: Wind Spell Impact 3 |
+| `jad.wav` | Moce jadu Zhairy | CC0, lentikula Druid Spell Impacts: Plant Spell Impact 3 |
+| `plucie-jadem.wav` | Zhaira: Plucie Jadem | DSGNMisc_CAST-Slime Ball |
+| `atak-zmii.wav` | Zhaira: Atak Żmii i Spadający Kieł | MAGSpel_CAST-Pierce |
+| `gniazdo.wav` | Zhaira: Gniazdo; także wpadnięcie pod lód (finisher Isvary) | CC0, lentikula Basic Spell Impacts: Water Spell Impact 4 |
+| `zrzucona-skora.wav` | Zhaira: Zrzucona Skóra | CC0, lentikula Druid Spell Impacts: Plant Spell Impact 1 |
+| `syk-weza.wav` | Zhaira: Sto Ukąszeń, pęknięcie skóry, węże w scenach | DSGNImpt_EXPLOSION-Flare Extinguish |
 | `ladowanie-mocy.wav` | Początek superataku i finishera | MAGSpel_CAST-Energy Riser |
 | `wybuch.wav` | Wybuchy, K.O. | DSGNImpt_EXPLOSION-Cruncher |
 | `wybuch-bas.wav` | Niski dół pod każdym wybuchem | DSGNImpt_EXPLOSION-Bass Hit |

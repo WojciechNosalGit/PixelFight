@@ -12,11 +12,13 @@ Zbiorczy opis wszystkich postaci w grze Pixel Fight: kim są, co robią ich cios
 6. [Ankhar](#6-ankhar--strażnik-piasków)
 7. [Kage](#7-kage--ostrze-zmierzchu)
 8. [Morgrath](#8-morgrath--władca-pożogi)
-9. [Gdzie co zmienić](#9-gdzie-co-zmienić)
-10. [Jak dodać nową postać](#10-jak-dodać-nową-postać)
-11. [Rzeczy, o których warto wiedzieć](#11-rzeczy-o-których-warto-wiedzieć)
-12. [Wyniki testów](#12-wyniki-testów)
-13. [Pomysły na później](#13-pomysły-na-później)
+9. [Isvara](#9-isvara--królowa-zimy)
+10. [Zhaira](#10-zhaira--jadowa-żmija)
+11. [Gdzie co zmienić](#11-gdzie-co-zmienić)
+12. [Jak dodać nową postać](#12-jak-dodać-nową-postać)
+13. [Rzeczy, o których warto wiedzieć](#13-rzeczy-o-których-warto-wiedzieć)
+14. [Wyniki testów](#14-wyniki-testów)
+15. [Pomysły na później](#15-pomysły-na-później)
 
 ---
 
@@ -28,30 +30,32 @@ Zbiorczy opis wszystkich postaci w grze Pixel Fight: kim są, co robią ich cios
 - **Dźwięki** to nazwy plików z folderu `assets/sounds`, bez końcówki `.wav`. Znak „+” oznacza, że pliki grają razem.
 - **Nazwa w kodzie** pozwala znaleźć dany ruch wyszukiwarką w folderze `js`.
 
-Każda postać ma w kodzie i w plikach dźwiękowych tę samą nazwę co w grze, tylko małymi literami: `vaelis`, `nekros`, `ankhar`, `kage`, `morgrath`. Ruchy to nazwa z literą na końcu, np. `vaelisS`, a dźwięki to nazwa po myślniku, np. `krok-vaelis`.
+Każda postać ma w kodzie i w plikach dźwiękowych tę samą nazwę co w grze, tylko małymi literami: `vaelis`, `nekros`, `ankhar`, `kage`, `morgrath`, `isvara`, `zhaira`. Ruchy to nazwa z literą na końcu, np. `vaelisS`, a dźwięki to nazwa po myślniku, np. `krok-vaelis`.
 
 ---
 
 ## 2. Porównanie postaci
 
-|                                                      | Vaelis                     | Nekros                   | Ankhar                  | Kage                            | Morgrath              |
-| ---------------------------------------------------- | -------------------------- | ------------------------ | ----------------------- | ------------------------------- | --------------------- |
-| Żywioł                                             | błyskawice                | dusze                    | piasek                  | płatki wiśni                  | ogień                |
-| Broń                                                | miecz                      | kosa                     | włócznia              | katana                          | ognisty miecz         |
-| Mnożnik siły (`pw`)                              | 0,95                       | 0,98                     | 1,00                    | 0,94                            | 1,08                  |
-| Mnożnik chodu (`spd`)                             | 1,12                       | 1,04                     | 1,02                    | 1,16                            | 0,98                  |
-| Paski na ekranie wyboru (siła / szybkość / magia) | 3 / 5 / 5                  | 3 / 4 / 5                | 4 / 3 / 3               | 2 / 5 / 4                       | 5 / 3 / 4             |
-| Samoczynne ładowanie mocy (z paska magii)           | ×1,08                     | ×1,08                   | ×0,93                  | ×1,00                          | ×1,00                |
-| Moc: sam przycisk                                    | fala błyskawic            | wracająca kosa          | trąba piaskowa         | trzy shurikeny                  | kula ognia            |
-| Moc: do przodu                                       | szarża z pchnięciem      | teleport za plecy        | przejście pod piaskiem | szarża z opóźnionym cięciem | szarża z wybuchem    |
-| Moc: w dół                                         | wybuch wokół siebie      | ręce z ziemi, leczą    | ruchome piaski          | kontra                          | słupy ognia          |
-| Moc: w powietrzu                                     | piorun z nieba             | wirująca kosa           | trzy włócznie z góry | shurikeny w dół               | nurkowanie            |
-| Moc: do tyłu                                        | wyskok z cięciem w górę | duch, który goni rywala | bicz, który przyciąga | odskok i klon-pułapka          | bomba rzucana łukiem |
-| Superatak 1                                          | Grom Ostateczny            | Ostatnie Żniwa          | Gniew Pustyni           | Taniec Ostrzy                   | Piekielny Wyrok       |
-| Superatak 2                                          | Smok Burzy                 | Król Umarłych          | Oko Słońca            | Deszcz Ostrzy                   | Upadek Gwiazdy        |
-| Superatak 3                                          | Prędkość Gromu          | Dziki Gon                | Pięści Anubisa        | Dziewięć Ogonów              | Lot Feniksa           |
-| Finisher 1                                           | Sąd Burzy                 | Wyrwana Dusza            | Waga Dusz               | Kwiat Wiśni                    | Serce Pożogi         |
-| Finisher 2                                           | Tysiąc Cięć             | Brama Otchłani          | Grobowiec               | Księżyc Cieni                 | Gniew Zaćmienia      |
+|                                                      | Vaelis                     | Nekros                   | Ankhar                  | Kage                            | Morgrath              | Isvara | Zhaira |
+| ---------------------------------------------------- | -------------------------- | ------------------------ | ----------------------- | ------------------------------- | --------------------- |---|---|
+| Żywioł                                             | błyskawice                | dusze                    | piasek                  | płatki wiśni                  | ogień                | lód | jad |
+| Broń                                                | miecz                      | kosa                     | włócznia              | katana                          | ognisty miecz         | lodowa halabarda | dwa sztylety |
+| Mnożnik siły (`pw`)                              | 0,95                       | 0,98                     | 1,00                    | 0,94                            | 1,08                  | 1,04 | 0,94 |
+| Mnożnik chodu (`spd`)                             | 1,12                       | 1,04                     | 1,02                    | 1,16                            | 0,98                  | 1,03 | 1,18 |
+| Paski na ekranie wyboru (siła / szybkość / magia) | 3 / 5 / 5                  | 3 / 4 / 5                | 4 / 3 / 3               | 2 / 5 / 4                       | 5 / 3 / 4             | 3 / 3 / 5 | 1 / 5 / 3 |
+| Samoczynne ładowanie mocy (z paska magii)           | ×1,08                     | ×1,08                   | ×0,93                  | ×1,00                          | ×1,00                | ×1,08 | ×0,93 |
+| Moc: sam przycisk                                    | fala błyskawic            | wracająca kosa          | trąba piaskowa         | trzy shurikeny                  | kula ognia            | lodowa włócznia | krótki, szybki strzał jadem |
+| Moc: do przodu                                       | szarża z pchnięciem      | teleport za plecy        | przejście pod piaskiem | szarża z opóźnionym cięciem | szarża z wybuchem    | ślizg pod pociskami | podwójne pchnięcie |
+| Moc: w dół                                         | wybuch wokół siebie      | ręce z ziemi, leczą    | ruchome piaski          | kontra                          | słupy ognia          | kolce z ziemi | kałuża jadu |
+| Moc: w powietrzu                                     | piorun z nieba             | wirująca kosa           | trzy włócznie z góry | shurikeny w dół               | nurkowanie            | trzy sople w dół | skos z odbiciem od rywala |
+| Moc: do tyłu                                        | wyskok z cięciem w górę | duch, który goni rywala | bicz, który przyciąga | odskok i klon-pułapka          | bomba rzucana łukiem | ściana z lodu | odskok i skóra-pułapka |
+| Superatak 1                                          | Grom Ostateczny            | Ostatnie Żniwa          | Gniew Pustyni           | Taniec Ostrzy                   | Piekielny Wyrok       | Oddech Zimy | Sto Ukąszeń |
+| Superatak 2                                          | Smok Burzy                 | Król Umarłych          | Oko Słońca            | Deszcz Ostrzy                   | Upadek Gwiazdy        | Lodowy Olbrzym | Matka Węży |
+| Superatak 3                                          | Prędkość Gromu          | Dziki Gon                | Pięści Anubisa        | Dziewięć Ogonów              | Lot Feniksa           | Taniec na Lodzie | Splot |
+| Finisher 1                                           | Sąd Burzy                 | Wyrwana Dusza            | Waga Dusz               | Kwiat Wiśni                    | Serce Pożogi         | Lodowa Rzeźba | Kamienny Wzrok |
+| Finisher 2                                           | Tysiąc Cięć             | Brama Otchłani          | Grobowiec               | Księżyc Cieni                 | Gniew Zaćmienia      | Pod Taflą | Jama Węży |
+
+Isvara i Zhaira mają też po jednej własnej zasadzie: Szron (rozdział 9) i Truciznę (rozdział 10).
 
 Pasek magii działa naprawdę: im wyższy, tym szybciej moc ładuje się sama (tabela `MAGIC` w `js/moves.js`). Paski siły i szybkości to tylko obrazek, a o prawdziwych wartościach decydują `pw` i `spd`.
 
@@ -105,15 +109,15 @@ Wszystkie postacie mają ten sam zestaw. Różnią się siłą, a Nekros i Ankha
 
 **Obrażenia zwykłych ciosów**
 
-| Cios                 | Vaelis | Nekros | Ankhar | Kage | Morgrath |
-| -------------------- | ------ | ------ | ------ | ---- | -------- |
-| Lekki 1 i 2          | 2,1    | 2,2    | 2,2    | 2,1  | 2,4      |
-| Lekki 3              | 4,5    | 4,7    | 4,8    | 4,5  | 5,2      |
-| Ciężki             | 9,6    | 9,9    | 10,1   | 9,5  | 10,9     |
-| Podcięcie           | 6,1    | 6,3    | 6,4    | 6,1  | 7,0      |
-| Podrzut              | 7,0    | 7,2    | 7,4    | 6,9  | 7,9      |
-| Lekki z powietrza    | 5,2    | 5,4    | 5,5    | 5,2  | 6,0      |
-| Ciężki z powietrza | 8,7    | 9,0    | 9,2    | 8,6  | 9,9      |
+| Cios                 | Vaelis | Nekros | Ankhar | Kage | Morgrath | Isvara | Zhaira |
+| -------------------- | ------ | ------ | ------ | ---- | -------- |---|---|
+| Lekki 1 i 2          | 2,1    | 2,2    | 2,2    | 2,1  | 2,4      | 2,3 | 2,1 |
+| Lekki 3              | 4,5    | 4,7    | 4,8    | 4,5  | 5,2      | 5,0 | 4,5 |
+| Ciężki             | 9,6    | 9,9    | 10,1   | 9,5  | 10,9     | 10,5 | 9,5 |
+| Podcięcie           | 6,1    | 6,3    | 6,4    | 6,1  | 7,0      | 6,7 | 6,1 |
+| Podrzut              | 7,0    | 7,2    | 7,4    | 6,9  | 7,9      | 7,7 | 6,9 |
+| Lekki z powietrza    | 5,2    | 5,4    | 5,5    | 5,2  | 6,0      | 5,7 | 5,2 |
+| Ciężki z powietrza | 8,7    | 9,0    | 9,2    | 8,6  | 9,9      | 9,6 | 8,6 |
 
 **Dźwięki zwykłych ciosów.** W miejsce `…` wchodzi nazwa postaci, np. `zamach-lekki-kage`.
 
@@ -650,7 +654,193 @@ Fala po ziemi i szybka scena w ruchu, 31,8 obrażeń.
 
 ---
 
-## 9. Gdzie co zmienić
+## 9. Isvara — Królowa Zimy
+
+**Kim jest:** wojowniczka w smukłej zbroi z lodu, z koroną z sopli i płaszczem ze szronu. Walczy lodową halabardą. Drugi kolor: różowo-śliwkowy.
+
+**Styl gry:** trzyma rywala na dystans, zamraża go pociskiem i dobiega z ciosem. Z bliska ma mniej do powiedzenia.
+
+**Własna zasada, Szron:** jej lodowe pociski zamrażają rywala od razu, a pozostałe moce zostawiają na nim kryształek szronu, widoczny nad głową.
+
+- **Lodowa Włócznia i Grad** zamrażają na 30 klatek (pół sekundy), także w powietrzu: rywal spada wtedy w bryle lodu. Następne sople tego samego Gradu ranią, ale nie rozbijają lodu.
+- **Ślizg, Kolce Zimy i Lodowa Ściana** dokładają szron. Trzeci kryształek też zamraża na pół sekundy.
+- Zamrożenie to czas na dowolny atak. Pierwszy inny cios rozbija lód.
+- Zamrożenie działa raz na combo. Od szronu zamarza tylko rywal stojący na ziemi, w powietrzu zatrzymuje się na dwóch kryształkach.
+- Szron znika po 7 sekundach bez nowego trafienia. Zablokowana moc i superatak nie szronią ani nie zamrażają.
+
+**Dźwięki stałe**
+
+| Rola | Plik |
+|---|---|
+| Zamach lekki / ciężki | `bron/zamach-lekki-isvara` / `bron/zamach-ciezki-isvara` |
+| Broń przy trafieniu | `bron/ostrze-isvara` |
+| Kroki | `ruch/krok-isvara` |
+| Żywioł | `magia/lod` |
+
+### Moce specjalne
+
+| Moc | Nazwa w kodzie | Obrażenia | Start / całość | Co robi |
+|---|---|---|---|---|
+| Lodowa Włócznia (sam przycisk) | `isvaraS`, `icicle` | 7,7 | 14 / 38 | Szybki, prosty pocisk, zamraża |
+| Ślizg (do przodu) | `isvaraF` | 11,0 | 9 / 44 | Sunie tuż nad ziemią i podcina. Od 7. do 27. klatki przechodzi pod pociskami |
+| Kolce Zimy (w dół) | `isvaraD`, `ZONE.spike` | 9,6 | 16 / 50 | Pięć kolców wyrasta z ziemi, coraz dalej od niej; trafić może tylko jeden |
+| Grad (w powietrzu) | `isvaraA`, `icicle` | 10,4 za trzy | 11 / 42 | Zawisa i ciska trzy sople skośnie w dół. Pierwszy, który trafi, zamraża |
+| Lodowa Ściana (do tyłu) | `isvaraB`, `ZONE.wall` | 4,8 | 14 / 32 | Stawia przed sobą bryłę na 2,5 sekundy. Zatrzymuje rywala i pociski, pęka od jednego ciosu albo mocnego pocisku. Można ją przeskoczyć albo ominąć teleportem. Naraz tylko jedna |
+
+| Moc | Na starcie | W trakcie | Przy trafieniu |
+|---|---|---|---|
+| Lodowa Włócznia, Grad | `zamach-ciezki-isvara` + `lod` | `lodowa-wlocznia` (każdy sopel) | `lod` + trafienie + `ostrze-isvara` + `pekajacy-lod` |
+| Ślizg | `zamach-ciezki-isvara` + `lod` | `slizg` | `lod` + `trafienie-ciezkie` + `ostrze-isvara` |
+| Kolce Zimy | `zamach-ciezki-isvara` + `lod` | `kolce-lodu`, przy dalszych kolcach `pekajacy-lod` | `lod` + `trafienie-ciezkie` + `ostrze-isvara` |
+| Lodowa Ściana | `zamach-ciezki-isvara` + `lod` | `lodowa-sciana`, przy rozbiciu `pekajacy-lod` | `lod` + `trafienie-lekkie` + `ostrze-isvara` |
+
+Zamrożenie ma własny dźwięk `zamrozenie`, a rozbicie lodu `pekajacy-lod`.
+
+### Superatak 1: Oddech Zimy (`isvaraU`)
+
+Szeroki podmuch lodu z bliska, 28,7 obrażeń. Dźwięki według punktu 3.5, żywioł `magia/lod`, a zamiast `unik` gra `magia/wichura`.
+
+### Superatak 2: Lodowy Olbrzym (`isvaraV`, scena `+isvara`)
+
+Fala po ziemi i przyzwanie, 28,7 obrażeń.
+
+| Co się dzieje | Dźwięki |
+|---|---|
+| Zrywa się śnieżyca | `gong` + `wichura` |
+| Za rywalem wyrasta olbrzym z lodu, zapalają mu się oczy | `rece-z-ziemi`, potem `ladowanie-mocy` + `lodowa-sciana` |
+| Trzy uderzenia pięścią | każde: `nurkowanie`, potem `wybuch` + `wybuch-bas` |
+| Rywal zamarza w bryle | `zamrozenie`, potem `bicie-serca` |
+| Olbrzym rozbija bryłę oburącz i sam się rozpada | `nurkowanie`, potem `pekajacy-lod` + `roztrzaskanie` + `wybuch` |
+
+### Superatak 3: Taniec na Lodzie (`isvaraW`, scena `+isvara3`)
+
+Fala po ziemi i szybka scena w ruchu, 28,7 obrażeń.
+
+| Co się dzieje | Dźwięki |
+|---|---|
+| Arena zamarza w lodowisko | `gong`, potem `zamrozenie` + `wichura` |
+| Dziesięć przejazdów z cięciem, co trzeci z wyskokiem i obrotem | `zamach-ciezki-isvara` lub `slizg`, przy trafieniu na zmianę `ciecie` i `pekajacy-lod` |
+| Piruet | `ladowanie-mocy`, `zamach-lekki-isvara`, potem `bicie-serca` |
+| Spod rywala wyrasta lodowy kwiat i pęka | `kolce-lodu` + `roztrzaskanie`, potem `pekajacy-lod` |
+
+### Finisher 1: Lodowa Rzeźba (`isvara0`)
+
+| Co się dzieje | Dźwięki |
+|---|---|
+| Zbiera zimno | `ladowanie-mocy` |
+| Lodowy oddech, rywal powoli zamarza z zasłoniętą twarzą | `wichura` |
+| Zamyka się wokół niego bryła lodu | `zamrozenie`, potem `lodowa-sciana` |
+| Isvara spokojnie podchodzi | `bicie-serca` |
+| Stuka palcem, po lodzie biegną pęknięcia | 3× `pekajacy-lod` |
+| Rzeźba się rozpada | kadr cięcia, `roztrzaskanie` + `pekajacy-lod` + `wybuch` |
+
+### Finisher 2: Pod Taflą (`isvara1`)
+
+| Co się dzieje | Dźwięki |
+|---|---|
+| Wbija halabardę, posadzka zamarza | `ladowanie-mocy`, potem `zamrozenie` + `wichura` |
+| Lód pod rywalem trzeszczy | 3× `pekajacy-lod`, potem `bicie-serca` |
+| Rywal wpada pod lód | `roztrzaskanie` + `pekajacy-lod` + `gniazdo` |
+| Przerębel zamarza nad nim | `zamrozenie` |
+| Dłonie uderzają od spodu, coraz słabiej | 3× `bicie-serca` |
+
+---
+
+## 10. Zhaira — Jadowa Żmija
+
+**Kim jest:** zwinna wojowniczka w lekkiej zbroi z łusek, w kapturze kobry, z dwoma pasami łusek jak wężowe ogony. Walczy dwoma zakrzywionymi sztyletami. Drugi kolor: fiolet i miedź.
+
+**Styl gry:** najszybsza w grze, ale jej pojedyncze ciosy są słabe. Kłuje, zatruwa i odskakuje.
+
+**Własna zasada, Trucizna:** trafiona moc zatruwa rywala, a nad jego głową pojawia się kropla jadu.
+
+- Jad zabiera ok. 4 punkty życia przez 4 sekundy. Nie sumuje się, tylko odnawia.
+- Nigdy nie zabiera ostatniego punktu i stoi w miejscu podczas scen superataków.
+- Zablokowana moc i superatak nie zatruwają.
+
+**Dźwięki stałe**
+
+| Rola | Plik |
+|---|---|
+| Zamach lekki / ciężki | `bron/zamach-lekki-zhaira` / `bron/zamach-ciezki-zhaira` |
+| Broń przy trafieniu | `bron/ostrze-zhaira` |
+| Kroki | `ruch/krok-zhaira` |
+| Żywioł | `magia/jad` |
+
+### Moce specjalne
+
+Do podanych obrażeń dochodzi trucizna.
+
+| Moc | Nazwa w kodzie | Obrażenia | Start / całość | Co robi |
+|---|---|---|---|---|
+| Plucie Jadem (sam przycisk) | `zhairaS`, `SHOT.spit` | 4,3 | 10 / 28 | Najszybszy strzał w grze, ale jad opada po ok. 140 pikselach |
+| Atak Żmii (do przodu) | `zhairaF` | 8,9 (3,5 + 5,4) | 10 / 44 | Dwa błyskawiczne pchnięcia, drugie przewraca |
+| Gniazdo (w dół) | `zhairaD`, `ZONE.nest` | 4,3 | 28 / 42 | Kałuża jadu pod rywalem (40–150 pikseli od niej). Zostaje na ok. 3 sekundy i zatruwa każdego, kto w niej stoi bez bloku. Naraz tylko jedna |
+| Spadający Kieł (w powietrzu) | `zhairaA` | 6,9 | 9 / do ziemi | Spada skośnie i odbija się od rywala z powrotem w powietrze, także od bloku |
+| Zrzucona Skóra (do tyłu) | `zhairaB`, `ZONE.skin` | 4,6 | 4 / 32 | Odskakuje i zostawia pustą skórę na 2,5 sekundy. Kto jej dotknie lub ją uderzy, obrywa i jest zatruty. Superatak ją zdmuchuje. Naraz tylko jedna |
+
+| Moc | Na starcie | W trakcie | Przy trafieniu |
+|---|---|---|---|
+| Plucie Jadem | `zamach-ciezki-zhaira` + `jad` | `plucie-jadem` | `jad` + `trafienie-lekkie` + `ostrze-zhaira` |
+| Atak Żmii | `zamach-ciezki-zhaira` + `jad` | `atak-zmii`, potem `zamach-lekki-zhaira` | `jad` + trafienie lekkie, potem ciężkie + `ostrze-zhaira` |
+| Gniazdo | `zamach-ciezki-zhaira` + `jad` | `gniazdo` | `jad` + `trafienie-lekkie` + `ostrze-zhaira` |
+| Spadający Kieł | `zamach-ciezki-zhaira` + `jad` | `atak-zmii` | `jad` + `trafienie-ciezkie` + `ostrze-zhaira` |
+| Zrzucona Skóra | `zamach-ciezki-zhaira` + `jad` | `zrzucona-skora`, przy pęknięciu `jad` + `syk-weza` | `jad` + `trafienie-lekkie` + `ostrze-zhaira` |
+
+### Superatak 1: Sto Ukąszeń (`zhairaU`)
+
+Szarża na wprost, 24,2 obrażeń. Dźwięki według punktu 3.5, żywioł `magia/jad`, a zamiast `unik` gra `magia/syk-weza`.
+
+### Superatak 2: Matka Węży (`zhairaV`, scena `+zhaira`)
+
+Fala po ziemi i przyzwanie, 24,2 obrażeń.
+
+| Co się dzieje | Dźwięki |
+|---|---|
+| Z ziemi wynurza się olbrzymia kobra i rozkłada kaptur | `gong` + `rece-z-ziemi`, potem `syk-weza` |
+| Trzy ukąszenia z góry | każde: `atak-zmii`, potem `ugryzienie-duszy` |
+| Połyka rywala, widać, jak wędruje przez cielsko | `bicie-serca`, `syk-weza`, potem `ugryzienie-duszy` + `wybuch`, `gniazdo` |
+| Wypluwa go o ziemię | `plucie-jadem` + `syk-weza`, potem `roztrzaskanie` |
+
+### Superatak 3: Splot (`zhairaW`, scena `+zhaira3`)
+
+Fala po ziemi i szybka scena w ruchu, 24,2 obrażeń.
+
+| Co się dzieje | Dźwięki |
+|---|---|
+| Wokół rywala owija się olbrzymi wąż | `gong` + `syk-weza`, potem `wir-piasku` i `bicie-serca` |
+| Zhaira dwanaście razy przelatuje między zwojami i tnie | `atak-zmii` lub `zamach-lekki-zhaira`, co trzeci raz `ugryzienie-duszy` i mocniejszy ścisk |
+| Ostatni uścisk | `syk-weza` + `ladowanie-mocy`, potem `bicie-serca` |
+| Spada z góry z oboma sztyletami | `nurkowanie`, potem `roztrzaskanie` + `wybuch` |
+
+### Finisher 1: Kamienny Wzrok (`zhaira0`)
+
+| Co się dzieje | Dźwięki |
+|---|---|
+| Pochyla głowę | `syk-weza` |
+| W ciemności otwierają się dwoje olbrzymich oczu węża | `gong` + `kontra` |
+| Rywal zasłania się i kamienieje | `bicie-serca`, `piasek`, na końcu `sarkofag` |
+| Oczy gasną, Zhaira podchodzi i trąca posąg ostrzem | `bicie-serca`, potem `pekajacy-lod` i `garda-zlamana` |
+| Posąg się osypuje | `roztrzaskanie` + `wybuch` |
+
+### Finisher 2: Jama Węży (`zhaira1`)
+
+| Co się dzieje | Dźwięki |
+|---|---|
+| Gasną wszystkie światła | `ladowanie-mocy`, potem `syk-weza` |
+| Zapalają się pary oczu, najpierw pojedynczo, potem dziesiątki | `tykanie`, potem `syk-weza` i `bicie-serca` |
+| Otwiera się jama i wysuwają się z niej węże | `rece-z-ziemi` + `gniazdo` |
+| Kąsają rywala | na zmianę `trafienie-lekkie` i `ugryzienie-duszy` |
+| Wciągają go pod ziemię | `bicie-serca`, `syk-weza`, potem `sarkofag` |
+| Oczy gasną, zostaje czarna jama i cisza | `bicie-serca` |
+| Z jamy wystrzeliwuje olbrzymia kobra i wyrzuca rywala w górę, oczy znów się zapalają | `wybuch` + `syk-weza` + `rece-z-ziemi`, potem `gong` |
+| Zwolnienie: rywal wisi nad otwartą paszczą | `bicie-serca`, potem `atak-zmii` |
+| Kły się zatrzaskują, rywal rozpada się w deszcz jadu | 2× kadr cięcia, `ugryzienie-duszy` + `roztrzaskanie` + `wybuch` |
+| Kobra syczy, wraca do jamy, a oczy gasną | `syk-weza`, potem `sarkofag` + `wybuch` |
+
+---
+
+## 11. Gdzie co zmienić
 
 | Chcę zmienić…                                                            | Plik              | Czego szukać                                                                                                                             |
 | --------------------------------------------------------------------------- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
@@ -678,6 +868,8 @@ Fala po ziemi i szybka scena w ruchu, 31,8 obrażeń.
 | Okno „Sterowanie”                                                 | `js/help.js`    | `KEY` (oznaczenia przycisków), `LISTS` (lista ciosów)                                                                               |
 | Sam dźwięk                                                                | `assets/sounds` | podmień plik `.wav` pod tą samą nazwą                                                                                               |
 
+Isvara i Zhaira mają prawie wszystko w jednym pliku: `js/postacie/isvara.js` i `js/postacie/zhaira.js`. Są tam wygląd, dźwięki, ruchy, pociski, sceny superataków i finishery. Poza nimi leżą tylko zasady: zamrożenie w `frost(` w `js/game.js`, a tempo trucizny w `js/fighter.js` (`pois`).
+
 **Najważniejsze wartości w opisie ciosu (`hits`)**
 
 | Wartość      | Znaczenie                                                            |
@@ -695,6 +887,10 @@ Fala po ziemi i szybka scena w ruchu, 31,8 obrażeń.
 | `drain: 1`   | leczy atakującego                                                   |
 | `pull: 1`    | przyciąga trafionego                                                |
 | `grow`       | obszar trafienia rośnie do pełnego zasięgu przez tyle klatek      |
+| `frost: 1`   | dodaje kryształek szronu (Isvara) |
+| `ice: 1`     | zamraża od razu (Isvara); czas to `ICE_TIME` w `js/game.js` |
+| `ven: 1`     | zatruwa (Zhaira) |
+| `bounce: 1`  | atakujący odbija się od trafionego |
 
 ### Skąd w kodzie bierze się dźwięk
 
@@ -784,23 +980,54 @@ Kod nie używa nazw plików, tylko krótkich nazw zdarzeń. Zdarzenie z końców
 | `step:ankhar`     | `ruch/krok-ankhar`                                   | 0,2          |
 | `hit:ankhar`      | `walka/trafienie-lekkie` + `bron/ostrze-ankhar`    | 0,75 + 0,4   |
 | `heavy:ankhar`    | `walka/trafienie-ciezkie` + `bron/ostrze-ankhar`   | 1 + 0,55     |
+| `frost` | `magia/lod` | 0,5 |
+| `lance` | `magia/lodowa-wlocznia` | 0,6 |
+| `slide` | `magia/slizg` | 0,6 |
+| `spikes` | `magia/kolce-lodu` | 0,6 |
+| `wall` | `magia/lodowa-sciana` | 0,65 |
+| `freeze` | `magia/zamrozenie` | 0,7 |
+| `ice` | `magia/pekajacy-lod` | 0,7 |
+| `blizzard` | `magia/wichura` | 0,75 |
+| `venom` | `magia/jad` | 0,55 |
+| `spit` | `magia/plucie-jadem` | 0,6 |
+| `lash` | `magia/atak-zmii` | 0,6 |
+| `nest` | `magia/gniazdo` | 0,65 |
+| `skin` | `magia/zrzucona-skora` | 0,6 |
+| `hiss` | `magia/syk-weza` | 0,65 |
+| `swing:isvara` | `bron/zamach-lekki-isvara` | 0,4 |
+| `swing2:isvara` | `bron/zamach-ciezki-isvara` | 0,5 |
+| `step:isvara` | `ruch/krok-isvara` | 0,2 |
+| `hit:isvara` | `walka/trafienie-lekkie` + `bron/ostrze-isvara` | 0,75 + 0,4 |
+| `heavy:isvara` | `walka/trafienie-ciezkie` + `bron/ostrze-isvara` | 1 + 0,55 |
+| `swing:zhaira` | `bron/zamach-lekki-zhaira` | 0,4 |
+| `swing2:zhaira` | `bron/zamach-ciezki-zhaira` | 0,5 |
+| `step:zhaira` | `ruch/krok-zhaira` | 0,2 |
+| `hit:zhaira` | `walka/trafienie-lekkie` + `bron/ostrze-zhaira` | 0,75 + 0,4 |
+| `heavy:zhaira` | `walka/trafienie-ciezkie` + `bron/ostrze-zhaira` | 1 + 0,55 |
 
 Zdarzenia ogólne `swing` i `swing2` (bez postaci) to tylko zapas dla postaci bez własnych zamachów. Obecnie nic ich nie używa: każda postać ma swoje.
 
 ---
 
-## 10. Jak dodać nową postać
+## 12. Jak dodać nową postać
 
-1. `js/moves.js`: wpis w `CHARS`, nazwa w `ROSTER` oraz ruchy `<nazwa>S`, `F`, `B`, `D`, `A` i `U`. Trzeba też dopisać postać do dwóch list, z których powstają ruchy `<nazwa>V` i `<nazwa>W`.
-2. `js/knight.js`: hełm w `HELM`, dwa zestawy kolorów w `STYLES`, broń w `drawSword`, szczegóły zbroi w `drawKnight`.
-3. `js/fx.js`: kolory energii w `EN` i ewentualne własne cząsteczki.
-4. `js/fighter.js`: dźwięk żywiołu w `get snd()` i wygląd energii na broni.
-5. `js/game.js`: własne pociski lub ataki z ziemi, jeśli moce ich potrzebują.
-6. `js/cinema.js`: dwa finishery, `*<nazwa>0` i `*<nazwa>1`. W `js/ults.js` scena drugiego superataku `+<nazwa>`, a w `js/ults3.js` trzeciego, `+<nazwa>3`.
-7. `js/sounds.js`: wpis w `HERO` i zdarzenie żywiołu w `SOUNDS`.
-8. `assets/sounds`: cztery obowiązkowe pliki, `bron/zamach-lekki-…`, `bron/zamach-ciezki-…`, `bron/ostrze-…`, `ruch/krok-…`, oraz dźwięki własnych mocy.
-9. `js/voice.js`: wpisy w `VOX` i `CRY`, żeby gra działała po ponownym włączeniu głosów.
-10. Dopisanie postaci tutaj i dźwięków w `assets/sounds/LISTA.md`.
+Cała postać mieści się w jednym pliku. Najłatwiej skopiować `js/postacie/isvara.js` i zmieniać po kolei:
+
+1. **Wygląd**: hełm w `HELM`, dwa zestawy kolorów w `STYLES`, zbroja i peleryna w `LOOK`, broń w `WEAPON`.
+2. **Dźwięki**: własne zdarzenia w `SOUNDS` i wywołanie `heroSounds('<nazwa>')`. Głosy to `VOX` i `CRY`.
+3. **Postać**: wpis w `CHARS` i `ROSTER.push('<nazwa>')`. Pole `back` mówi botowi, kiedy użyć mocy do tyłu.
+4. **Ruchy** w `MOVES`: `<nazwa>S`, `F`, `B`, `D`, `A` i `U`, a potem `bigUlts('<nazwa>')`, które tworzy `<nazwa>V` i `<nazwa>W`.
+5. **Własne pociski i ataki z ziemi** w `SHOT` i `ZONE`, jeśli moce ich potrzebują.
+6. **Sceny** w `Cine`: superataki `+<nazwa>` i `+<nazwa>3`, finishery `<nazwa>0` i `<nazwa>1`.
+
+Poza tym plikiem:
+
+7. Jedna linijka `<script>` w `index.html`, obok pozostałych postaci.
+8. `js/fx.js`: kolory energii w `EN`, jeśli żywioł jest nowy.
+9. `assets/sounds`: cztery obowiązkowe pliki, `bron/zamach-lekki-…`, `bron/zamach-ciezki-…`, `bron/ostrze-…`, `ruch/krok-…`, oraz dźwięki własnych mocy.
+10. Dopisanie postaci tutaj, dźwięków w `assets/sounds/LISTA.md`, a nowych źródeł w `LICENCJE.md`.
+
+Pierwsza piątka jest zrobiona starszym sposobem i rozłożona po plikach z rozdziału 11.
 
 Ekran wyboru sam ustawia portrety na środku.
 
@@ -809,7 +1036,7 @@ Ekran wyboru sam ustawia portrety na środku.
 1. Nowy plik w `js/arenas`, najłatwiej jako kopia istniejącego, z wpisem `ARENAS.push({ … })` na końcu.
 2. Jedna linijka `<script>` w `index.html`, obok pozostałych aren. Kolejność linijek to kolejność na ekranie wyboru.
 
-Miniatura i opcja LOSOWA działają same. Na ekranie widać sześć kafelków, a przy większej liczbie aren lista się przewija.
+Miniatura i opcja LOSOWA działają same. Na ekranie widać sześć kafelków, a że aren jest więcej, lista się przewija.
 
 | Pole          | Co to jest                                                                                       |
 | ------------- | ------------------------------------------------------------------------------------------------ |
@@ -830,7 +1057,7 @@ Zasady:
 
 ---
 
-## 11. Rzeczy, o których warto wiedzieć
+## 13. Rzeczy, o których warto wiedzieć
 
 ### Dwie kostki: walka i wygląd
 
@@ -861,6 +1088,8 @@ Arenę wybiera się po wyborze postaci. Na jednym komputerze wybiera gracz 1, a 
 | Grobowiec Słońca | `js/arenas/grobowiec.js` | Złote popołudnie  | Turkusowa noc   | Burza piaskowa    | Ogień w misach, piasek na wietrze             |
 | Serce Wulkanu    | `js/arenas/wulkan.js`    | Żar               | Popiół i dym    | Erupcja           | Lawospady, iskry, popiół, wybuchy krateru     |
 | Cmentarz Dusz    | `js/arenas/cmentarz.js`  | Północ            | Fioletowa mgła  | Noc dusz          | Dusze, nietoperze, wiszące klatki, mgła       |
+| Zamarznięta Twierdza | `js/arenas/twierdza.js` | Zielona zorza | Zamieć | Szkarłatna zorza | Ruchoma zorza, śnieg, zimny ogień w misach, mgła |
+| Świątynia Węży | `js/arenas/dzungla.js` | Zmierzch w dżungli | Nocna ulewa | Jadowa pełnia | Wodospady, oczy posągu i w gęstwinie, węże na pnączach, świetliki, deszcz |
 
 ### Muzyka
 
@@ -872,6 +1101,8 @@ Całą muzykę gra kod, bez plików dźwiękowych. Menu, wybór postaci i wspól
 | Serce Wulkanu    | `wulkan` | Ciężki: przesterowane riffy, kowadło, od 9. taktu rogi           |
 | Grobowiec Słońca | `grobowiec` | Orientalny: lutnia, darbuka, od 9. taktu piszczałka           |
 | Cmentarz Dusz    | `cmentarz`  | Szybki gotycki: klawesyn, organy, gitara, od 9. taktu chór    |
+| Zamarznięta Twierdza | `twierdza` | Mroźny i podniosły: ostre smyczki, szklane dzwonki, janczary, od 9. taktu skrzypce z rogami i chór |
+| Świątynia Węży | `dzungla` | Plemienny i niepokojący: marimba, kongi, grzechotka, od 9. taktu piszczałka zaklinacza węży i chór |
 | Miasto Zaćmienia i areny bez własnego utworu | wspólny | Mroczna pętla z basem, bębnami i melodią |
 
 Runda finałowa jest szybsza i wyższa. W `TRACKS` zmienia się tempo (`bpm`, `fin`), głośność (`vol`) i same nuty. Online każdy słyszy muzykę swojej areny.
@@ -881,18 +1112,39 @@ Runda finałowa jest szybsza i wyższa. W `TRACKS` zmienia się tempo (`bpm`, `f
 | Co                     | Szczegóły                                                                                                                                                                                                                |
 | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Głosy postaci         | Celowo wyłączone. Włącza je `on: true` w `js/voice.js`                                                                                                                                                             |
-| Zasięg superataków   | Superataki 2 i 3 każdej postaci sięgają ok. 300 pikseli. Superatak 1: ataki Ankhara i Morgratha sięgają ok. 260 pikseli, z większej odległości chybiają. Pozostałe trzy sięgają dalej, co najmniej 330 pikseli |
-| Własne dźwięki mocy | Każda moc ma własny dźwięk. Wyjątkami są piorun z nieba Vaelisa (`piorun`) oraz przejście pod piaskiem i ruchome piaski Ankhara (`piasek`)                                                                      |
+| Zasięg superataków   | Superataki 2 i 3 każdej postaci sięgają ok. 300 pikseli. Superatak 1: ataki Ankhara i Morgratha sięgają ok. 260 pikseli, z większej odległości chybiają. Vaelis, Nekros, Kage i Zhaira sięgają dalej, a Isvara najbliżej, ok. 140 pikseli |
+| Własne dźwięki mocy | Każda moc ma własny dźwięk. Wyjątkami są piorun z nieba Vaelisa (`piorun`) oraz przejście pod piaskiem i ruchome piaski Ankhara (`piasek`). Grad Isvary brzmi jak jej włócznia, a Spadający Kieł Zhairy jak Atak Żmii                                                                      |
 
 ---
 
-## 12. Wyniki testów
+## 14. Wyniki testów
 
 Testy z 25.12.2026. Walczyły ze sobą boty tego samego poziomu, każda postać z każdą. Boty nie grają jak ludzie, więc liczby pokazują kierunek, a nie wyrok.
 
 „Przed” to gra sprzed zmian bomby Morgratha i mocy na początku rundy, „po” to gra z tymi dwiema zmianami, a „teraz” to gra także ze skróconymi combo (3.3).
 
 Liczby w tym rozdziale są sprzed osłabienia lekkich ciosów (26.12.2026). Osobna próba na ok. 9 tysiącach rund pokazała, że siła postaci prawie się przez nie nie zmieniła.
+
+### Siedem postaci: stan obecny
+
+Testy z 26.12.2026, już z Isvarą i Zhairą i z obecnymi zasadami. Ile meczów wygrywa każda postać:
+
+| Postać | Średni bot | Trudny bot |
+|---|---|---|
+| Nekros | 60% | 60% |
+| Morgrath | 54% | 52% |
+| Zhaira | 51% | 52% |
+| Kage | 50% | 48% |
+| Ankhar | 47% | 50% |
+| Isvara | 51% | 45% |
+| Vaelis | 41% | 43% |
+
+- Ok. 3000 meczów na poziom, ponad 860 na postać, margines ok. 3,5 punktu. Żaden mecz się nie zawiesił.
+- Isvara jest zmierzona osobno, już z zamrażającymi pociskami (ok. 1900 meczów na poziom).
+- Nowe postacie mieszczą się w środku stawki. Nekros nadal jest za silny, a Vaelis za słaby.
+- Bot nie umie wykorzystać zamrożenia, więc w rękach gracza Isvara może być mocniejsza, niż pokazuje tabela.
+
+Dalsze punkty (14.1 i 14.2) to starsze pomiary, z czasów pięciu postaci.
 
 ### Klepanie samego lekkiego ciosu
 
@@ -903,7 +1155,7 @@ Ile rund wygrywa gracz, który tylko idzie do przodu i wciska lekki, z botem:
 | Przed osłabieniem | 99% | 52% | 23% |
 | Teraz | 75% | 4% | 1% |
 
-### 12.1. Turniej: ile meczów wygrywa każda postać
+### 14.1. Turniej: ile meczów wygrywa każda postać
 
 | Postać | Średni bot: przed | po | teraz | Trudny bot: przed | po | teraz |
 |---|---|---|---|---|---|---|
@@ -927,7 +1179,7 @@ Ile rund wygrywa gracz, który tylko idzie do przodu i wciska lekki, z botem:
 | Kage | 57% | 31% | 45% | – | 40% |
 | Morgrath | 62% | 35% | 58% | 61% | – |
 
-### 12.2. Statystyki mocy
+### 14.2. Statystyki mocy
 
 Średni bot, przed zmianami.
 
@@ -977,7 +1229,7 @@ Ile rund wygrywa gracz, który tylko idzie do przodu i wciska lekki, z botem:
 
 ---
 
-## 13. Pomysły na później
+## 15. Pomysły na później
 
 Tego jeszcze nie ma w grze.
 
@@ -987,7 +1239,7 @@ Każda moc miałaby dwa warianty, a gra losowałaby, który wyjdzie. Proponowane
 
 1. **Następny wariant widać z góry**, jako małą ikonę przy pasku mocy. Losowość zostaje, ale obaj gracze wiedzą, czego się spodziewać. Przy losowaniu w ciemno gracz przegrywałby przez pecha, a serii ciosów nie dałoby się powtórzyć.
 2. **Oba warianty mają tę samą rolę**, ten sam koszt i podobną siłę. Różnią się przebiegiem.
-3. **Najpierw tylko moc do przodu**, czyli 5 nowych ruchów zamiast 25. Jeśli się sprawdzi, dojdą następne.
+3. **Najpierw tylko moc do przodu**, czyli 7 nowych ruchów zamiast 35. Jeśli się sprawdzi, dojdą następne.
 
 | Postać | Moc do przodu teraz | Drugi wariant |
 |---|---|---|
@@ -997,48 +1249,32 @@ Każda moc miałaby dwa warianty, a gra losowałaby, który wyjdzie. Proponowane
 | Kage | Iaido | **Taniec Cieni:** trzy szybkie doskoki, każdy z cięciem |
 | Morgrath | Ognista szarża | **Taran Pożogi:** wolniejszy, ale jeden cios go nie zatrzyma |
 
-Najpierw warto wyrównać siłę postaci (rozdział 12), bo nowe moce utrudnią balans.
+Dla Isvary i Zhairy drugi wariant trzeba dopiero wymyślić.
 
-### Pięć nowych postaci
+Najpierw warto wyrównać siłę postaci (rozdział 14), bo nowe moce utrudnią balans.
 
-Propozycja do dyskusji, nic z tego nie jest jeszcze w kodzie. Imiona, moce i liczby można dowolnie zmieniać.
+### Trzy nowe postacie
+
+Propozycja do dyskusji, nic z tego nie jest jeszcze w kodzie. Z pierwotnej piątki pomysłów Isvara i Zhaira są już w grze (rozdziały 9 i 10). Imiona, moce i liczby można dowolnie zmieniać.
 
 **Założenia**
 
-1. **Każda postać gra inaczej niż obecna piątka**, a nie tylko ma inny kolor.
+1. **Każda postać gra inaczej niż obecne postacie**, a nie tylko ma inny kolor.
 2. **Jedna własna zasada na postać.** To ona odróżnia styl gry, reszta działa jak u innych: pięć mocy, trzy superataki, dwa finishery.
 3. **Każda ma wyraźną słabość**, żeby dało się z nią walczyć.
 
-| | Isvara | Gorvald | Zhaira | Karmilla | Orryn |
-|---|---|---|---|---|---|
-| Przydomek | Królowa Zimy | Kowal Gór | Jadowa Żmija | Krwawa Hrabina | Pan Godzin |
-| Żywioł | lód | kamień i żelazo | jad | krew | czas |
-| Broń | lodowa halabarda | wielki młot | dwa zakrzywione sztylety | rapier | ostrze ze wskazówki zegara |
-| Kolory | biel i błękit | szarość i miedź | jadowita zieleń i czerń | karmin i czerń | mosiądz i turkus |
-| Styl | trzyma na dystans | podchodzi i rzuca | szybko kłuje i odskakuje | ryzykuje własnym życiem | zastawia pułapki w czasie |
-| Własna zasada | Szron | Rzut i pancerz | Trucizna | Płaci życiem | Echo |
-| Siła / szybkość / magia | 3 / 3 / 5 | 5 / 1 / 2 | 1 / 5 / 3 | 4 / 4 / 3 | 2 / 3 / 5 |
-| Słabość | słaba z bliska | wolny, łatwo go trzymać z daleka | słabe pojedyncze ciosy | sama się osłabia | trudny, słaby bez przygotowania |
-| Trudność dla gracza | łatwa | średnia | średnia | trudna | bardzo trudna |
-| Ile pracy w kodzie | mało | dużo | średnio | średnio | dużo |
-
-#### Isvara — Królowa Zimy
-
-**Wygląd:** smukła zbroja z lodu, korona z sopli, peleryna ze szronu, para z ust.
-
-**Własna zasada, Szron:** każda trafiona moc zostawia na rywalu szron. Trzeci zamraża go na ok. pół sekundy. Zamrożenie nie może się powtórzyć w tym samym combo.
-
-| Moc | Nazwa | Co robi |
-|---|---|---|
-| Sam przycisk | Lodowa Włócznia | Szybki, prosty pocisk |
-| Do przodu | Ślizg | Sunie nisko po lodzie, pod wysokimi pociskami, i podcina |
-| W dół | Kolce Zimy | Rząd kolców wyrasta z ziemi, coraz dalej od niej |
-| W powietrzu | Grad | Trzy sople spadają pod kątem |
-| Do tyłu | Lodowa Ściana | Stawia bryłę, która zatrzymuje pociski i pęka po jednym ciosie |
-
-- **Superataki:** Oddech Zimy (szarża z bliska), Lodowy Olbrzym (przyzwany kolos miażdży rywala dłonią), Taniec na Lodzie (jazda figurowa z cięciami z każdej strony).
-- **Finishery:** Lodowa Rzeźba (rywal zamarza i rozpada się od pstryknięcia), Pod Taflą (wpada pod lód, a przerębel zamarza nad nim).
-- **Arena:** Zamarznięta Twierdza z zorzą na niebie.
+| | Gorvald | Karmilla | Orryn |
+|---|---|---|---|
+| Przydomek | Kowal Gór | Krwawa Hrabina | Pan Godzin |
+| Żywioł | kamień i żelazo | krew | czas |
+| Broń | wielki młot | rapier | ostrze ze wskazówki zegara |
+| Kolory | szarość i miedź | karmin i czerń | mosiądz i turkus |
+| Styl | podchodzi i rzuca | ryzykuje własnym życiem | zastawia pułapki w czasie |
+| Własna zasada | Rzut i pancerz | Płaci życiem | Echo |
+| Siła / szybkość / magia | 5 / 1 / 2 | 4 / 4 / 3 | 2 / 3 / 5 |
+| Słabość | wolny, łatwo go trzymać z daleka | sama się osłabia | trudny, słaby bez przygotowania |
+| Trudność dla gracza | średnia | trudna | bardzo trudna |
+| Ile pracy w kodzie | dużo | średnio | dużo |
 
 #### Gorvald — Kowal Gór
 
@@ -1057,25 +1293,6 @@ Propozycja do dyskusji, nic z tego nie jest jeszcze w kodzie. Imiona, moce i lic
 - **Superataki:** Młot Przodków (jeden potężny zamach), Przebudzenie Góry (twarz w skale połyka rywala), Kuźnia (rywal na kowadle, seria uderzeń w rytmie).
 - **Finishery:** Wykuty (przekuwa zbroję rywala w miecz), Zawalony Tunel (strop spada, zostaje tylko wystająca rękawica).
 - **Arena:** Podziemna Kuźnia z rzeką płynnego metalu.
-
-#### Zhaira — Jadowa Żmija
-
-**Wygląd:** lekka zbroja z łusek, kaptur kobry, żółte oczy, wąż owinięty wokół ramienia.
-
-**Własna zasada, Trucizna:** trafiona moc zatruwa rywala. Jad powoli zabiera ok. 4 punkty życia przez 4 sekundy. Nie sumuje się, tylko odnawia, i nigdy nie zabiera ostatniego punktu.
-
-| Moc | Nazwa | Co robi |
-|---|---|---|
-| Sam przycisk | Plucie Jadem | Krótki zasięg, ale szybkie |
-| Do przodu | Atak Żmii | Błyskawiczne podwójne pchnięcie |
-| W dół | Gniazdo | Kałuża jadu na ziemi, zatruwa stojących w niej |
-| W powietrzu | Spadający Kieł | Skos w dół z odbiciem od rywala, można uciec |
-| Do tyłu | Zrzucona Skóra | Odskakuje, a pusta skóra zostaje i zatruwa tego, kto ją uderzy |
-
-- **Superataki:** Sto Ukąszeń (seria z bliska), Matka Węży (olbrzymia kobra połyka rywala), Splot (wciąga rywala w wir łusek i tnie w biegu).
-- **Finishery:** Kamienny Wzrok (rywal zamienia się w posąg i pęka), Jama Węży (dziesiątki oczu zapalają się w ciemności).
-- **Arena:** Świątynia w Dżungli z wielkim posągiem węża.
-- **Uwaga:** Zrzucona Skóra jest podobna do klona Kage. Jeśli to za blisko, zamiast niej może być odskok z chmurą jadu.
 
 #### Karmilla — Krwawa Hrabina
 
@@ -1116,21 +1333,17 @@ Propozycja do dyskusji, nic z tego nie jest jeszcze w kodzie. Imiona, moce i lic
 
 **Proponowana kolejność**
 
-1. **Isvara:** najmniej nowych zasad, dobra na sprawdzenie całej drogi od pomysłu do gotowej postaci.
-2. **Gorvald:** najbardziej zmienia grę, bo wprowadza rzut. Obecne postacie potrzebują do tego także animacji bycia rzucanym.
-3. **Zhaira**, potem **Karmilla**.
-4. **Orryn:** najtrudniejszy do zrobienia i do wyważenia.
+1. **Gorvald:** najbardziej zmienia grę, bo wprowadza rzut. Obecne postacie potrzebują do tego także animacji bycia rzucanym.
+2. **Karmilla**.
+3. **Orryn:** najtrudniejszy do zrobienia i do wyważenia.
 
 **Co trzeba przygotować wcześniej**
 
-- **Siła postaci:** Nekros jest za silny, a Vaelis i Kage za słabi (rozdział 12). Najlepiej wyrównać ich przed dodaniem nowych.
-- **Ekran wyboru:** dziesięć portretów mieści się w jednym rzędzie, ale pola do klikania są ustawione na sztywno pod pięć i trzeba je poprawić.
+- **Siła postaci:** Nekros jest za silny, a Vaelis za słaby (rozdział 14). Najlepiej wyrównać ich przed dodaniem nowych.
 - **Dźwięki:** każda postać potrzebuje co najmniej czterech własnych plików i dźwięków mocy.
 - **Bot:** musi nauczyć się nowych zasad, czyli rzutu, płacenia życiem i Echa.
 
 **Do rozstrzygnięcia**
 
-1. Czy wszystkie pięć pasuje, czy któraś jest do wymiany?
+1. Czy wszystkie trzy pasują, czy któraś jest do wymiany?
 2. Czy chcemy w grze rzut, którego nie da się zablokować?
-3. Czy trucizna ma działać przez blok?
-4. Czy każda nowa postać ma od razu dostać arenę i muzykę, czy zrobić je później?

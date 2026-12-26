@@ -21,10 +21,11 @@ const SOUNDS = {
   tick: [['sygnaly/tykanie', .8]], tick2: [['sygnaly/tykanie-koniec', .9]], combo: [['sygnaly/combo', .45]], deny: [['sygnaly/brak-mocy', .9]],
   move: [['menu/przesuniecie', .9]], ok: [['menu/zatwierdzenie', .5]]
 };
-for (const c of HERO) {
+function heroSounds(c) {
   SOUNDS['swing:' + c] = [['bron/zamach-lekki-' + c, .4]]; SOUNDS['swing2:' + c] = [['bron/zamach-ciezki-' + c, .5]]; SOUNDS['step:' + c] = [['ruch/krok-' + c, .2]];
   SOUNDS['hit:' + c] = [...SOUNDS.hit, ['bron/ostrze-' + c, .4]]; SOUNDS['heavy:' + c] = [...SOUNDS.heavy, ['bron/ostrze-' + c, .55]];
 }
+HERO.forEach(heroSounds);
 SOUNDS['swing2:vaelis'][0][1] = .9; // głośność ustawiona osobno
 
 const Files = {

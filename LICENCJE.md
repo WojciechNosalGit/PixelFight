@@ -2,7 +2,7 @@
 
 ## Efekty dźwiękowe
 
-Dźwięki z folderu `assets/sounds` pochodzą z paczki **FREE Pixel Combat SFX**.
+Większość dźwięków z folderu `assets/sounds` pochodzi z paczki **FREE Pixel Combat SFX**.
 
 - Autorzy: Helton Yan, Beto Bezerra
 - Źródło: https://heltonyan.itch.io/pixelcombat
@@ -10,6 +10,15 @@ Dźwięki z folderu `assets/sounds` pochodzą z paczki **FREE Pixel Combat SFX**
 - Zmiany: dźwięki zostały wybrane, przycięte, przerobione pod kątem gry i dostały nowe nazwy.
 
 Autorzy paczki nie są związani z tą grą i jej nie firmują.
+
+Jedenaście dźwięków Isvary i Zhairy ma licencję **CC0 1.0** (domena publiczna, https://creativecommons.org/publicdomain/zero/1.0/). Autorów podać nie trzeba, ale warto:
+
+- lentikula, Basic Spell Impacts: https://lentikula.itch.io/freecc0-basic-spell-impacts-sfx
+- lentikula, Druid Spell Impacts: https://lentikula.itch.io/druid-spell-impacts
+- Cosmo Myzrail Gorynych, CoMiGo's Bleeps and Bloops: https://comigo.itch.io/bleeps-n-bloops
+- Kenney, RPG Audio: https://kenney.nl/assets/rpg-audio
+
+Które to pliki, pokazuje `assets/sounds/LISTA.md`.
 
 ## Biblioteki
 

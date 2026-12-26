@@ -12,6 +12,8 @@ const EN = { // rampy energii: biel, jasny, średni, ciemny, głęboki
   dust: ramp('#d8d4dc', '#a09aa8', '#6c6678', '#443f52', '#2a2636'),
   gold: ramp('#ffffff', '#ffe27a', '#ffb02e', '#c86e1c', '#6b3010'),
   smoke: ramp('#8c7f9c', '#6b5f80', '#4b4264', '#332c4a', '#221d36'),
+  frost: ramp('#ffffff', '#b4dcff', '#6ea4fa', '#3c58d4', '#20287c'),
+  venom: ramp('#fdffd8', '#e2ff56', '#9ade1c', '#4c8c1a', '#20401c'),
   ice: ramp('#ffffff', '#d8f8ff', '#8fd8f8', '#4a90d0', '#28508c'),
   ash: ramp('#ff9a2a', '#a83a28', '#4a3038', '#2c2028', '#181218')
 };
@@ -71,6 +73,11 @@ const Fx = {
     for (let i = -2; i <= 2; i++) { const a = -PI / 2 + i * .42 + sin(t * .2 + i) * .12, fx = X + cos(a) * 6, fy = Y + sin(a) * 6; L.line(X, Y, fx, fy, c[1], 2); L.line(fx, fy, fx + cos(a + .5) * 4, fy + sin(a + .5) * 4, c[0]); }
   },
   skull(L, x, y, s, c, d = 16) { SKULL.forEach((r, j) => { for (let i = 0; i < r.length; i++) if (r[i] !== '.') L.rect(x + (i - 5.5) * s, y + (j - 5) * s, Math.ceil(s), Math.ceil(s), r[i] === 'K' ? c[4] : j < 3 ? c[1] : j < 7 ? c[2] : c[3], r[i] === 'K' ? 16 : d); }); },
+  // odłamki lodu i mroźna mgiełka
+  ice(x, y, n, c = EN.frost, sp = 4) { for (let i = 0; i < n; i++) { const a = rnd(TAU), v = rnd(.3, 1) * sp; this.add({ k: 'shard', x: x + rnd(-6, 6), y: y + rnd(-6, 6), vx: cos(a) * v, vy: sin(a) * v - 1, g: .16, drag: .97, life: rnd(18, 44), s: rnd(2, 5), a: rnd(TAU), w: rnd(-.25, .25), c }); if (i % 4 === 0) this.add({ k: 'smoke', x, y, vx: cos(a) * v * .5, vy: sin(a) * v * .3, drag: .93, life: rnd(20, 38), s: rnd(3, 6), c }); } },
+  snow(x, y, n, c = EN.frost, vx = 0) { for (let i = 0; i < n; i++) this.add({ k: 'flake', x: x + rnd(-14, 14), y: y + rnd(-14, 14), vx: vx + rnd(-.6, .6), vy: rnd(.3, 1.1), life: rnd(50, 110), s: irnd(0, 2), c }); },
+  // krople jadu i bąble
+  venom(x, y, n, c = EN.venom, sp = 3.4) { for (let i = 0; i < n; i++) { const a = rnd(TAU), v = rnd(.3, 1) * sp; if (i % 3) this.add({ k: 'drop', x: x + rnd(-5, 5), y: y + rnd(-5, 5), vx: cos(a) * v, vy: sin(a) * v - 1.4, g: .2, drag: .98, life: rnd(18, 40), s: rnd(1.4, 3.2), c }); else this.add({ k: 'bub', x: x + rnd(-9, 9), y: y + rnd(-9, 9), vx: rnd(-.5, .5), vy: -rnd(.3, 1.1), drag: .98, life: rnd(24, 50), s: rnd(1.5, 4), c }); } },
   tick(dt) {
     const L = this.list; let n = 0;
     for (let i = 0; i < L.length; i++) {
@@ -98,6 +105,10 @@ const Fx = {
         case 'rock': L.rect(p.x, p.y, p.s, p.s, col('#6b5a80')); L.rect(p.x, p.y + p.s - 1, p.s, 1, col('#2a2240')); break;
         case 'smoke': L.disc(p.x, p.y, p.s * (.6 + q), c[1 + min(3, floor(q * 4))], 16 - q * 15); break;
         case 'fire': { const r = p.s * (1 - q * .8); L.disc(p.x, p.y, r, c[min(4, floor(q * 5.2))], q > .7 ? 9 : 16); if (q < .55 && r > 2) L.disc(p.x, p.y + r * .25, r * .55, c[max(0, floor(q * 5.2) - 1)]); break; }
+        case 'shard': { const a = p.a + p.w * p.t, r = p.s * (q > .7 ? (1 - q) / .3 : 1), u = cos(a) * r, v = sin(a) * r; L.poly([[p.x + u * 1.5, p.y + v * 1.5], [p.x - v * .55, p.y + u * .55], [p.x - u, p.y - v], [p.x + v * .55, p.y - u * .55]], c[q < .4 ? 1 : 2]); L.line(p.x, p.y, p.x + u, p.y + v, c[0]); break; }
+        case 'flake': { const X = p.x + sin(p.t * .07 + p.s * 2) * 3; if (q > .85 && floor(p.t) & 2) break; L.set(X, p.y, c[0]); if (p.s) { L.set(X + 1, p.y, c[1]); L.set(X, p.y + 1, c[1]); } if (p.s > 1) { L.set(X - 1, p.y, c[1]); L.set(X, p.y - 1, c[1]); } break; }
+        case 'drop': { const r = p.s * (1 - q * .5); L.disc(p.x, p.y, r + .8, c[3]); L.disc(p.x, p.y, r, c[q < .5 ? 1 : 2]); break; }
+        case 'bub': { const r = p.s * (.6 + q * .6); if (q > .92) { L.set(p.x - r, p.y, c[1]); L.set(p.x + r, p.y, c[1]); break; } L.ring(p.x, p.y, r, c[1]); L.set(p.x - r * .4, p.y - r * .4, c[0]); break; }
         case 'petal': { const f = floor(p.t / 5 + p.s) & 3, X = p.x + sin(p.t * .09 + p.s * 2) * 4, k = c[p.s ? 1 : 0], m = c[2]; if (q > .85 && f & 1) break; L.set(X, p.y, k); if (f !== 1) L.set(X + 1, p.y, k); if (f !== 3) L.set(X + (f ? 1 : 0), p.y + 1, m); if (f === 2) L.set(X + 2, p.y + 1, m); break; }
         case 'soul': { const r = (p.s || 3) * (q > .7 ? (1 - q) / .3 : 1); L.line(p.x, p.y, p.x - p.vx * 5, p.y - p.vy * 5 + 2, c[3], 3); L.line(p.x, p.y, p.x - p.vx * 3, p.y - p.vy * 3, c[2], 2); L.disc(p.x, p.y, r, c[1]); if (r > 2) { L.set(p.x - 1, p.y - 1, c[4]); L.set(p.x + 1, p.y - 1, c[4]); L.set(p.x, p.y + 1, c[4]); } break; }
         case 'star': { const r = p.s * (1 - q * q), w = max(1, p.s * .16 * (1 - q)); for (let i = 0; i < 4; i++) { const a = p.a + i * PI / 2, l = i & 1 ? r * .55 : r; L.poly([[p.x + cos(a) * l, p.y + sin(a) * l], [p.x + cos(a + PI / 2) * w, p.y + sin(a + PI / 2) * w], [p.x + cos(a - PI / 2) * w, p.y + sin(a - PI / 2) * w]], q < .5 ? c[0] : c[1]); } L.disc(p.x, p.y, w * 2, c[0]); break; }

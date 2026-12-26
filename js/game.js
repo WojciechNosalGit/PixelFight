@@ -6,6 +6,7 @@ const view = mkCanvas(W, H), vctx = view.getContext('2d'), hud = new Layer(W, H)
 vctx.imageSmoothingEnabled = false;
 const GOLD = EN.gold, GREY = col('#8a86a8'), DARK = col('#14122a'), RED = col('#ff5040');
 
+const ICE_TIME = 30; // zamrożenie: pół sekundy
 const Game = {
   mode: 'menu', demo: true, cfg: { dev: [Touch.on ? 'touch' : 'kbA', 'cpu'], ch: ['vaelis', 'morgrath'], need: 2, arena: 0, lvl: [1, 1], names: ['GRACZ 1', 'GRACZ 2'] }, f: [], shots: [], zones: [], tweens: [], time: 0, ts: 1, tsT: 0, stop: 0,
   phase: 'intro', pt: 0, round: 1, clock: 90, cine: null, wait: 0, hook: null, paint: null, ink: null, dim: 0, dimT: 0, bars: 0, barK: 0, hudK: 1, hudT: 1, fl: 0, flc: '#fff', shk: 0, msg: null, sub: '', sel: 0,
@@ -54,7 +55,7 @@ const Game = {
       if (p === 70 && this.w) { this.w.lock = true; if (this.w.grounded) this.w.set_('win'); }
       if (p === 80 && this.w) { this.w.set_('win'); this.w.elec ? Cine.tipBolt(this.w) : Cine.jets(this.w); this.banner(this.w.name + ' WYGRYWA', 90, this.w.S.en, 2); if (this.w.wins < this.need) Voice.cry(this.w, 'win'); }
       if (p > 180) { if (this.w && this.w.wins >= this.need) this.endMatch(this.w); else { if (this.w) this.round++; Stage.theme = (this.round - 1) % 3; this.startRound(); } }
-    } else if (this.phase === 'over') { if (this.demo && p > 90) this.newMatch(true); if (p % 34 === 0 && this.winner.vis) { const w = this.winner; w.elec ? Fx.sparks(...w.wp(w.J.tip), w.S.en, 12, 4) : w.sand ? Fx.sand(...w.wp(w.J.tip), 14, w.S.en, 2) : Fx.flame(...w.wp(w.J.tip), 8, 1, w.S.en, 5); } }
+    } else if (this.phase === 'over') { if (this.demo && p > 90) this.newMatch(true); if (p % 34 === 0 && this.winner.vis) { const w = this.winner; w.elec ? Fx.sparks(...w.wp(w.J.tip), w.S.en, 12, 4) : w.info.burst ? w.info.burst(...w.wp(w.J.tip), 8, 2) : w.sand ? Fx.sand(...w.wp(w.J.tip), 14, w.S.en, 2) : Fx.flame(...w.wp(w.J.tip), 8, 1, w.S.en, 5); } }
   },
 
   // ── walka ──
@@ -132,21 +133,29 @@ const Game = {
   hurt(a, v, h, dir, pt = [v.x, v.gx - 34]) {
     const chain = v.st === 'hit' || v.st === 'launched' || (FREE[v.st] && v.freeT <= COMBO_GAP); a.combo = chain && a.comboT > 0 ? a.combo + 1 : 1; Snd.combo(a.combo); a.comboT = 95; a.comboDmg = a.combo === 1 ? 0 : a.comboDmg;
     const dmg = h.dmg * .92 * a.info.pw * pow(.9, a.combo - 1), en = h.el ? a.S.en : GOLD; v.hp -= dmg; a.comboDmg += dmg; a.power = min(100, a.power + dmg * (h.el ? .4 : 1.15)); v.power = min(100, v.power + dmg * .7);
+    const keep = h.ice && v.iced > 0 && !v.doomed ? v.iced : 0; // następny sopel nie rozbija lodu
+    if (v.iced > 0 && !keep) { v.iced = 0; Fx.ice(v.x, v.gx - 30, 24, EN.frost, 5); Snd.play('ice'); } // cios rozbija lód
     const fin = this.phase === 'finish', lethal = v.hp <= 0 || fin; v.hp = max(0, v.hp);
     v.flash = h.big ? 5 : 3; v.flashC = null; v.vx = dir * abs(h.kb); if (h.kb < 0) v.vx = dir * .8; v.mv = null; v.rushT = 0; v.hot = false;
     const air = !v.grounded, vy = h.vy || (air ? h.avy || -3.6 : 0);
     if (h.kd || air) { v.juggle++; v.grav = 1 + v.juggle * .1; v.bounced = 0; v.set_('launched'); v.vy = vy; v.y = min(v.y, -.1); }
     else { v.set_('hit'); v.dur = h.st * clamp(1 - .12 * (a.combo - COMBO_FULL), .3, 1); v.hitP = Dice.chance(.5) ? POSE.hit : POSE.hit2; }
+    if (keep && v.hp > 0 && !fin) { v.set_('hit'); v.dur = v.iced = keep; v.vx = v.vy = v.juggle = 0; v.grav = 1; } else if ((h.frost || h.ice) && v.hp > 0 && !fin) this.frost(a, v, air, h.ice); if (h.ven && !fin) { if (!(v.pois > 0)) Fx.say(v.x, v.gx - 76, 'TRUCIZNA', EN.venom); v.pois = 240; }
     if (h.pull) { const D = max(0, abs(v.x - a.x) - 44), q = a.x >= v.x ? 1 : -1; v.vx = q * (v.st === 'hit' ? D * .136 : min(3.3, D / 20)); Fx.dust(v.x, GROUND, 10, q); } // tarcie w stanie „hit” zatrzyma go tuż przed atakującym
     // jatka wizualna
     const [x, y] = pt; Fx.star(x, y, en, h.big ? 30 : 18); Fx.sparks(x, y, en, h.big ? 26 : 12, h.big ? 7 : 5, dir > 0 ? -.3 : PI + .3, 2.2); Fx.add({ k: 'slash', x, y, a: rnd(-.9, .9), s: h.big ? 46 : 28, w: 3, life: 10, c: a.S.en });
     if (h.big) { Fx.ring(x, y, en, 40, 15); Fx.debris(x, GROUND, 5, 3); this.flash(a.S.flash, .16); }
-    if (h.el) { if (a.elec) for (let i = 0; i < 3; i++) Fx.bolt(x, y, x + rnd(-45, 45), y + rnd(-45, 40), a.S.en, 10, .8); else if (a.sand) Fx.sand(x, y, h.big ? 30 : 14, a.S.en, 3.4); else Fx.flame(x, y, 14, 2.4, a.S.en, 7); Snd.play(a.snd); if (a.soul) Fx.souls(x, y, 5, a.S.en); if (a.petal) Fx.petals(x, y, 10, a.S.en); if (h.drain) { a.hp = min(100, a.hp + dmg * .6); Fx.souls(x, y, 8, a.S.en, a); Fx.say(a.x, a.gx - 76, 'WYSSANIE', a.S.en); } }
+    if (h.el) { if (a.elec) for (let i = 0; i < 3; i++) Fx.bolt(x, y, x + rnd(-45, 45), y + rnd(-45, 40), a.S.en, 10, .8); else if (a.info.burst) a.info.burst(x, y, h.big ? 18 : 9, 4); else if (a.sand) Fx.sand(x, y, h.big ? 30 : 14, a.S.en, 3.4); else Fx.flame(x, y, 14, 2.4, a.S.en, 7); Snd.play(a.snd); if (a.soul) Fx.souls(x, y, 5, a.S.en); if (a.petal) Fx.petals(x, y, 10, a.S.en); if (h.drain) { a.hp = min(100, a.hp + dmg * .6); Fx.souls(x, y, 8, a.S.en, a); Fx.say(a.x, a.gx - 76, 'WYSSANIE', a.S.en); } }
     Snd.play(h.big ? 'heavy' : 'hit', a.char); if (!lethal && (h.big || chance(.45))) Voice.cry(v, 'hurt'); this.stop = h.big ? 9 : 5; this.shake(h.big ? 7 : 3); Pads.rumble(v.dev, h.big ? .9 : .4, h.big ? 220 : 90);
     if (lethal) {
       if (!fin && a.wins + 1 >= this.need) { v.doomed = true; v.lock = true; v.press = {}; this.phase = 'finish'; this.pt = 0; this.dimT = .42; this.slow(.3, 40); this.banner('DOBIJ GO!', 90, EN.fire, 4, 58); Voice.cry(v, 'hurt'); Snd.play('gong'); if (v.st === 'hit') v.dur = 22; }
       else { v.dead = true; if (v.st !== 'launched') v.set_('launched'); v.vy = min(v.vy, -5.5); v.vx = dir * 5; v.y = min(v.y, -.1); v.bounced = 0; a.wins++; this.w = a; this.phase = 'ko'; this.pt = 0; this.dimT = .3; this.slow(.22, 80); this.stop = 16; this.banner('K.O.', 80, EN.fire, 7, 58); v.scream(); this.flash('#ffffff', .8); Fx.boom(x, y, a.S.en, 1.3); Snd.play('boom'); this.shake(14); Cam.tgt = { x: v.x, y: GROUND - 50, z: 1.65, roll: dir * .03, spd: .16 }; setTick(85, () => { if (this.phase === 'ko') Cam.tgt = null; this.dimT = 0; }); }
     }
+  },
+  // Sopel (ice) zamraża od razu, także w powietrzu: bryła spada na ziemię. Inne moce dokładają szron, a trzeci zamraża stojącego. W jednym combo tylko raz
+  frost(a, v, air, ice) {
+    if (a.combo === 1) v.icedOnce = 0; if (v.icedOnce) return; if (!ice) { v.frost = min(3, v.frost + 1); v.frostT = 420; Fx.snow(v.x, v.gx - 34, 6); if (air) v.frost = min(v.frost, 2); if (v.frost < 3) return; v.frost = v.frostT = 0; }
+    v.icedOnce = 1; v.set_('hit'); v.vy = v.vx = v.juggle = 0; v.grav = 1; v.dur = v.iced = ICE_TIME; Fx.say(v.x, v.gx - 78, 'ZAMROŻENIE!', EN.frost); Fx.ring(v.x, v.gx - 30, EN.frost, 54, 20); Fx.ice(v.x, v.gx - 30, 16); Snd.play('freeze');
   },
   melee(f) {
     const m = f.mv, o = f.opp; if (!m || !m.hits || f.st !== 'attack' || !f.vis || !o.vis) return;
@@ -154,7 +163,7 @@ const Game = {
       if (f.done[i] || f.t < h.s || f.t >= h.e) return; const r = f.box(h), b = o.hurt(); if (!hit(r, b)) return;
       // starcie ostrzy
       const m2 = o.mv, h2 = m2 && m2.hits && m2.hits[0]; if (o.st === 'attack' && h2 && !o.done[0] && !h.ult && !h2.ult && o.t > h2.s - 4 && o.t < h2.e && o.face !== f.face && hit(o.box(h2), f.hurt())) return this.clash(f, o, i);
-      f.done[i] = 1; const dir = m === MOVES.vaelisD ? (o.x >= f.x ? 1 : -1) : f.face; const t = f.wp(f.J.tip); this.strike(f, o, h, [lerp(o.x, clamp(t[0], o.x - 12, o.x + 12), .6), clamp(t[1], b.y + 8, b.y + b.h - 6)], dir);
+      f.done[i] = 1; const dir = m === MOVES.vaelisD ? (o.x >= f.x ? 1 : -1) : f.face; const t = f.wp(f.J.tip); if (this.strike(f, o, h, [lerp(o.x, clamp(t[0], o.x - 12, o.x + 12), .6), clamp(t[1], b.y + 8, b.y + b.h - 6)], dir) && h.bounce && f.st === 'attack' && !this.cine) { f.vy = -6.4; f.y = min(f.y, -.1); f.vx = -f.face * 3; f.airDash = 0; f.set_('air'); } // Spadający Kieł odbija się od rywala
     });
   },
   clash(a, b, i) {
@@ -174,7 +183,8 @@ const Game = {
     const S = this.shots;
     for (const s of S) {
       s.t += dt; s.x += s.vx * dt; s.y += (s.vy || 0) * dt; const en = s.own.S.en, o = s.own.opp;
-      if (s.hunt) {
+      if (s.k) SHOT[s.k].tick(s, dt, en);
+      else if (s.hunt) {
         const dx = o.x - s.x, dy = o.gx - 34 - s.y, l = hypot(dx, dy) || 1; s.vx += dx / l * .11 * dt; s.vy += (dy / l * .11 + sin(s.t * .12) * .03) * dt; const v = hypot(s.vx, s.vy), m = 2.3; if (v > m) { s.vx *= m / v; s.vy *= m / v; } if (chance(.5 * dt)) Fx.flame(s.x - s.vx * 3, s.y + rnd(-5, 5), 1, .5, en, 4); if (chance(.08 * dt)) Fx.souls(s.x, s.y, 1, en);
         const m2 = o.st === 'attack' && o.mv.hits, cut = m2 && m2.some(h => o.t >= h.s && o.t < h.e && hit(o.box(h), { x: s.x - 9, y: s.y - 9, w: 18, h: 18 })); if (cut || s.t > 180) { s.dead = 1; Fx.souls(s.x, s.y, 9, en); Fx.ring(s.x, s.y, en, 26, 12); if (cut) { Fx.sparks(s.x, s.y, en, 16, 5); Snd.play('slice'); } }
       }
@@ -194,13 +204,13 @@ const Game = {
       if (s.x < 0 || s.x > SW) s.dead = 1; if (s.dead) continue;
       if (s.dead || s.bomb || (s.ring && (s.ring.used || s.t < 2))) continue; const z = !s.ring && S.find(q => q.own !== s.own && !q.dead && !q.bomb && !q.ring && abs(q.x - s.x) < 20 && abs(q.y - s.y) < 30); if (z) { z.dead = s.dead = 1; Fx.boom((s.x + z.x) / 2, s.y, en, 1.3); Fx.sparks(s.x, s.y, z.own.S.en, 30, 7); Snd.play('boom'); this.shake(9); this.flash('#ffffff', .35); continue; }
       if (s.boom && (s.used || s.cool > 0)) continue;
-      const b = o.hurt(); if (hit({ x: s.x - s.r, y: s.y - s.r, w: s.r * 2, h: s.r * 2 }, b)) { if (s.ring) { if (this.ringHit(s, o)) s.ring.used = 1; continue; } const r = this.strike(s.own, o, s.hit, [s.x, s.y], s.boom ? s.dir : s.hunt ? (o.x >= s.x ? 1 : -1) : sign(s.vx), true); if (r === 'parry') { s.own = o; s.vx *= -1.35; if (s.boom) { s.vx = sign(s.vx) * 6.2; s.dir = sign(s.vx); s.back = s.used = 0; s.cool = 6; } s.t = 0; } else if (r && s.boom) { s.used = 1; s.cool = 12; } else if (r) { s.dead = 1; if (s.star) Fx.sparks(s.x, s.y, en, 10, 4); else if (s.whirl) Fx.sand(s.x, s.y, 46, en, 4, 2); else if (s.hunt) { Fx.souls(s.x, s.y, 14, en); Fx.ring(s.x, s.y, en, 36, 14); Snd.play('bite'); } else { Fx.boom(s.x, s.y, en, .9); Snd.play('boom'); } } }
+      const b = o.hurt(); if (hit({ x: s.x - s.r, y: s.y - s.r, w: s.r * 2, h: s.r * 2 }, b)) { if (s.ring) { if (this.ringHit(s, o)) s.ring.used = 1; continue; } const r = this.strike(s.own, o, s.hit, [s.x, s.y], s.boom ? s.dir : s.hunt ? (o.x >= s.x ? 1 : -1) : sign(s.vx), true); if (r === 'parry') { s.own = o; s.vx *= -1.35; if (s.boom) { s.vx = sign(s.vx) * 6.2; s.dir = sign(s.vx); s.back = s.used = 0; s.cool = 6; } s.t = 0; } else if (r && s.boom) { s.used = 1; s.cool = 12; } else if (r) { s.dead = 1; if (s.k) SHOT[s.k].hit(s, en); else if (s.star) Fx.sparks(s.x, s.y, en, 10, 4); else if (s.whirl) Fx.sand(s.x, s.y, 46, en, 4, 2); else if (s.hunt) { Fx.souls(s.x, s.y, 14, en); Fx.ring(s.x, s.y, en, 36, 14); Snd.play('bite'); } else { Fx.boom(s.x, s.y, en, .9); Snd.play('boom'); } } }
     }
     this.shots = this.shots.filter(s => !s.dead);
     for (const z of this.zones) {
       const was = z.t; z.t += dt; const en = z.own.S.en; if (z.t < z.delay) continue;
       if (was < z.delay || !z.go) {
-        z.go = 1; if (z.k === 'bolt') { for (let i = 0; i < 2; i++) Fx.bolt(z.x + rnd(-40, 40), SKY, z.x, GROUND, en, 15, 2); Fx.boom(z.x, GROUND - 4, en, 1); Fx.crack(z.x, en, 36); Fx.debris(z.x, GROUND, 10, 5); this.flash('#a0e8ff', .3); Snd.play('thunder'); this.shake(7); }
+        z.go = 1; if (ZONE[z.k]) ZONE[z.k].go(z, en); else if (z.k === 'bolt') { for (let i = 0; i < 2; i++) Fx.bolt(z.x + rnd(-40, 40), SKY, z.x, GROUND, en, 15, 2); Fx.boom(z.x, GROUND - 4, en, 1); Fx.crack(z.x, en, 36); Fx.debris(z.x, GROUND, 10, 5); this.flash('#a0e8ff', .3); Snd.play('thunder'); this.shake(7); }
         else if (z.k === 'sand') { Fx.ring(z.x, GROUND, en, 44, 16, .25); Fx.sand(z.x, GROUND - 4, 40, en, 2.6, 3); Snd.play('sand'); this.shake(4); }
         else if (z.k === 'spear') { Fx.sand(z.x, GROUND - 4, 22, en, 3, 2.5); Fx.crack(z.x, en, 22); Snd.play('spear'); this.shake(4); }
         else if (z.k === 'clone') { }
@@ -208,6 +218,7 @@ const Game = {
         else if (z.k === 'hands') { Fx.ring(z.x, GROUND, en, 44, 16, .25); Fx.debris(z.x, GROUND, 9, 4); Fx.souls(z.x, GROUND - 10, 8, en); Snd.play('soul'); Snd.play('boom'); this.shake(5); }
         else { Fx.ring(z.x, GROUND, en, 32, 14, .25); Fx.debris(z.x, GROUND, 5, 5); Snd.play('pillar'); this.shake(4); }
       }
+      if (ZONE[z.k] && ZONE[z.k].tick) ZONE[z.k].tick(z, dt, en);
       if (z.k === 'pillar') { const p = (z.t - z.delay) / z.dur; for (let i = 0; i < 4; i++) if (chance(dt)) Fx.add({ k: 'fire', x: z.x + rnd(-9, 9), y: GROUND - rnd(16), vx: rnd(-.4, .4), vy: -rnd(3, 8) * (1 - p * .6), drag: .95, life: rnd(12, 24), s: rnd(4, 9) * (1 - p * .4), c: en }); }
       if (z.k === 'clone' && !z.done && !this.cine) {
         const o = z.own.opp, b = { x: z.x - 13, y: GROUND - 58, w: 26, h: 58 }, at_ = o.st === 'attack' && o.mv.hits && o.mv.hits.some(h => o.t >= h.s && o.t < h.e && hit(o.box(h), b)); if (z.t > z.delay + z.dur - 10 || (at_ && o.mv.ult)) { // superatak zdmuchuje klona bez kary
@@ -274,9 +285,15 @@ const Game = {
     hud.clear(); this.drawHud(hud); hud.flush(); s.imageSmoothingEnabled = false; s.drawImage(hud.cv, 0, 0, 1920, 1080); Touch.draw();
   },
   drawWorld(F, B) {
+    for (const f of this.f) if (f.vis && !this.cine) { // znaki nad głową: kryształki szronu i kropla trucizny
+      const y = f.gx - 72; for (let i = 0; i < f.frost; i++) { const x = f.x + (i - (f.frost - 1) / 2) * 9; F.poly([[x, y - 5], [x + 3, y], [x, y + 5], [x - 3, y]], EN.frost[3]); F.poly([[x, y - 3], [x + 2, y], [x, y + 3], [x - 2, y]], EN.frost[1]); }
+      if (f.iced > 0) for (let i = 0; i < 6; i++) { const x = f.x - 15 + i * 6, h = 14 + (i * 7) % 11; F.poly([[x - 4, f.gx + 3], [x + (i - 2.5), f.gx - h], [x + 4, f.gx + 3]], EN.frost[i & 1 ? 1 : 2]); F.line(x, f.gx + 2, x + (i - 2.5), f.gx - h, EN.frost[0]); }
+      if (f.pois > 0) { const x = f.x, Y = y - (f.frost ? 12 : 0) + sin(this.time * .15); F.poly([[x, Y - 6], [x + 4, Y + 1], [x - 4, Y + 1]], EN.venom[3]); F.disc(x, Y + 1.5, 4, EN.venom[3]); F.disc(x, Y + 1.5, 2.8, EN.venom[1]); F.line(x, Y - 4, x, Y, EN.venom[1]); }
+    }
     for (const s of this.shots) {
       const c = s.own.S.en, d = sign(s.vx), t = s.t;
-      if (s.hunt) {
+      if (s.k) SHOT[s.k].draw(F, B, s, c, d);
+      else if (s.hunt) {
         const f = s.vx < 0 ? -1 : 1, k = min(1, t / 10, (190 - t) / 14), j = 1.5 + 1.5 * sin(t * .35); B.disc(s.x, s.y, 19 * k, c[3], 5); for (let i = 9; i > 0; i--) { const X = s.x - s.vx * i * 2.6 - f * i, Y = s.y - s.vy * i * 2 + sin(t * .25 - i * .7) * (i * .55); F.disc(X, Y, (8.5 - i * .75) * k, c[i > 5 ? 3 : 2]); } F.disc(s.x, s.y, 9.5 * k, c[3]); F.disc(s.x, s.y - 1, 8 * k, c[1]); F.disc(s.x - f, s.y - 2.5, 5 * k, c[0]);
         for (const u of [-.5, 5]) F.disc(s.x + f * u, s.y - 1.5, 2.2, c[4]); F.poly([[s.x - f * 3, s.y + 3], [s.x + f * 8, s.y + 2], [s.x + f * 6, s.y + 5 + j], [s.x - f, s.y + 5 + j]], c[4]); for (const u of [0, 3, 6]) F.rect(s.x + f * u, s.y + 3, 1, 2, c[0]); for (const e of [-1, 1]) F.line(s.x - f * 2, s.y + 5, s.x + f * (9 + sin(t * .2 + e)), s.y + 8 + e * 3, c[2], 2);
       }
@@ -288,7 +305,8 @@ const Game = {
       else { const p = sin(t * .8); B.disc(s.x, s.y, 21 + p, c[3], 4); F.disc(s.x, s.y, 12 + p, c[3]); F.disc(s.x + d, s.y, 10 + p, c[2]); F.disc(s.x + d * 2, s.y, 7.5, c[1]); F.disc(s.x + d * 2.5, s.y, 5, c[0]); }
     }
     for (const z of this.zones) {
-      const c = z.own.S.en; if (z.k === 'clone') { // obraz Kage, lekko migoczący i różowy na brzegach
+      const c = z.own.S.en; if (ZONE[z.k]) { ZONE[z.k].draw(F, B, z, c, (z.t - z.delay) / z.dur); continue; }
+      if (z.k === 'clone') { // obraz Kage, lekko migoczący i różowy na brzegach
         const T = this.time, end = z.delay + z.dur - z.t, D = z.done ? 6 : end < 20 ? 6 + end / 2 : 15 - (floor(T / 5) % 7 === 0 ? 5 : 0), px = z.px; Fx.ground(B, z.x, GROUND + 2, 20, T * .04, c, 1);
         for (let i = FW; i < px.length - FW; i++) { const p = px[i]; if (!p) continue; const ed = !px[i - 1] || !px[i + 1] || !px[i - FW] || !px[i + FW], y = i / FW | 0; B.set(z.x + (i % FW - FX0) * z.face + ((y + (T >> 2)) % 23 === 0 ? 2 : 0), GROUND + y - FY0, ed ? c[2] : (y + (T >> 1)) % 9 === 0 ? c[1] : p, D); } continue;
       }
