@@ -29,7 +29,7 @@ class Fighter {
 
   input() {
     let h = {};
-    if (!this.lock) h = this.ai ? this.think() : readDevice(this.dev);
+    if (!this.lock) h = this.ai ? this.think() : Net.on ? Net.read(this.side) : readDevice(this.dev);
     for (const k of ACT) { if (h[k] && !this.prev[k]) this.press[k] = 9; else if (this.press[k] > 0) this.press[k]--; }
     this.prev = h; this.held = h; this.askBreak();
   }

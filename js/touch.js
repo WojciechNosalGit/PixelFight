@@ -10,7 +10,7 @@ const Touch = {
   // gracz trzyma telefon w ręku; po naciśnięciu czegokolwiek na padzie steruje pad, po dotknięciu ekranu znów dotyk
   get me() { return Net.on ? Net.side : 0; }, // online gość gra po prawej
   get ui() { return this.on && Game.cfg.dev[this.me] === 'touch'; },
-  get play() { return this.ui && Game.mode === 'fight' && !this.upright; },
+  get play() { return this.ui && Game.mode === 'fight' && !this.upright && !Net.asking; },
   use(d) {
     const c = Game.cfg, m = this.me; if (c.dev[m] === d) return false; c.dev[m] = d; if (!Net.on) c.dev[1] = 'cpu'; this.release();
     if (!Game.demo && Game.mode !== 'select') Game.f[m].dev = d; if (Game.mode === 'select') { Sel.edit = null; Sel.foc = {}; Sel.row = [0, 0]; for (const n of [0, 1]) Sel.prev['pad' + n] = Sel.pad(n); } return true;
@@ -45,7 +45,7 @@ const Touch = {
   sync() { const o = {}; for (const p of this.pts.values()) for (const a of p) o[a] = 1; if (this.stick) for (const a of this.stick.k) o[a] = 1; for (const a in o) if (!this.down[a]) this.hit.add(a); this.down = o; },
   start(e) {
     if (!this.play) return; e.preventDefault(); const [x, y] = this.pos(e);
-    if (abs(x - this.pz[0]) < this.pz[2] && y < this.pz[1] + this.pz[2]) { this.release(); Game.pause(); return; }
+    if (abs(x - this.pz[0]) < this.pz[2] && y < this.pz[1] + this.pz[2]) { this.release(); if (Net.on) Net.ask(); else Game.pause(); return; }
     try { this.cv.setPointerCapture(e.pointerId); } catch (q) { } // palec może zjechać z przycisku
     if (x < this.w * .45) { if (!this.stick) { this.stick = { id: e.pointerId, x: max(x, 34), y: min(y, this.h - 34), dx: 0, dy: 0, k: '' }; this.steer(x, y); } } else this.pts.set(e.pointerId, this.at(x, y)); this.sync();
   },

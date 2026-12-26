@@ -27,7 +27,7 @@ const Game = {
     if (this.demo) { this.phase = 'fight'; for (const f of this.f) { f.lock = false; f.power = 90; } }
   },
   endMatch(w) { this.phase = 'over'; this.pt = 0; if (!this.demo) this.hudT = 0; this.winner = w; if (!this.demo) this.sel = 0; w.lock = true; if (w.st !== 'win') w.set_('win'); if (!this.demo) this.mode = 'over'; Snd.intensity = 0; this.msg = null; Snd.fanfare(); Voice.cry(w, 'win'); Cam.tgt = { x: w.x, y: GROUND - 56, z: 1.3, roll: 0, spd: .07 }; },
-  pause() { if (this.mode === 'fight') { this.mode = 'pause'; this.sel = 0; Snd.play('ok'); } },
+  pause() { if (Net.on) return; /* online nie ma pauzy */ if (this.mode === 'fight') { this.mode = 'pause'; this.sel = 0; Snd.play('ok'); } },
 
   // przycisk, który zamknął pauzę, nie może od razu wykonać ciosu
   resume() { this.mode = 'fight'; for (const f of this.f) if (!f.ai) f.prev = readDevice(f.dev); },
@@ -336,12 +336,13 @@ const Game = {
       L.disc(192, 18 + oy, 16, BLACK); L.disc(192, 18 + oy, 15, GOLD[2]); L.disc(192, 18 + oy, 13, DARK); const s = String(Math.ceil(this.clock)).padStart(2, '0'); text(L, s, 193, 11 + oy, this.clock < 11 ? RED : WHITE, 2, .5);
     }
     if (this.phase === 'finish' && !this.ink && this.pt > 60 && !this.cine) {
-      const w = this.f.find(f => !f.doomed), n = (w.dev === 'kbA') ? ['H', 'G'] : w.dev === 'cpu' ? ['', ''] : ['B', 'Y'];
+      const w = this.f.find(f => !f.doomed), n = (w.dev === 'kbA') ? ['H', 'G'] : w.dev === 'cpu' || w.dev === 'net' ? ['', ''] : ['B', 'Y'];
       if (floor(T / 20) % 3) text(L, 'DOBIJ GO!', 192, 46, EN.fire.slice(0, 4), 3, .5);
-      if (w.dev !== 'cpu') { text(L, `${n[0]} = ${w.info.fin[0]}`, 192, 76, WHITE, 1, .5); text(L, `${n[1]} = ${w.info.fin[1]}`, 192, 88, WHITE, 1, .5); } L.rect(142, 101, 100, 3, BLACK); L.rect(143, 102, 98 * (1 - this.pt / 540), 1, GOLD[1]);
+      if (w.dev !== 'cpu' && w.dev !== 'net') { text(L, `${n[0]} = ${w.info.fin[0]}`, 192, 76, WHITE, 1, .5); text(L, `${n[1]} = ${w.info.fin[1]}`, 192, 88, WHITE, 1, .5); } L.rect(142, 101, 100, 3, BLACK); L.rect(143, 102, 98 * (1 - this.pt / 540), 1, GOLD[1]);
     } else if (this.msg && !this.ink && m !== 'pause') {
       const g = this.msg, p = g.t < 7 ? 1 : 0, sc = g.sc + p; if (!(g.t > g.life - 10 && g.t & 2)) { text(L, g.s, 192, g.y - p * 3, [g.c[0], g.c[1], g.c[1], g.c[2], g.c[2], g.c[3]], sc, .5); if (this.sub) text(L, this.sub, 192, g.y + sc * 7 + 6, WHITE, 1, .5); }
     }
+    if (Net.on && m === 'fight') { Net.hud(L); if (Net.asking) return this.drawConfirm(L); }
     if (m === 'pause') { text(L, 'PAUZA', 192, 46, GOLD.slice(0, 4), 5, .5); if (this.f.some(f => f.dev.startsWith('pad') && !Pads.get(+f.dev[3]))) text(L, 'PAD ODŁĄCZONY - WŁĄCZ GO I NACIŚNIJ PRZYCISK', 192, 32, RED, 1, .5); this.drawItems(L, 104); }
     if (m === 'over' && this.pt > 20) { const w = this.winner; text(L, w.name, 192, 10, w.S.en.slice(0, 4), 4, .5); text(L, 'ZWYCIĘZCA MECZU', 192, 44, WHITE, 2, .5); if (this.pt > 50) this.drawItems(L, Touch.on ? 176 : 168); }
   },
@@ -360,11 +361,11 @@ const Game = {
       { s: 'GRAJ ONLINE', go: () => Net.open() },
       { s: 'USTAWIENIA', go: () => this.settings('menu') },
       { s: 'STEROWANIE', go: src => Help.open('menu', src) }, { s: 'PEŁNY EKRAN', go: () => fullscreen() }];
-    if (this.mode === 'online') return Net.items();
+    if (this.mode === 'online') return Net.items(); if (Net.asking) return Net.askItems();
     if (this.mode === 'settings') return [...this.sound(), ...(this.back === 'menu' ? [{ s: 'WYGRANE RUNDY', v: String(c.need), ch: d => { c.need = (c.need - 1 + d + 3) % 3 + 1; Snd.save(); } }] : []), { s: 'WRÓĆ', go: () => this.leave() }];
     if (this.mode === 'pause') return [{ s: 'WRÓĆ DO WALKI', go: () => this.resume() }, { s: 'STEROWANIE', go: src => Help.open('pause', src) }, { s: 'USTAWIENIA', go: () => this.settings('pause') }, { s: 'PEŁNY EKRAN', go: () => fullscreen() }, { s: 'WYBÓR POSTACI', go: () => this.ask('WRÓCISZ DO WYBORU POSTACI', () => Sel.open()) }, { s: 'ZAKOŃCZ MECZ', go: () => this.ask('WRÓCISZ DO MENU GŁÓWNEGO', () => { this.sel = 0; this.newMatch(true); }) }];
     if (this.mode === 'confirm') return [{ s: 'TAK', go: () => this.askYes() }, { s: 'NIE', go: () => this.unask() }];
-    if (this.mode === 'over') return this.pt < 50 ? [] : [{ s: 'REWANŻ', go: () => this.newMatch(false) }, { s: 'WYBÓR POSTACI', go: () => Sel.open() }, { s: 'MENU', go: () => { this.sel = 0; this.newMatch(true); } }]; return [];
+    if (this.mode === 'over') return this.pt < 50 ? [] : Net.on ? Net.overItems() : [{ s: 'REWANŻ', go: () => this.newMatch(false) }, { s: 'WYBÓR POSTACI', go: () => Sel.open() }, { s: 'MENU', go: () => { this.sel = 0; this.newMatch(true); } }]; return [];
   },
   // na telefonie: siatka dużych przycisków (pauza 2 kolumny, koniec meczu 3)
   tiles(L, y0, n, w, h, from = 0) { const it = this.items(); for (let i = from; i < it.length; i++) { const k = i - from, x = 192 - (n * (w + 6) - 6) / 2 + (k % n) * (w + 6), y = y0 + floor(k / n) * (h + 6); this.rows.push([y, y + h, x, x + w]); Touch.button(L, it[i].s, x, y, w, h, i === this.sel); } },
@@ -385,7 +386,7 @@ const Game = {
   drawConfirm(L) {
     L.rect(66, 46, 252, 118, BLACK); L.rect(67, 47, 250, 116, GOLD[2]); L.rect(68, 48, 248, 114, DARK); text(L, 'OPUŚCIĆ WALKĘ?', 192, 60, GOLD.slice(0, 3), 2, .5); text(L, 'WYNIK MECZU PRZEPADNIE', 192, 83, WHITE, 1, .5); text(L, this.askInfo, 192, 95, GREY, 1, .5); this.rows = [];
     this.items().forEach((it, i) => { const w = 100, h = 36, x = i ? 204 : 80, y = 115, on = i === this.sel; this.rows.push([y, y + h, x, x + w]); L.rect(x, y, w, h, BLACK); L.rect(x + 1, y + 1, w - 2, h - 2, on ? GOLD[2] : col('#3a3560')); L.rect(x + 2, y + 2, w - 4, h - 4, on ? col('#5a1c30') : col('#221e40')); text(L, it.s, x + w / 2, y + 11, on ? GOLD.slice(0, 3) : GREY, 2, .5); }); // duże przyciski obok siebie, żeby dało się trafić palcem
-    if (!Touch.on) text(L, '← → WYBÓR  ENTER / A = OK  ESC / B = WRÓĆ', 192, 205, col('#6f6a90'), 1, .5);
+    if (!Touch.on) if (!Net.asking) text(L, '← → WYBÓR  ENTER / A = OK  ESC / B = WRÓĆ', 192, 205, col('#6f6a90'), 1, .5);
   },
   drawSettings(L) {
     const it = this.items(), dy = Touch.on ? 32 : 17, h = it.length * dy + 14, y0 = 52; text(L, 'USTAWIENIA', 192, 20, GOLD.slice(0, 4), 3, .5); L.rect(60, y0, 264, h, BLACK); L.rect(61, y0 + 1, 262, h - 2, GOLD[2]); L.rect(62, y0 + 2, 260, h - 4, DARK); this.rows = [];
@@ -398,17 +399,18 @@ const Game = {
   },
   menuTick(I) {
     const it = this.items(), n = it.length; if (this.mode === 'help') return Help.tick(I); if (!n) return; this.sel = min(this.sel, n - 1);
-    const mute = this.demo; this.demo = false; if (this.mode === 'confirm' && (I.l || I.r)) I.d = 1; if (I.u || I.d) { this.sel = (this.sel + (I.d ? 1 : -1) + n) % n; Snd.play('move'); } this.demo = mute;
-    const q = it[this.sel]; if (q.ch && (I.l || I.r || I.ok)) { q.ch(I.l ? -1 : 1); } else if (q.go && I.ok) { q.go(I.src); Snd.play('ok', '', 1); } else if (I.back && this.mode === 'settings') this.leave(); else if (I.back && this.mode === 'confirm') { this.unask(); Snd.play('ok', '', 1); } else if (I.back && this.mode === 'pause') this.resume();
+    const mute = this.demo; this.demo = false; if ((this.mode === 'confirm' || Net.asking) && (I.l || I.r)) I.d = 1; if (I.u || I.d) { this.sel = (this.sel + (I.d ? 1 : -1) + n) % n; Snd.play('move'); } this.demo = mute;
+    const q = it[this.sel]; if (q.ch && (I.l || I.r || I.ok)) { q.ch(I.l ? -1 : 1); } else if (q.go && I.ok) { q.go(I.src); Snd.play('ok', '', 1); } else if (I.back && Net.asking) { Net.asking = false; Snd.play('ok', '', 1); } else if (I.back && this.mode === 'settings') this.leave(); else if (I.back && this.mode === 'confirm') { this.unask(); Snd.play('ok', '', 1); } else if (I.back && this.mode === 'pause') this.resume();
   },
   // pierwszy przycisk naciśnięty na nowym padzie
   padJoined(n) { const c = this.cfg; Snd.play('ok'); if (Touch.on) return; /* pada przejmuje Touch.tick */ if (this.mode === 'menu' && !c.touched) c.dev = Pads.count() > 1 ? ['pad0', 'pad1'] : ['pad' + n, 'kbA']; },
   tick() {
     Pads.scan(); Touch.tick(); if (Snd.blocked && Pads.any()) Snd.init(); const I = MenuIn.read();
-    if (Touch.upright && this.mode !== 'fight') { Keys.hit.clear(); return; } // telefon w pionie: czekamy na obrót
-    if (this.mode === 'fight') { if (I.start) this.pause(); else { for (const f of this.f) if (f.dev.startsWith('pad') && !Pads.get(+f.dev[3])) this.pause(); } }
+    if (Touch.upright && this.mode !== 'fight' && !Net.on) { Keys.hit.clear(); return; } // telefon w pionie: czekamy na obrót
+    if (this.mode === 'fight' && Net.on) { if (Net.asking) this.menuTick(I); else if (I.start) Net.ask(); }
+    else if (this.mode === 'fight') { if (I.start) this.pause(); else { for (const f of this.f) if (f.dev.startsWith('pad') && !Pads.get(+f.dev[3])) this.pause(); } }
     else if (this.mode === 'select') Sel.tick(); else if (this.mode === 'online') Net.tick(I); else this.menuTick(I);
-    const act = this.mode === 'fight' || this.mode === 'over' || this.mode === 'select' || (this.demo && (this.mode === 'menu' || this.mode === 'help' || this.mode === 'settings' || this.mode === 'online')); if (act) this.fightTick(); else this.time++;
+    const act = this.mode === 'fight' || this.mode === 'over' || this.mode === 'select' || (this.demo && (this.mode === 'menu' || this.mode === 'help' || this.mode === 'settings' || this.mode === 'online')); if (act) { if (Net.on && (this.mode === 'fight' || this.mode === 'over')) Net.step(); else this.fightTick(); } else this.time++;
     Keys.hit.clear(); Touch.hit.clear();
   }
 };
@@ -418,8 +420,8 @@ function fullscreen() { document.fullscreenElement ? document.exitFullscreen() :
 
 // Mysz w menu
 const mrow = e => { const r = screen_.getBoundingClientRect(), y = (e.clientY - r.top) / r.height * H, x = (e.clientX - r.left) / r.width * W; return (Game.rows || []).findIndex(q => y >= q[0] && y < q[1] && (q.length < 3 || x >= q[2] && x < q[3])); };
-screen_.addEventListener('mousemove', e => { if (Game.mode === 'select') return Sel.hover(e); if (Game.mode !== 'fight' && Game.mode !== 'help') { const i = mrow(e); if (i >= 0) Game.sel = i; } });
-screen_.addEventListener('click', e => { Snd.init(); if (Game.mode === 'fight' || (Touch.on && (!Touch.tap || Touch.upright))) return; if (Game.mode === 'select') return Sel.click(e); const r = screen_.getBoundingClientRect(), left = (e.clientX - r.left) / r.width < (Touch.on ? .74 : .5); if (Game.mode === 'help') return Help.click(e); const i = mrow(e); if (i >= 0) { Game.sel = i; const q = Game.items()[i]; Game.menuTick(q && q.ch && left ? { l: 1 } : { ok: 1 }); } });
+screen_.addEventListener('mousemove', e => { if (Game.mode === 'select') return Sel.hover(e); if ((Game.mode !== 'fight' || Net.asking) && Game.mode !== 'help') { const i = mrow(e); if (i >= 0) Game.sel = i; } });
+screen_.addEventListener('click', e => { Snd.init(); if ((Game.mode === 'fight' && !Net.asking) || (Touch.on && (!Touch.tap || Touch.upright))) return; if (Game.mode === 'select') return Sel.click(e); const r = screen_.getBoundingClientRect(), left = (e.clientX - r.left) / r.width < (Touch.on ? .74 : .5); if (Game.mode === 'help') return Help.click(e); const i = mrow(e); if (i >= 0) { Game.sel = i; const q = Game.items()[i]; Game.menuTick(q && q.ch && left ? { l: 1 } : { ok: 1 }); } });
 
 try { const n = JSON.parse(localStorage.getItem('pixelfight-nazwy')); if (Array.isArray(n)) n.slice(0, 2).forEach((s, i) => { if (typeof s === 'string' && s.trim()) Game.cfg.names[i] = s.slice(0, 10); }); } catch (e) { }
 Snd.load(); Game.newMatch(true); Snd.init(); // zagra od razu, jeśli przeglądarka pozwala

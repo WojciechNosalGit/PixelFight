@@ -813,6 +813,14 @@ Gra online wymaga, żeby oba komputery policzyły dokładnie tę samą walkę. D
 
 W kodzie walki trzeba też używać `sin`, `cos`, `atan2`, `hypot` i `pow` z `js/core.js`, a nie `Math.sin` i podobnych, bo wbudowane mogą się minimalnie różnić między przeglądarkami.
 
+### Walka online
+
+Przez sieć idą tylko przyciski, a walkę liczy każdy komputer sam (`js/net.js`).
+
+- **Opóźnienie**: przycisk działa po kilku klatkach (2 do 9, zależnie od połączenia), po równo u obu graczy. Gdy przyciski rywala nie dotrą na czas, gra na chwilę staje.
+- **Kontrola zgodności**: co pół sekundy obie gry porównują skrót stanu walki. Gdy się różni, obaj gracze wracają do wyboru postaci.
+- **Wersja gry**: obaj muszą mieć ten sam kod walki. Po każdej zmianie ciosów lub postaci trzeba odświeżyć stronę u obu graczy.
+
 ### Obecny stan
 
 | Co                     | Szczegóły                                                                                                                                                                                                                |
