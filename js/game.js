@@ -7,7 +7,7 @@ vctx.imageSmoothingEnabled = false;
 const GOLD = EN.gold, GREY = col('#8a86a8'), DARK = col('#14122a'), RED = col('#ff5040');
 
 const Game = {
-  mode: 'menu', demo: true, cfg: { dev: [Touch.on ? 'touch' : 'kbA', 'cpu'], ch: ['vaelis', 'morgrath'], need: 2, lvl: [1, 1], names: ['GRACZ 1', 'GRACZ 2'] }, f: [], shots: [], zones: [], tweens: [], time: 0, ts: 1, tsT: 0, stop: 0,
+  mode: 'menu', demo: true, cfg: { dev: [Touch.on ? 'touch' : 'kbA', 'cpu'], ch: ['vaelis', 'morgrath'], need: 2, arena: 0, lvl: [1, 1], names: ['GRACZ 1', 'GRACZ 2'] }, f: [], shots: [], zones: [], tweens: [], time: 0, ts: 1, tsT: 0, stop: 0,
   phase: 'intro', pt: 0, round: 1, clock: 90, cine: null, wait: 0, hook: null, paint: null, ink: null, dim: 0, dimT: 0, bars: 0, barK: 0, hudK: 1, hudT: 1, fl: 0, flc: '#fff', shk: 0, msg: null, sub: '', sel: 0,
 
   // ── pomocnicze ──
@@ -19,7 +19,7 @@ const Game = {
   // ── przebieg meczu ──
   newMatch(demo) {
     JOBS.length = 0; const c = this.cfg, ch = demo ? ROSTER.slice().sort(() => random() - .5).slice(0, 2) : c.ch, dv = demo ? ['cpu', 'cpu'] : c.dev;
-    this.demo = demo; this.f = [new Fighter(0, ch[0], 0, dv[0]), new Fighter(1, ch[1], ch[0] === ch[1] ? 1 : 0, dv[1])]; this.round = 1; this.need = demo ? 1 : c.need; Stage.theme = demo ? irnd(0, 2) : 0; this.startRound(); this.mode = !demo ? 'fight' : this.mode === 'help' || this.mode === 'settings' || this.mode === 'online' ? this.mode : 'menu'; /* nowa walka w tle nie zamyka otwartego okna */ Snd.intensity = demo ? 0 : 1;
+    this.demo = demo; this.f = [new Fighter(0, ch[0], 0, dv[0]), new Fighter(1, ch[1], ch[0] === ch[1] ? 1 : 0, dv[1])]; this.round = 1; this.need = demo ? 1 : c.need; Stage.theme = demo ? irnd(0, 2) : 0; Arena.on = false; if (demo) Stage.arena = Stage.random(); Stage.keep(); this.startRound(); this.mode = !demo ? 'fight' : this.mode === 'help' || this.mode === 'settings' || this.mode === 'online' ? this.mode : 'menu'; /* nowa walka w tle nie zamyka otwartego okna */ Snd.intensity = demo ? 0 : 1;
   },
   startRound() {
     for (const f of this.f) { f.reset(); f.lock = true; f.build(); } Object.assign(this, { beats: 0, shots: [], zones: [], tweens: [], cine: null, hook: null, paint: null, ink: null, phase: 'intro', pt: 0, clock: 90, ts: 1, tsT: 0, stop: 0, dimT: 0, dim: 0, bars: 0, hudT: 1, msg: null, sub: '', phaseBack: null });

@@ -1,6 +1,8 @@
 'use strict';
-// ───────── Arena: warstwy paralaksy rysowane proceduralnie ─────────
-const THEMES = [
+// ───────── Areny: warstwy paralaksy rysowane proceduralnie ─────────
+// Arena to wyłącznie wygląd, nie wpływa na walkę. Każda ma trzy pory dnia (themes), po jednej na rundę,
+// oraz tarczę (zaćmienie, księżyc, słońce) w miejscu ECL, bo tam celuje kamera w finisherze Zaćmienie.
+const CITY = [
   { // zmierzch
     sky: ['#17133a', '#221b4c', '#33264f', '#4d2d50', '#743a4e', '#96494d'], far: '#6b3b52', far2: '#4f3052', mid: '#33264e', near: '#1d1836',
     ring: '#a89ab8', ring2: '#c0625a', disc: '#15112c', cloud: '#c77a63', star: '#a4566a', floor: ['#2b2446', '#241e3d', '#1e1934', '#19152c'], edge: '#6e4c74', pink: '#b0708a', win: '#d98a5a', dim: 0
@@ -17,13 +19,15 @@ const THEMES = [
 const ECL = { x: 192, y: 74, r: 35 };
 const TORCH = [-110, 70, 250, 390, 570, 750];
 
-function buildStage(T) {
-  let seed = 77; const R = (a = 1, b) => { seed = (seed * 16807) % 2147483647; const v = seed / 2147483647; return b === undefined ? v * a : a + v * (b - a); };
+// płótna warstw i losowanie z ziarnem: arena za każdym razem wygląda tak samo
+function stageKit() {
+  const ceil = Math.ceil; let seed = 77; const R = (a = 1, b) => { seed = (seed * 16807) % 2147483647; const v = seed / 2147483647; return b === undefined ? v * a : a + v * (b - a); };
   const mk = p => { const o = ceil(EDGE * p), w = ceil(W + (SW - W) * p) + o, c = mkCanvas(w + o, H), x = c.getContext('2d'); x.translate(o, 0); return { cv: c, x, p, o, w, // rysujemy od -o do w
     r(a, b, w, h, k) { x.fillStyle = k; x.fillRect(floor(a), floor(b), max(1, floor(w)), max(1, floor(h))); } }; };
-  const ceil = Math.ceil;
-
-  // Niebo z ditherowanymi pasmami
+  return { R, mk };
+}
+// Niebo z ditherowanymi pasmami
+function paintSky({ R, mk }, T) {
   const sky = mk(.06), hs = [0, 30, 58, 84, 108, 132];
   T.sky.forEach((c, i) => {
     sky.r(-sky.o, hs[i], sky.w + sky.o, H, c);
@@ -31,6 +35,11 @@ function buildStage(T) {
   });
   for (let i = 0; i < 70; i++) { const y = R(4, 120), x = R(sky.w); sky.r(x, y, R(8, 60), 1, T.sky[clamp(floor(y / 24) + (R() < .5 ? 1 : 0), 0, 5)]); }
   for (let i = 0; i < 26; i++) { const x = R(sky.w), y = R(100); sky.r(x, y, 1, 1, T.star); if (R() < .4) { sky.r(x - 1, y, 3, 1, T.star); sky.r(x, y - 2, 1, 5, T.star); } }
+  return sky;
+}
+
+function buildCity(T) {
+  const kit = stageKit(), { R, mk } = kit, sky = paintSky(kit, T);
 
   // Zaćmienie
   const ec = mk(.1); {
@@ -91,16 +100,29 @@ function buildStage(T) {
   fg.r(-fg.o, 0, 9, H, '#08070f'); fg.r(fg.w - 9, 0, 9, H, '#08070f');
   return { T, layers: [sky, ec, far, mid, fl], fg };
 }
+function tickCity(T, dt) {
+  for (const x of TORCH) if (chance(.5 * dt)) Fx.add({ k: 'fire', back: 1, x: x + rnd(-3, 3), y: (x === 70 || x === 570 || x < 0 || x > SW ? 128 : x === 250 ? 90 : 82) + rnd(-1, 2), vx: rnd(-.15, .15), vy: rnd(-.9, -.4), life: rnd(14, 28), s: rnd(1.5, 3.4), c: EN.fire });
+  if (chance((T.embers ? .5 : .16) * dt)) Fx.add({ k: 'ember', back: chance(.6), x: Cam.ox + rnd(-20, W + 20), y: rnd(120, 215), vx: rnd(-.5, .3), vy: rnd(-.7, -.2), life: rnd(100, 240), c: EN.fire });
+  if (T.rain) for (let i = 0; i < 2; i++) if (chance(.8 * dt)) Fx.add({ k: 'rain', x: Cam.ox + rnd(0, W + 60), y: -10, vx: -2.2, vy: 8, life: 40, gy: rnd(172, 214) });
+  if (T.rain && chance(.0022 * dt)) { Game.flash('#5a78c8', .35); Snd.play('thunder'); const x = Cam.ox + rnd(W); Fx.bolt(x, -5, x + rnd(-40, 40), 145, EN.blue, 12, 1, true); }
+}
+
+// short = podpis pod miniaturą (do 11 znaków); arena bez build jest jeszcze niegotowa i nie da się jej wybrać
+const ARENAS = [
+  { id: 'miasto', name: 'MIASTO ZAĆMIENIA', short: 'MIASTO', themes: CITY, build: buildCity, tick: tickCity },
+  { id: 'wisnie', name: 'ŚWIĄTYNIA WIŚNI', short: 'WIŚNIE' },
+  { id: 'grobowiec', name: 'GROBOWIEC SŁOŃCA', short: 'GROBOWIEC' },
+  { id: 'wulkan', name: 'SERCE WULKANU', short: 'WULKAN' }
+];
 const Stage = {
-  cache: [], theme: 0, drops: [],
-  get() { return this.cache[this.theme] || (this.cache[this.theme] = buildStage(THEMES[this.theme])); },
-  draw(ctx, camx) { for (const l of this.get().layers) ctx.drawImage(l.cv, -floor(camx * l.p) - l.o, 0); },
+  cache: {}, arena: 0, theme: 0,
+  ready(i) { return !!(ARENAS[i] && ARENAS[i].build); },
+  random() { return pick(ARENAS.map((_, i) => i).filter(i => this.ready(i))); },
+  of(a, t) { const k = a * 3 + t; return this.cache[k] || (this.cache[k] = ARENAS[a].build(ARENAS[a].themes[t])); },
+  keep() { for (const k in this.cache) if (floor(k / 3) !== this.arena) delete this.cache[k]; }, // gotowe obrazy innych aren tylko zajmują pamięć
+  paint(ctx, s, camx) { for (const l of s.layers) ctx.drawImage(l.cv, -floor(camx * l.p) - l.o, 0); },
+  get() { return this.of(this.arena, this.theme); },
+  draw(ctx, camx) { this.paint(ctx, this.get(), camx); },
   drawFg(ctx, camx) { const f = this.get().fg; ctx.drawImage(f.cv, -floor(camx * f.p) - f.o, 0); },
-  tick(dt) {
-    const T = THEMES[this.theme];
-    for (const x of TORCH) if (chance(.5 * dt)) Fx.add({ k: 'fire', back: 1, x: x + rnd(-3, 3), y: (x === 70 || x === 570 || x < 0 || x > SW ? 128 : x === 250 ? 90 : 82) + rnd(-1, 2), vx: rnd(-.15, .15), vy: rnd(-.9, -.4), life: rnd(14, 28), s: rnd(1.5, 3.4), c: EN.fire });
-    if (chance((T.embers ? .5 : .16) * dt)) Fx.add({ k: 'ember', back: chance(.6), x: Cam.ox + rnd(-20, W + 20), y: rnd(120, 215), vx: rnd(-.5, .3), vy: rnd(-.7, -.2), life: rnd(100, 240), c: EN.fire });
-    if (T.rain) for (let i = 0; i < 2; i++) if (chance(.8 * dt)) Fx.add({ k: 'rain', x: Cam.ox + rnd(0, W + 60), y: -10, vx: -2.2, vy: 8, life: 40, gy: rnd(172, 214) });
-    if (T.rain && chance(.0022 * dt)) { Game.flash('#5a78c8', .35); Snd.play('thunder'); const x = Cam.ox + rnd(W); Fx.bolt(x, -5, x + rnd(-40, 40), 145, EN.blue, 12, 1, true); }
-  }
+  tick(dt) { const A = ARENAS[this.arena]; A.tick(A.themes[this.theme], dt); }
 };

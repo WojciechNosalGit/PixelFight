@@ -106,15 +106,16 @@ const Net = {
       this.heard = m.q;      c.names[r] = this.clean(m.name, r); if (ROSTER.includes(m.ch) && m.ch !== c.ch[r]) { if (Sel.ready[r]) Sel.unready(r); c.ch[r] = m.ch; Sel.refresh(r); }
       if (!!m.ready !== Sel.ready[r]) { if (m.ready) Sel.accept(r); else Sel.unready(r); Snd.play(m.ready ? 'ok' : 'move'); }
     }
+    if (m.t === 'arena' && Game.mode === 'select' && m.k === this.room && m.q > this.heard) { this.heard = m.q; if (!Arena.on && this.side) Arena.open(); if (Arena.on) { Arena.their = !!m.ok; Arena.go(); } return; }
     if (m.t === 'start' && this.side && m.m > this.m && Array.isArray(m.ch) && m.ch.every(k => ROSTER.includes(k))) this.fight(m);
   },
   begin(name) {
     clearTimeout(this.limit); const c = Game.cfg, me = this.side; this.on = true; this.m = this.room = this.told = this.q = 0; this.heard = 0; this.buf = {}; this.keep = { dev: c.dev, ch: c.ch, names: c.names, need: c.need };
     c.dev = ['net', 'net']; c.dev[me] = Touch.on ? 'touch' : 'kbA'; c.ch = ['vaelis', 'morgrath']; c.names = [name, name]; c.names[me] = this.myName(); Sel.open(); Snd.play('ok'); this.tell();
   },
-  tell() { this.send({ t: 'sel', q: ++this.q, name: Game.cfg.names[this.side], ch: Game.cfg.ch[this.side], ready: Sel.ready[this.side] }); },
-  // obaj gotowi: o starcie decyduje gospodarz
-  both() { if (!this.side) this.launch(); },
+  tell() { if (Arena.on) this.send({ t: 'arena', q: ++this.q, k: this.room, ok: Arena.done }); else this.send({ t: 'sel', q: ++this.q, name: Game.cfg.names[this.side], ch: Game.cfg.ch[this.side], ready: Sel.ready[this.side] }); },
+  // obaj gotowi: gospodarz otwiera wybór areny u obu, każdy wybiera swoją
+  both() { if (!this.side) { Arena.open(); this.tell(); } },
   launch() { // opóźnienie dobrane do połączenia: przycisk musi zdążyć dolecieć, zanim nadejdzie jego klatka
     const d = clamp(Math.ceil((max(...this.pings, 0) / 2 + 6) / 16.7) + 1, 2, 9), c = Game.cfg, s = { t: 'start', m: this.m + 1, seed: irnd(1, 4294967295), d, ch: c.ch, need: c.need }; this.send(s); this.fight(s);
   },

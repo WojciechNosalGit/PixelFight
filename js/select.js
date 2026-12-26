@@ -9,7 +9,7 @@ const Sel = {
   row: [0, 0], ready: [false, false], go: 0, prev: {}, boxes: [], foc: {}, last: {}, want: [0, 0], edit: null, side: 0,
 
   open(src) {
-    const c = Game.cfg, pads = Pads.count(); this.foc = {}; this.last = {}; this.want = [0, 0]; this.edit = null; this.side = 0; if (Touch.on) Touch.wide(); else
+    const c = Game.cfg, pads = Pads.count(); this.foc = {}; this.last = {}; this.want = [0, 0]; this.edit = null; this.side = 0; Arena.on = false; if (Touch.on) Touch.wide(); else
     if (!Net.on && !c.touched && pads === 1 && src) c.dev = [src, 'kbA']; // menu obsłużone padem = pad jest graczem 1
     if (!Touch.on && !Net.on) c.dev.forEach((d, i) => { if (d.startsWith('pad') && !Pads.get(+d[3])) c.dev[i] = c.dev[1 - i] === 'kbA' ? 'cpu' : 'kbA'; }); // klawiatura jest jedna
     this.row = [0, 0]; this.ready = [false, false]; this.go = 0; this.prev = {}; for (let i = 0; i < 2; i++) this.prev['pad' + i] = this.pad(i);
@@ -122,6 +122,7 @@ const Sel = {
     if (I.ok) { if (bot && s !== own && this.row[s] === n - 1) { this.foc[d] = 0; this.row[own] = this.rows(own).length - 1; Snd.play('move'); } else this.confirm(s, d); }
   },
   tick() {
+    if (Arena.on) { this.anim(); return Arena.tick(); }
     if (this.edit) {
       this.anim(); for (let n = 0; n < 2; n++) {
         const now = this.pad(n), was = this.prev['pad' + n] || {}, I = {}, E = this.edit; this.prev['pad' + n] = now; if (!E || E.d !== 'pad' + n) continue;
@@ -132,7 +133,7 @@ const Sel = {
     }
     const K = Keys.hit;
     this.anim();
-    if (this.ready[0] && this.ready[1]) { if (++this.go > 62) { if (!Net.on) Game.newMatch(false); else if (this.go === 63) Net.both(); return; } } if (this.go > 40) return;
+    if (this.ready[0] && this.ready[1]) { if (++this.go > 62) { if (!Net.on) Arena.open(); else if (this.go === 63) Net.both(); return; } } if (this.go > 40) return;
     if (K.has('Escape')) { if (Net.on) this.back(Net.side); else if (this.ready[1]) this.back(1); else if (this.ready[0]) this.back(0); else this.quit(); return; }
     const has = (...k) => k.some(q => K.has(q)); // w menu działają też strzałki i Enter
     this.apply('kbA', { u: has('KeyW', 'ArrowUp'), d: has('KeyS', 'ArrowDown'), l: has('KeyA', 'ArrowLeft'), r: has('KeyD', 'ArrowRight'), ok: has('KeyF', 'Space', 'Enter', 'NumpadEnter'), back: has('KeyG', 'Backspace') }); if (Game.mode !== 'select') return;
@@ -140,12 +141,12 @@ const Sel = {
   },
   anim() {
     for (const i of [0, 1]) if (this.want[i] > 1) this.want[i]--; // 1 = napis zniknął, ale miejsce dalej czeka na pada
-    Game.shots.length = Game.zones.length = 0; Cam.tgt = { x: SW / 2, y: 167, z: 1.5, roll: 0, spd: .2 };
+    Game.shots.length = Game.zones.length = 0; Cam.tgt = { x: SW / 2, y: Arena.on ? 132 : 167, z: Arena.on ? 1 : 1.5, roll: 0, spd: Arena.on ? .1 : .2 };
     for (const f of Game.f) { f.x += (this.home(f) - f.x) * .12; f.power = 0; if (!this.ready[f.side] && f.st === 'move' && (f.showT = (f.showT || 0) + 1) > 260 + f.side * 90) this.show(f); }
   },
 
   draw(L) {
-    const T = Game.time, c = Game.cfg; this.boxes = []; const box = (s, i, x, y, w, h) => this.boxes.push({ s, i, x, y, w, h });
+    if (Arena.on) return Arena.draw(L); const T = Game.time, c = Game.cfg; this.boxes = []; const box = (s, i, x, y, w, h) => this.boxes.push({ s, i, x, y, w, h });
     const tu = Touch.ui, gap = tu ? 32 : 26; text(L, !tu ? 'WYBIERZ WOJOWNIKA' : this.side && !Net.on ? 'WYBIERZ POSTAĆ BOTA' : 'WYBIERZ SWOJĄ POSTAĆ', 192, 5, GOLD.slice(0, 3), 1, .5);
     // portrety wszystkich postaci ze znacznikami graczy
     ROSTER.forEach((k, j) => {
@@ -197,7 +198,7 @@ const Sel = {
       LEVELS.forEach((n, q) => bt(n, 196 + q * 62, 142, 60, 32, c.lvl[1] === q, undefined, () => { if (rd) return; c.lvl[1] = q; Snd.play('move'); })); bt('POSTAĆ BOTA', 196, 179, 184, 35, !!this.side && !rd, CHARS[c.ch[1]].name, side(1));
     }
   },
-  at(e) { const r = screen_.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H; const b = this.boxes.find(b => x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h); return b && { ...b, left: x - b.x < b.w * .62 }; },
-  hover(e) { let b = this.at(e); const E = this.edit; if (b && Net.on && b.s === 1 - Net.side) b = null; if (E && E.pad && b && b.r !== undefined) { E.r = b.r; E.c = b.c; } if (b && b.i !== undefined && !E && !this.ready[b.s]) this.row[b.s] = b.i; },
-  click(e) { const b = this.at(e); if (this.edit) { if (!this.edit.pad || !b) this.save(); else if (b.r !== undefined) { this.edit.r = b.r; this.edit.c = b.c; this.press(); } return; } if (!b || this.go > 40 || (Net.on && b.s === 1 - Net.side)) return; if (b.go) return b.go(); if (this.ready[b.s]) return this.back(b.s); this.row[b.s] = b.i; if (this.rows(b.s)[b.i] === 'go' || this.rows(b.s)[b.i] === 'name') this.confirm(b.s); else this.change(b.s, b.left ? -1 : 1); }
+  at(e, B = this.boxes) { const r = screen_.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H; const b = B.find(b => x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h); return b && { ...b, left: x - b.x < b.w * .62 }; },
+  hover(e) { if (Arena.on) return Arena.hover(e); let b = this.at(e); const E = this.edit; if (b && Net.on && b.s === 1 - Net.side) b = null; if (E && E.pad && b && b.r !== undefined) { E.r = b.r; E.c = b.c; } if (b && b.i !== undefined && !E && !this.ready[b.s]) this.row[b.s] = b.i; },
+  click(e) { if (Arena.on) return Arena.click(e); const b = this.at(e); if (this.edit) { if (!this.edit.pad || !b) this.save(); else if (b.r !== undefined) { this.edit.r = b.r; this.edit.c = b.c; this.press(); } return; } if (!b || this.go > 40 || (Net.on && b.s === 1 - Net.side)) return; if (b.go) return b.go(); if (this.ready[b.s]) return this.back(b.s); this.row[b.s] = b.i; if (this.rows(b.s)[b.i] === 'go' || this.rows(b.s)[b.i] === 'name') this.confirm(b.s); else this.change(b.s, b.left ? -1 : 1); }
 };
