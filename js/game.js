@@ -114,7 +114,9 @@ const Game = {
     }
     v.shoved = !shot; // pocisk nie odpycha strzelającego od ściany
     const front = v.face === -dir || a.x === v.x;
-    if ((v.st === 'block' || v.st === 'guard') && front) {
+    const weak = h.ult && v.guard < 100; // superatak zatrzyma tylko pełna garda
+    if ((v.st === 'block' || v.st === 'guard') && front && weak) Fx.say(v.x, v.gx - 78, 'ZA SŁABA GARDA!', EN.fire);
+    else if ((v.st === 'block' || v.st === 'guard') && front) {
       if (v.st === 'block' && v.blockT < 8 && !h.ult) { // parada
         Fx.star(...pt, GOLD, 34); Fx.ring(...pt, GOLD, 50, 20); Fx.sparks(...pt, GOLD, 26, 6); Fx.say(v.x, v.gx - 78, 'PARADA!'); Snd.play('parry'); this.stop = 9; this.slow(.35, 26); this.flash('#ffe8a0', .35); v.power = min(100, v.power + 15); v.blockT = 0;
         if (!shot) { a.set_('stun'); a.dur = 34; a.vx = -dir * 3; } return 'parry';
@@ -324,7 +326,7 @@ const Game = {
         const bar = (v, cc, yy, h) => { const w = round(bw * v / 100); if (w > 0) L.rect(R ? W - bx - bw : bx + bw - w, yy, w, h, cc); }; // pasek kurczy się ku portretowi przeciwnika
         const danger = f.hp < 25 && floor(T / 8) & 1; bar(f.hpLag, col('#fff2d0'), y, 9); bar(f.hp, danger ? RED : f.S.cloth[2], y, 9); bar(f.hp, danger ? RED : f.S.cloth[1], y, 5); bar(f.hp, f.S.cloth[0], y + 1, 1);
         for (let i = 1; i < 4; i++) L.rect(X(bx + bw * i / 4, 1), y + 7, 1, 2, BLACK);
-        L.rect(X(bx + 62, 70), y + 13, 70, 4, BLACK); const gw = round(68 * f.guard / 100); L.rect(R ? W - bx - 131 : bx + 131 - gw, y + 14, gw, 2, f.guard < 30 ? RED : col('#c8d0e8'));
+        L.rect(X(bx + 62, 70), y + 13, 70, 4, BLACK); const gw = round(68 * f.guard / 100); L.rect(R ? W - bx - 131 : bx + 131 - gw, y + 14, gw, 2, f.guard < 30 ? RED : f.guard >= 100 ? GOLD[1] : col('#8f98b8')); /* złoty = pełna garda, zatrzyma superatak */
         L.disc(X(14, 0), y + 8, 14, BLACK); L.disc(X(14, 0), y + 8, 13, f.S.trim[2]); L.disc(X(14, 0), y + 8, 12, DARK);
         const hm = f.S.map.map; for (let v = 0; v < hm.length; v++) for (let u = 0; u < hm[0].length; u++) { const p = f.S.pal[hm[v][u]]; if (p) L.put(R ? W - 14 - (u - 11) - 1 : 14 + u - 11, y - 2 + v, p); }
         text(L, f.name, X(bx, 0), y + 14, WHITE, 1, R); for (let i = 0; i < this.need; i++) { const gx = X(bx + bw - 8 - i * 9, 7) + 3, gy = y + 22; L.poly([[gx - 4, gy], [gx, gy - 4], [gx + 4, gy], [gx, gy + 4]], BLACK); L.poly([[gx - 3, gy], [gx, gy - 3], [gx + 3, gy], [gx, gy + 3]], i < f.wins ? GOLD[1] : col('#3a3658')); }

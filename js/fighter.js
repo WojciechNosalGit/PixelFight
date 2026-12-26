@@ -295,7 +295,7 @@ class Fighter {
     if (Game.phase === 'finish') { if (!this.doomed) { a.f = (a.f || 0) + 1; if (a.f > 70) { a.f = 0; return Dice.chance(.5) ? { S: 1 } : { H: 1 }; } } return {}; }
     if (!PINNED[this.st]) a.esc = 0; else if (!a.esc && this.power >= BREAK_COST && this.power < 100 && o.combo >= 2 && (this.x < 90 || this.x > SW - 90)) { a.esc = 1; if (Dice.chance([.1, .25, .45][L])) return { B: 1, D: 1 }; } // bot w rogu
     const threat = (o.st === 'attack' && d < 88 && o.t < (o.mv.hits ? o.mv.hits[0].e : 20)) || Game.shots.some(s => s.own !== this && abs(s.x - this.x) < (s.bomb ? Game.bomb.r + 14 : 60) && (s.bomb ? s.land : (s.vx > 0) === (this.x > s.x)));
-    if (threat && !a.seen) { a.seen = 1; if (Dice.chance([.22, .5, .78][L])) { a.held = Dice.chance(.85) ? { B: 1 } : { D: 1, [bk]: 1 }; a.t = Dice.irnd(12, 26); a.w = [9, 4, 1][L]; } } if (!threat) a.seen = 0;
+    if (threat && !a.seen) { a.seen = 1; if (Dice.chance([.22, .5, .78][L])) { a.held = Dice.chance(.85) && !(o.mv && o.mv.ult && this.guard < 100) ? { B: 1 } : { D: 1, [bk]: 1 }; a.t = Dice.irnd(12, 26); a.w = [9, 4, 1][L]; } } if (!threat) a.seen = 0;
     if (a.w > 0) { a.w--; return {}; }
     if (a.q) { if (--a.qt <= 0) { if (a.q.length) { a.cur = a.q.shift(); a.qt = a.cur.n || 7; a.hold = 4; } else a.q = null; } if (a.q) return a.hold-- > 0 ? a.cur : {}; }
     if (--a.t > 0) return a.held;
