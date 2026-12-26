@@ -11,6 +11,7 @@ const ACT = ['l', 'r', 'u', 'd', 'L', 'H', 'S', 'B', 'D', 'U'];
 addEventListener('keydown', e => {
   Snd.init();
   if (Game.mode === 'select' && Sel.edit && !/^F\d+$/.test(e.code) && !e.metaKey) { e.preventDefault(); Sel.typed(e); return; }
+  if (Game.mode === 'online' && Net.typed(e)) { e.preventDefault(); return; }
   if (/^F\d+$/.test(e.code) || e.ctrlKey || e.altKey || e.metaKey) return;
   e.preventDefault();
   if (!e.repeat) { Keys.down.add(e.code); Keys.hit.add(e.code); }

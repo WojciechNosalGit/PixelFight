@@ -10,3 +10,11 @@ Dźwięki z folderu `assets/sounds` pochodzą z paczki **FREE Pixel Combat SFX**
 - Zmiany: dźwięki zostały wybrane, przycięte, przerobione pod kątem gry i dostały nowe nazwy.
 
 Autorzy paczki nie są związani z tą grą i jej nie firmują.
+
+## Biblioteki
+
+Do gry online służy **PeerJS** 1.5.5 (`js/lib/peerjs.min.js`).
+
+- Autorzy: Michelle Bu, Eric Zhang i współtwórcy
+- Źródło: https://peerjs.com
+- Licencja: MIT, pełna treść w `js/lib/peerjs-LICENSE.txt`

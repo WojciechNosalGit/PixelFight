@@ -8,14 +8,15 @@ const Touch = {
   R: 30, DEAD: 8, // promień gałki i martwa strefa w środku
 
   // gracz trzyma telefon w ręku; po naciśnięciu czegokolwiek na padzie steruje pad, po dotknięciu ekranu znów dotyk
-  get ui() { return this.on && Game.cfg.dev[0] === 'touch'; },
+  get me() { return Net.on ? Net.side : 0; }, // online gość gra po prawej
+  get ui() { return this.on && Game.cfg.dev[this.me] === 'touch'; },
   get play() { return this.ui && Game.mode === 'fight' && !this.upright; },
   use(d) {
-    const c = Game.cfg; if (c.dev[0] === d) return false; c.dev[0] = d; c.dev[1] = 'cpu'; this.release();
-    if (!Game.demo && Game.mode !== 'select') Game.f[0].dev = d; if (Game.mode === 'select') { Sel.edit = null; Sel.foc = {}; Sel.row = [0, 0]; for (const n of [0, 1]) Sel.prev['pad' + n] = Sel.pad(n); } return true;
+    const c = Game.cfg, m = this.me; if (c.dev[m] === d) return false; c.dev[m] = d; if (!Net.on) c.dev[1] = 'cpu'; this.release();
+    if (!Game.demo && Game.mode !== 'select') Game.f[m].dev = d; if (Game.mode === 'select') { Sel.edit = null; Sel.foc = {}; Sel.row = [0, 0]; for (const n of [0, 1]) Sel.prev['pad' + n] = Sel.pad(n); } return true;
   },
   tick() { // przed resztą gry w każdej klatce
-    if (!this.on) return; const d = Game.cfg.dev[0]; if (d.startsWith('pad') && !Pads.get(+d[3])) { this.use('touch'); Game.pause(); }
+    if (!this.on) return; const d = Game.cfg.dev[this.me]; if (d.startsWith('pad') && !Pads.get(+d[3])) { this.use('touch'); Game.pause(); }
     for (const n of [0, 1]) { const p = Pads.get(n); if (p && p.buttons.some(b => Pads.on(b)) && !(d.startsWith('pad') && Pads.get(+d[3]))) { this.use('pad' + n); break; } }
     const up = innerHeight > innerWidth; if (up !== this.upright) { this.upright = up; this.release(); if (up) Game.pause(); }
   },
@@ -53,7 +54,7 @@ const Touch = {
 
   // ── rysowanie (tylko gdy coś się zmieniło) ──
   draw() {
-    if (!this.on) return; const show = this.play, f = Game.f[0], fin = Game.phase === 'finish', full = show && f.power >= 100, pow = show && f.power >= 20, s = this.stick;
+    if (!this.on) return; const show = this.play, f = Game.f[this.me], fin = Game.phase === 'finish', full = show && f.power >= 100, pow = show && f.power >= 20, s = this.stick;
     const key = this.upright ? 'obrót' : !show ? '' : [Object.keys(this.down).join(''), full, pow, fin, full && floor(Game.time / 10) & 1, s && [s.x, s.y, s.dx, s.dy].map(floor)].join();
     const op = this.upright ? 1 : show ? round(Game.hudK * 9) / 10 : 0; if (op !== this.op) { this.op = op; this.cv.style.opacity = op; }
     const pe = show || this.upright ? 'auto' : 'none'; if (pe !== this.pe) { this.pe = pe; this.cv.style.pointerEvents = pe; } if (key === this.key) return; this.key = key;
