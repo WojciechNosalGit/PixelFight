@@ -119,7 +119,7 @@ const Game = {
         Fx.star(...pt, GOLD, 34); Fx.ring(...pt, GOLD, 50, 20); Fx.sparks(...pt, GOLD, 26, 6); Fx.say(v.x, v.gx - 78, 'PARADA!'); Snd.play('parry'); this.stop = 9; this.slow(.35, 26); this.flash('#ffe8a0', .35); v.power = min(100, v.power + 15); v.blockT = 0;
         if (!shot) { a.set_('stun'); a.dur = 34; a.vx = -dir * 3; } return 'parry';
       }
-      v.guard -= h.gd || 13; v.set_('guard'); v.dur = h.big ? 19 : 13; v.vx = dir * (h.big ? 4.4 : 2.6); v.hp = max(1, v.hp - (h.el ? 1.6 : 0)); a.power = min(100, a.power + 2); if (!shot) a.landedHit = true;
+      v.guard -= h.gd || 13; v.set_('guard'); v.dur = h.bs || (h.big ? 19 : 13); v.vx = dir * (h.big ? 4.4 : 2.6); v.hp = max(1, v.hp - (h.el ? 1.6 : 0)); a.power = min(100, a.power + 2); if (!shot) a.landedHit = a.blocked = true;
       Fx.sparks(...pt, GOLD, h.big ? 18 : 10, 5, dir > 0 ? PI : 0, 2); Fx.star(...pt, GOLD, 14); Snd.play('block'); this.stop = h.big ? 6 : 4; this.shake(h.big ? 4 : 2);
       if (v.guard <= 0) { v.guard = 0; v.set_('stun'); v.dur = 78; Fx.say(v.x, v.gx - 78, 'GARDA ZŁAMANA!', EN.fire); Snd.play('break'); Fx.boom(...pt, GOLD, .8); this.shake(8); this.slow(.4, 20); this.flash('#ffffff', .4); }
       return 'block';
@@ -268,7 +268,7 @@ const Game = {
     s.imageSmoothingEnabled = true; s.globalCompositeOperation = 'lighter'; s.globalAlpha = this.ink ? .3 : .62; s.drawImage(glow, sx / 4, sy / 4, vw / 4, vh / 4, 0, 0, 1920, 1080); s.restore();
     if (this.fl > .02 && !this.ink) { s.globalAlpha = min(1, this.fl) * (this.mode === 'menu' ? .4 : .85); s.fillStyle = this.flc; s.fillRect(0, 0, 1920, 1080); s.globalAlpha = 1; }
     if (this.barK > .01) { s.fillStyle = '#000'; const h = floor(this.barK * 16) * SCALE; s.fillRect(0, 0, 1920, h); s.fillRect(0, 1080 - h, 1920, h); }
-    if (this.mode === 'menu' || this.mode === 'help' || this.mode === 'settings' || this.mode === 'online' || this.mode === 'pause' || this.mode === 'confirm') { s.fillStyle = this.mode === 'menu' || (this.mode === 'online' && !Touch.on) ? 'rgba(6,5,20,.58)' : 'rgba(6,5,20,.84)'; s.fillRect(0, 0, 1920, 1080); }
+    if (this.mode === 'menu' || this.mode === 'help' || this.mode === 'settings' || this.mode === 'online' || this.mode === 'pause' || this.mode === 'confirm') { s.fillStyle = this.mode === 'menu' || ((this.mode === 'online' || this.mode === 'settings') && !Touch.on) ? 'rgba(6,5,20,.58)' : 'rgba(6,5,20,.84)'; s.fillRect(0, 0, 1920, 1080); }
     hud.clear(); this.drawHud(hud); hud.flush(); s.imageSmoothingEnabled = false; s.drawImage(hud.cv, 0, 0, 1920, 1080); Touch.draw();
   },
   drawWorld(F, B) {
@@ -389,10 +389,10 @@ const Game = {
     if (!Touch.on) if (!Net.asking) text(L, '← → WYBÓR  ENTER / A = OK  ESC / B = WRÓĆ', 192, 205, col('#6f6a90'), 1, .5);
   },
   drawSettings(L) {
-    const it = this.items(), dy = Touch.on ? 32 : 17, h = it.length * dy + 14, y0 = 52; text(L, 'USTAWIENIA', 192, 20, GOLD.slice(0, 4), 3, .5); L.rect(60, y0, 264, h, BLACK); L.rect(61, y0 + 1, 262, h - 2, GOLD[2]); L.rect(62, y0 + 2, 260, h - 4, DARK); this.rows = [];
+    const it = this.items(), dy = Touch.on ? 32 : 17, h = it.length * dy + 14, y0 = 52; text(L, 'USTAWIENIA', 192, 20, GOLD.slice(0, 4), 3, .5); if (Touch.on) { L.rect(60, y0, 264, h, BLACK); L.rect(61, y0 + 1, 262, h - 2, GOLD[2]); L.rect(62, y0 + 2, 260, h - 4, DARK); } /* na komputerze bez okna, widać walkę w tle */ this.rows = [];
     it.forEach((q, i) => {
-      const y = y0 + (Touch.on ? 18 : 11) + i * dy, on = i === this.sel, c = on ? GOLD[1] : GREY, e = Touch.on ? 7 : 0; this.rows.push([y - 5 - e, y + 12 + e]); if (on) L.rect(64, y - 4 - e, 256, 15 + e * 2, col('#2f2960')); if (q.v === undefined) { text(L, q.s, 192, y, c, 1, .5); return; }
-      text(L, q.s, 72, y, c); if (Touch.on) { for (const [s, x] of [['-', 236], ['+', 290]]) Touch.button(L, s, x, y - 9, 26, 25, false); text(L, q.v, 276, y, on ? WHITE : col('#b8b4d0'), 1, .5); if (q.n !== undefined) for (let k = 0; k < 10; k++) L.rect(166 + k * 6, y, 5, 7, k < q.n ? GOLD[2] : col('#35305a')); return; } text(L, '← ' + q.v + ' →', 312, y, on ? WHITE : col('#b8b4d0'), 1, 1); if (q.n !== undefined) for (let k = 0; k < 10; k++) L.rect(190 + k * 6, y, 5, 7, k < q.n ? (on ? GOLD[1] : GOLD[2]) : col('#35305a'));
+      const y = y0 + (Touch.on ? 18 : 11) + i * dy, on = i === this.sel, c = on ? GOLD[1] : Touch.on ? GREY : col('#b8b4d0'), e = Touch.on ? 7 : 0; this.rows.push([y - 5 - e, y + 12 + e]); if (on) L.rect(64, y - 4 - e, 256, 15 + e * 2, col('#2f2960')); if (q.v === undefined) { text(L, q.s, 192, y, c, 1, .5); return; }
+      text(L, q.s, 72, y, c); if (Touch.on) { for (const [s, x] of [['-', 236], ['+', 290]]) Touch.button(L, s, x, y - 9, 26, 25, false); text(L, q.v, 276, y, on ? WHITE : col('#b8b4d0'), 1, .5); if (q.n !== undefined) for (let k = 0; k < 10; k++) L.rect(166 + k * 6, y, 5, 7, k < q.n ? GOLD[2] : col('#35305a')); return; } text(L, '← ' + q.v + ' →', 312, y, on ? WHITE : col('#b8b4d0'), 1, 1); if (q.n !== undefined) L.rect(189, y - 1, 61, 9, BLACK); if (q.n !== undefined) for (let k = 0; k < 10; k++) L.rect(190 + k * 6, y, 5, 7, k < q.n ? (on ? GOLD[1] : GOLD[2]) : col('#35305a'));
     });
     text(L, 'DŹWIĘKI: HELTON YAN, BETO BEZERRA (CC BY 4.0)', 192, Touch.on ? 203 : 188, col('#8a84b0'), 1, .5); // wymaga tego licencja, szczegóły w LICENCJE.md
     if (!Touch.on) text(L, '↑↓ WYBÓR  ←→ ZMIANA  ESC / B = WRÓĆ', 192, 205, col('#6f6a90'), 1, .5);

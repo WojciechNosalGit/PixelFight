@@ -72,7 +72,7 @@ class Fighter {
   }
   start(n) {
     const o = this.opp; if (this.grounded && this.st !== 'script') this.face = o.x >= this.x ? 1 : -1;
-    this.set_('attack'); this.mn = n; this.mv = MOVES[this.char + n] || MOVES[n]; this.from = { ...this.pose }; this.done = []; this.fired = 0; this.pushed = 0; this.landedHit = false; this.hot = !!this.mv.sp;
+    this.set_('attack'); this.mn = n; this.mv = MOVES[this.char + n] || MOVES[n]; this.from = { ...this.pose }; this.done = []; this.fired = 0; this.pushed = 0; this.landedHit = this.blocked = false; this.hot = !!this.mv.sp;
     if (!this.mv.push) this.vx *= .4;
     if (n !== 'land') { const b = this.mv.heavy || this.mv.sp; Snd.play(b ? 'swing2' : 'swing', this.char); if (this.mv.ult) Voice.cry(this, 'ult'); else if (b || chance(.3)) Voice.cry(this, 'atk'); } if (this.mv.sp) { Snd.play(this.snd); this.gc = 0; this.gcT = this.grounded ? 1 : 0; }
   }
@@ -159,8 +159,7 @@ class Fighter {
     if (m.stab && t > m.stab[0] && t < m.stab[1] && chance(.7)) { const p = this.wp(this.J.tip); Fx.add({ k: 'spark', x: p[0], y: p[1] + rnd(-5, 5), vx: -this.face * rnd(3, 8), vy: 0, life: 9, c: this.S.en }); }
     if (m.plunge && t > 9) { if (t < 9 + dt * 1.5) { this.vy = m.dive ? 6.5 : 8; this.vx = this.face * (m.dive ? 5.6 : 1); } this.vy = max(this.vy, m.dive ? 6.5 : 7.5); } else if (m.plunge) { this.vy = min(this.vy, 0) * .8; this.vx *= .85; }
     // łączenie ciosów
-    if (this.landedHit && t > (m.hits ? m.hits[0].s + 2 : 99) && !m.ult) { if (m.chain && this.press.L > 0) { this.take('L'); return this.start(m.chain); } if (!m.sp && (this.press.S > 0 || (!m.heavy && this.press.H > 0 && m !== MOVES.sweep && m !== MOVES.launch) || (this.press.U > 0 && this.power >= 100)) && this.act(true)) return; if (m === MOVES.launch && this.press.u > 0) { this.take('u'); this.vy = -8.8; this.y = -.1; this.vx = this.face * 1.7; this.airDash = 0; this.set_('air'); Snd.play('jump'); return; } }
-    if (m.chain && t > 13 && this.press.L > 0) { this.take('L'); return this.start(m.chain); }
+    if (this.landedHit && t > (m.hits ? m.hits[0].s + 2 : 99) && !m.ult) { if (m.chain && !this.blocked && this.press.L > 0) { this.take('L'); return this.start(m.chain); } /* pudło i blok przerywają serię lekkich */ if (!m.sp && (this.press.S > 0 || (!m.heavy && this.press.H > 0 && m !== MOVES.sweep && m !== MOVES.launch) || (this.press.U > 0 && this.power >= 100)) && this.act(true)) return; if (m === MOVES.launch && this.press.u > 0) { this.take('u'); this.vy = -8.8; this.y = -.1; this.vx = this.face * 1.7; this.airDash = 0; this.set_('air'); Snd.play('jump'); return; } }
     if (t >= m.dur) this.set_(this.grounded ? 'move' : 'air');
   }
   trailTick(tr, t, dt, f) {

@@ -1,6 +1,6 @@
 # Postacie, mechaniki i dźwięki
 
-Zbiorczy opis wszystkich postaci w grze Pixel Fight: kim są, co robią ich ciosy, jakie dźwięki im towarzyszą i gdzie to zmienić w kodzie. Stan na 25.12.2026.
+Zbiorczy opis wszystkich postaci w grze Pixel Fight: kim są, co robią ich ciosy, jakie dźwięki im towarzyszą i gdzie to zmienić w kodzie. Stan na 26.12.2026.
 
 **Spis treści**
 
@@ -96,7 +96,7 @@ Wszystkie postacie mają ten sam zestaw. Różnią się siłą, a Nekros i Ankha
 | -------------------- | ---------------- | -------------- | ----------------- | ----------------------------------------------------------------- |
 | Lekki 1              | lekki            | `L1`         | 6 / 21            | Początek serii                                                   |
 | Lekki 2              | lekki, lekki     | `L2`         | 6 / 21            | Drugi cios serii                                                  |
-| Lekki 3              | lekki ×3        | `L3`         | 9 / 30            | Pchnięcie, odrzuca                                               |
+| Lekki 3              | lekki ×3        | `L3`         | 9 / 40            | Pchnięcie, odrzuca; długi powrót (Nekros: 10 / 42)               |
 | Ciężki             | ciężki         | `H`          | 15 / 40           | Mocny, wolny, odrzuca, mocno osłabia gardę                      |
 | Podcięcie           | dół + ciężki | `sweep`      | 11 / 32           | Przewraca                                                         |
 | Podrzut              | dół + lekki    | `launch`     | 9 / 36            | Wybija w górę; skok po trafieniu pozwala bić dalej w powietrzu |
@@ -107,8 +107,8 @@ Wszystkie postacie mają ten sam zestaw. Różnią się siłą, a Nekros i Ankha
 
 | Cios                 | Vaelis | Nekros | Ankhar | Kage | Morgrath |
 | -------------------- | ------ | ------ | ------ | ---- | -------- |
-| Lekki 1 i 2          | 3,5    | 3,6    | 3,7    | 3,5  | 4,0      |
-| Lekki 3              | 6,1    | 6,3    | 6,4    | 6,1  | 7,0      |
+| Lekki 1 i 2          | 2,1    | 2,2    | 2,2    | 2,1  | 2,4      |
+| Lekki 3              | 4,5    | 4,7    | 4,8    | 4,5  | 5,2      |
 | Ciężki             | 9,6    | 9,9    | 10,1   | 9,5  | 10,9     |
 | Podcięcie           | 6,1    | 6,3    | 6,4    | 6,1  | 7,0      |
 | Podrzut              | 7,0    | 7,2    | 7,4    | 6,9  | 7,9      |
@@ -127,7 +127,8 @@ Wszystkie postacie mają ten sam zestaw. Różnią się siłą, a Nekros i Ankha
 
 ### 3.3. Łączenie ciosów (combo)
 
-- Seria lekkich: lekki 1 → lekki 2 → lekki 3.
+- Seria lekkich: lekki 1 → lekki 2 → lekki 3. Kolejny cios wychodzi tylko po czystym trafieniu: pudło i blok przerywają serię.
+- Po trzecim lekkim trafiony odzyskuje kontrolę ok. 6 klatek przed atakującym, więc samo klepanie lekkiego się nie zapętla. Serię warto skończyć ciężkim ciosem, mocą albo superatakiem.
 - Po trafieniu zwykłym ciosem można go przerwać mocą specjalną albo superatakiem. Lekkie ciosy można też przerwać ciężkim.
 - Mocy specjalnej nie da się przerwać innym ciosem.
 - Każde kolejne trafienie w combo zadaje o 10% mniej niż poprzednie.
@@ -141,7 +142,7 @@ Wszystkie postacie mają ten sam zestaw. Różnią się siłą, a Nekros i Ankha
 | Mechanika                   | Jak działa                                                                                                                                                                                                                                                                                                                                                                                | Dźwięk                                              |
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------- |
 | Blok                        | Działa tylko od przodu. Zwykły cios nie zabiera życia, moc zabiera 1,6, ale nigdy ostatniego punktu                                                                                                                                                                                                                                                                                     | `walka/blok`                                        |
-| Garda                       | Pasek 100 punktów. Zwykły cios zabiera 13, ciężki 34, moce 8–40. Odnawia się, gdy nie blokujesz                                                                                                                                                                                                                                                                                      |                                                       |
+| Garda                       | Pasek 100 punktów. Zwykły cios zabiera 13, ciężki 34, moce 8–40. Odnawia się, gdy nie blokujesz. Po zablokowaniu lekkiego ciosu broniący się może oddać ok. 6 klatek wcześniej niż atakujący                                                                                                                                                                                                                                                                                      |                                                       |
 | Złamana garda              | Przy zerze postać jest ogłuszona na 78 klatek (1,3 s)                                                                                                                                                                                                                                                                                                                                    | `walka/garda-zlamana`                               |
 | Parada                      | Blok wciśnięty najwyżej 8 klatek przed ciosem. Ogłusza atakującego na 34 klatki, odbija pociski, daje 15 mocy                                                                                                                                                                                                                                                                         | `walka/parada`                                      |
 | Starcie ostrzy              | Dwa ciosy bronią trafiają na siebie: obaj odskakują i dostają po 6 mocy                                                                                                                                                                                                                                                                                                                | `walka/starcie-ostrzy`                              |
@@ -688,6 +689,7 @@ Fala po ziemi i szybka scena w ruchu, 31,8 obrażeń.
 | `kb`, `vy` | siła odrzutu w bok i w górę (ujemne `vy` = w górę)            |
 | `kd: 1`      | przewraca                                                            |
 | `gd`         | ile zabiera gardy (bez wpisu 13)                                     |
+| `bs`         | ile klatek stoi po bloku (bez wpisu 13, a przy `big` 19)             |
 | `big: 1`     | ciężkie trafienie: większy efekt i dźwięk `trafienie-ciezkie` |
 | `el: 1`      | cios żywiołem: efekt i dźwięk żywiołu                          |
 | `drain: 1`   | leczy atakującego                                                   |
@@ -888,7 +890,18 @@ Runda finałowa jest szybsza i wyższa. W `TRACKS` zmienia się tempo (`bpm`, `f
 
 Testy z 25.12.2026. Walczyły ze sobą boty tego samego poziomu, każda postać z każdą. Boty nie grają jak ludzie, więc liczby pokazują kierunek, a nie wyrok.
 
-„Przed” to gra sprzed zmian bomby Morgratha i mocy na początku rundy, „po” to gra z tymi dwiema zmianami, a „teraz” to gra także z naprawą nieskończonych serii (12.3).
+„Przed” to gra sprzed zmian bomby Morgratha i mocy na początku rundy, „po” to gra z tymi dwiema zmianami, a „teraz” to gra także ze skróconymi combo (3.3).
+
+Liczby w tym rozdziale są sprzed osłabienia lekkich ciosów (26.12.2026). Osobna próba na ok. 9 tysiącach rund pokazała, że siła postaci prawie się przez nie nie zmieniła.
+
+### Klepanie samego lekkiego ciosu
+
+Ile rund wygrywa gracz, który tylko idzie do przodu i wciska lekki, z botem:
+
+| | Łatwy bot | Średni | Trudny |
+|---|---|---|---|
+| Przed osłabieniem | 99% | 52% | 23% |
+| Teraz | 75% | 4% | 1% |
 
 ### 12.1. Turniej: ile meczów wygrywa każda postać
 
@@ -962,27 +975,6 @@ Testy z 25.12.2026. Walczyły ze sobą boty tego samego poziomu, każda postać 
 | Obrażenia na użycie, średni / trudny bot | 1,9 / 2,0 | 2,5 / 2,6 |
 | Morgrath obrywa w trakcie rzutu, średni / trudny bot | 44% / 46% | 44% / 45% |
 
-### 12.3. Nieskończone serie (naprawione 25.12.2026)
-
-Program wypróbował po kilka–kilkanaście tysięcy losowych serii dla każdej postaci. Znalezione powtórzył potem na rywalu, który próbuje się bronić. **Tych serii już nie da się ciągnąć bez końca.** Tabela pokazuje, jak było i jak jest.
-
-Przed naprawą blok, skok, unik i cios nie przerywały żadnej z nich, jeśli atakujący nie pomylił się w rytmie. Działało tylko wyrwanie się (blok + unik, 40 mocy). Rundę zaczyna się z 30 mocy, więc jeśli nic się nie wydało, po pierwszych 2–3 ciosach już na nie wystarczało.
-
-| Seria | Kto | Gdzie | Obrażenia przed naprawą | Czy człowiek mógł to zrobić | Teraz |
-|---|---|---|---|---|---|
-| Trzy lekkie ciosy, Bicz Pustyni i od nowa | Ankhar | wszędzie | całe życie w ok. 11 s | Tak. Wytrzymywała pomyłki do 4 klatek | 7 ciosów, 23 obrażenia |
-| Lekki cios, ciężki cios, Bicz Pustyni i od nowa | Ankhar | wszędzie | całe życie w ok. 8 s | Tak. Wytrzymywała pomyłki do 4 klatek | 7 ciosów, 31 obrażeń |
-| Skok, unik do przodu w powietrzu, lekki cios i od nowa, co 27 klatek | wszyscy | wszędzie | całe życie w ok. 9 s | Raczej nie. Psuła ją pomyłka o 1 klatkę | 6 ciosów, 24–28 obrażeń |
-| To samo szybciej, co 22 klatki | wszyscy | wszędzie | ok. 55 przez 40 s, potem prawie nic | Bardzo trudno. Wytrzymywała pomyłkę o 1 klatkę, o 2 już zwykle nie | 7 ciosów, 27–31 obrażeń |
-
-**Dlaczego działały:** kolejny cios trafiał dokładnie w chwili, gdy rywal odzyskiwał kontrolę. Rywal nie zdążył nic zrobić, ale licznik ciosów zaczynał od nowa, więc obrażenia przestawały maleć. Wyjątkiem była ostatnia seria: tam licznik rósł, dlatego ciosy szybko słabły.
-
-**Co je naprawiło:** dwie zasady opisane w punkcie 3.3: combo nie zeruje się od razu, a długie coraz krócej ogłusza.
-
-Po naprawie program szukał od nowa (ok. 64 tysiące prób) i nie znalazł żadnej nieskończonej serii. Najmocniejsza znaleziona zabiera 68 ze 100 punktów życia.
-
-Szukanie było losowe, więc mogą istnieć serie, których nie znaleziono.
-
 ---
 
 ## 13. Pomysły na później
@@ -1006,3 +998,139 @@ Każda moc miałaby dwa warianty, a gra losowałaby, który wyjdzie. Proponowane
 | Morgrath | Ognista szarża | **Taran Pożogi:** wolniejszy, ale jeden cios go nie zatrzyma |
 
 Najpierw warto wyrównać siłę postaci (rozdział 12), bo nowe moce utrudnią balans.
+
+### Pięć nowych postaci
+
+Propozycja do dyskusji, nic z tego nie jest jeszcze w kodzie. Imiona, moce i liczby można dowolnie zmieniać.
+
+**Założenia**
+
+1. **Każda postać gra inaczej niż obecna piątka**, a nie tylko ma inny kolor.
+2. **Jedna własna zasada na postać.** To ona odróżnia styl gry, reszta działa jak u innych: pięć mocy, trzy superataki, dwa finishery.
+3. **Każda ma wyraźną słabość**, żeby dało się z nią walczyć.
+
+| | Isvara | Gorvald | Zhaira | Karmilla | Orryn |
+|---|---|---|---|---|---|
+| Przydomek | Królowa Zimy | Kowal Gór | Jadowa Żmija | Krwawa Hrabina | Pan Godzin |
+| Żywioł | lód | kamień i żelazo | jad | krew | czas |
+| Broń | lodowa halabarda | wielki młot | dwa zakrzywione sztylety | rapier | ostrze ze wskazówki zegara |
+| Kolory | biel i błękit | szarość i miedź | jadowita zieleń i czerń | karmin i czerń | mosiądz i turkus |
+| Styl | trzyma na dystans | podchodzi i rzuca | szybko kłuje i odskakuje | ryzykuje własnym życiem | zastawia pułapki w czasie |
+| Własna zasada | Szron | Rzut i pancerz | Trucizna | Płaci życiem | Echo |
+| Siła / szybkość / magia | 3 / 3 / 5 | 5 / 1 / 2 | 1 / 5 / 3 | 4 / 4 / 3 | 2 / 3 / 5 |
+| Słabość | słaba z bliska | wolny, łatwo go trzymać z daleka | słabe pojedyncze ciosy | sama się osłabia | trudny, słaby bez przygotowania |
+| Trudność dla gracza | łatwa | średnia | średnia | trudna | bardzo trudna |
+| Ile pracy w kodzie | mało | dużo | średnio | średnio | dużo |
+
+#### Isvara — Królowa Zimy
+
+**Wygląd:** smukła zbroja z lodu, korona z sopli, peleryna ze szronu, para z ust.
+
+**Własna zasada, Szron:** każda trafiona moc zostawia na rywalu szron. Trzeci zamraża go na ok. pół sekundy. Zamrożenie nie może się powtórzyć w tym samym combo.
+
+| Moc | Nazwa | Co robi |
+|---|---|---|
+| Sam przycisk | Lodowa Włócznia | Szybki, prosty pocisk |
+| Do przodu | Ślizg | Sunie nisko po lodzie, pod wysokimi pociskami, i podcina |
+| W dół | Kolce Zimy | Rząd kolców wyrasta z ziemi, coraz dalej od niej |
+| W powietrzu | Grad | Trzy sople spadają pod kątem |
+| Do tyłu | Lodowa Ściana | Stawia bryłę, która zatrzymuje pociski i pęka po jednym ciosie |
+
+- **Superataki:** Oddech Zimy (szarża z bliska), Lodowy Olbrzym (przyzwany kolos miażdży rywala dłonią), Taniec na Lodzie (jazda figurowa z cięciami z każdej strony).
+- **Finishery:** Lodowa Rzeźba (rywal zamarza i rozpada się od pstryknięcia), Pod Taflą (wpada pod lód, a przerębel zamarza nad nim).
+- **Arena:** Zamarznięta Twierdza z zorzą na niebie.
+
+#### Gorvald — Kowal Gór
+
+**Wygląd:** najszersza postać w grze, zbroja z kamiennych płyt ze świecącymi runami, broda z żelaznych pierścieni.
+
+**Własna zasada, Rzut i pancerz:** jako jedyny ma chwyt, którego nie da się zablokować. Można go uniknąć skokiem albo unikiem. Jego ciężki cios wytrzymuje jedno lekkie trafienie bez przerwania.
+
+| Moc | Nazwa | Co robi |
+|---|---|---|
+| Sam przycisk | Rzut Głazem | Wolny, ciężki pocisk po łuku |
+| Do przodu | Chwyt Kowala | Krótki dobieg i rzut o ziemię, omija blok |
+| W dół | Wstrząs | Młot w ziemię: fala trafia tylko stojących na ziemi |
+| W powietrzu | Spadająca Góra | Spada pionowo jak kamień, mocno osłabia gardę |
+| Do tyłu | Runa Żelaza | Kamienna skóra: przez chwilę dostaje połowę obrażeń, ale nie może biec |
+
+- **Superataki:** Młot Przodków (jeden potężny zamach), Przebudzenie Góry (twarz w skale połyka rywala), Kuźnia (rywal na kowadle, seria uderzeń w rytmie).
+- **Finishery:** Wykuty (przekuwa zbroję rywala w miecz), Zawalony Tunel (strop spada, zostaje tylko wystająca rękawica).
+- **Arena:** Podziemna Kuźnia z rzeką płynnego metalu.
+
+#### Zhaira — Jadowa Żmija
+
+**Wygląd:** lekka zbroja z łusek, kaptur kobry, żółte oczy, wąż owinięty wokół ramienia.
+
+**Własna zasada, Trucizna:** trafiona moc zatruwa rywala. Jad powoli zabiera ok. 4 punkty życia przez 4 sekundy. Nie sumuje się, tylko odnawia, i nigdy nie zabiera ostatniego punktu.
+
+| Moc | Nazwa | Co robi |
+|---|---|---|
+| Sam przycisk | Plucie Jadem | Krótki zasięg, ale szybkie |
+| Do przodu | Atak Żmii | Błyskawiczne podwójne pchnięcie |
+| W dół | Gniazdo | Kałuża jadu na ziemi, zatruwa stojących w niej |
+| W powietrzu | Spadający Kieł | Skos w dół z odbiciem od rywala, można uciec |
+| Do tyłu | Zrzucona Skóra | Odskakuje, a pusta skóra zostaje i zatruwa tego, kto ją uderzy |
+
+- **Superataki:** Sto Ukąszeń (seria z bliska), Matka Węży (olbrzymia kobra połyka rywala), Splot (wciąga rywala w wir łusek i tnie w biegu).
+- **Finishery:** Kamienny Wzrok (rywal zamienia się w posąg i pęka), Jama Węży (dziesiątki oczu zapalają się w ciemności).
+- **Arena:** Świątynia w Dżungli z wielkim posągiem węża.
+- **Uwaga:** Zrzucona Skóra jest podobna do klona Kage. Jeśli to za blisko, zamiast niej może być odskok z chmurą jadu.
+
+#### Karmilla — Krwawa Hrabina
+
+**Wygląd:** zdobiona czarna zbroja, wysoki kołnierz, blada maska, nietoperze zamiast peleryny.
+
+**Własna zasada, Płaci życiem:** gdy brakuje jej mocy, może zapłacić za ruch 6 punktami życia. Trafiając, odzyskuje do połowy tego, co zapłaciła. Nie może się tak zabić.
+
+| Moc | Nazwa | Co robi |
+|---|---|---|
+| Sam przycisk | Krwawe Ostrze | Półksiężyc krwi o średnim zasięgu |
+| Do przodu | Pchnięcie Hrabiny | Najdłuższe pchnięcie w grze, ale tylko na wprost |
+| W dół | Róża | Kolce z krwi wyrastają wokół niej i odpychają |
+| W powietrzu | Stado | Zamienia się w nietoperze i leci na ukos |
+| Do tyłu | Mgła | Znika na chwilę i wraca krok dalej, bez ataku |
+
+- **Superataki:** Ostatni Walc (seria pchnięć), Krwawy Księżyc (z księżyca spada deszcz ostrzy), Polowanie (chmara nietoperzy ciska rywalem po całej arenie).
+- **Finishery:** Pocałunek Nocy (rywal blednie i rozsypuje się w płatki róż), Trumna (wieko zamyka się, a ona siada na nim z kielichem).
+- **Arena:** Sala Balowa z witrażami i świecznikami.
+- **Uwaga:** Nekros też się leczy. Różnica: on okrada rywala, a ona odzyskuje tylko to, co sama zapłaciła.
+
+#### Orryn — Pan Godzin
+
+**Wygląd:** mosiężna zbroja z obracającymi się trybami, tarcza zegara zamiast twarzy.
+
+**Własna zasada, Echo:** jego moc do tyłu zostawia w miejscu cień. Gdy potem użyje innej mocy, cień po 1,5 sekundy powtarza ją ze swojego miejsca. Kto dobrze to ustawi, atakuje z dwóch stron naraz.
+
+| Moc | Nazwa | Co robi |
+|---|---|---|
+| Sam przycisk | Zębatka | Toczy się wolno po ziemi i wraca |
+| Do przodu | Przeskok | Znika i pojawia się bliżej z cięciem |
+| W dół | Zatrzymana Chwila | Krąg, w którym pociski rywala stają w miejscu |
+| W powietrzu | Wahadło | Zamach szerokim łukiem pod sobą |
+| Do tyłu | Echo | Zostawia cień, który powtórzy jego następną moc |
+
+- **Superataki:** Dwunasta (dwanaście cięć, jak bicie zegara), Wielki Zegar (rywal między trybami olbrzymiego mechanizmu), Cofnięty Czas (ta sama seria ciosów w przód i wstecz).
+- **Finishery:** Starość (zbroja rywala rdzewieje i rozsypuje się w pył), Wymazany (czas się cofa, a rywala nigdy tu nie było).
+- **Arena:** Wieża Zegarowa z ruchomym wahadłem w tle.
+
+**Proponowana kolejność**
+
+1. **Isvara:** najmniej nowych zasad, dobra na sprawdzenie całej drogi od pomysłu do gotowej postaci.
+2. **Gorvald:** najbardziej zmienia grę, bo wprowadza rzut. Obecne postacie potrzebują do tego także animacji bycia rzucanym.
+3. **Zhaira**, potem **Karmilla**.
+4. **Orryn:** najtrudniejszy do zrobienia i do wyważenia.
+
+**Co trzeba przygotować wcześniej**
+
+- **Siła postaci:** Nekros jest za silny, a Vaelis i Kage za słabi (rozdział 12). Najlepiej wyrównać ich przed dodaniem nowych.
+- **Ekran wyboru:** dziesięć portretów mieści się w jednym rzędzie, ale pola do klikania są ustawione na sztywno pod pięć i trzeba je poprawić.
+- **Dźwięki:** każda postać potrzebuje co najmniej czterech własnych plików i dźwięków mocy.
+- **Bot:** musi nauczyć się nowych zasad, czyli rzutu, płacenia życiem i Echa.
+
+**Do rozstrzygnięcia**
+
+1. Czy wszystkie pięć pasuje, czy któraś jest do wymiany?
+2. Czy chcemy w grze rzut, którego nie da się zablokować?
+3. Czy trucizna ma działać przez blok?
+4. Czy każda nowa postać ma od razu dostać arenę i muzykę, czy zrobić je później?
