@@ -78,5 +78,5 @@
     for (let i = 0; i < n; i++) { const v = T.storm ? 2.4 + i % 5 * .7 : .5 + i % 3 * .2, w = 26 + i * 37 % 60, X = W + 80 - (t * v + i * 97 + camx * .7) % (W + 180), Y = (T.storm ? 40 : 128) + i * 53 % (T.storm ? 116 : 26) + sin(t * .02 + i) * 3; x.globalAlpha = T.storm ? .16 + i % 4 * .05 : .16; x.fillRect(floor(X), floor(Y), w, 1 + i % 2); x.fillRect(floor(X) + 8, floor(Y) + 2, w * .6, 1); }
     x.globalAlpha = 1;
   }
-  ARENAS.push({ name: 'GROBOWIEC SŁOŃCA', short: 'GROBOWIEC', themes, build, tick, live });
+  ARENAS.push({ name: 'GROBOWIEC SŁOŃCA', short: 'GROBOWIEC', music: 'grobowiec', themes, build, tick, live });
 }

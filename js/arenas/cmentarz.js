@@ -81,5 +81,5 @@
     CAGES.forEach(([X, Y, l], i) => { const sx = X - camx; if (sx < -14 || sx > W + 14) return; const a = sin(t * .018 + i * 2) * 4; x.fillStyle = T.near; for (let v = 0; v < l; v += 2) r(sx + a * v / l, Y + v, 1, 2); const q = floor(sx + a), y = Y + l; r(q - 3, y, 7, 2); r(q - 5, y + 2, 11, 1); for (const u of [-5, -2, 2, 5]) r(q + u, y + 2, 1, 14); r(q - 5, y + 9, 11, 1); r(q - 6, y + 16, 13, 2); x.fillStyle = T.glow; const b = floor(t / 10 + i) & 1; r(q - 1, y + 5 - b, 3, 4); r(q, y + 4 - b, 1, 7); });
     x.fillStyle = T.fog; for (let i = 0; i < 14; i++) { const w = 90 + i * 47 % 110, X = W + 60 - (t * (.14 + i % 4 * .07) + i * 83 + camx * .85) % (W + 280), Y = 128 + i * 29 % 32; x.globalAlpha = T.mist * (.5 + i % 3 * .3); r(X, Y, w, 3); r(X + 14, Y - 2, w - 36, 2); r(X + 24, Y + 3, w - 52, 2); } x.globalAlpha = 1;
   }
-  ARENAS.push({ name: 'CMENTARZ DUSZ', short: 'CMENTARZ', themes, build, tick, live });
+  ARENAS.push({ name: 'CMENTARZ DUSZ', short: 'CMENTARZ', music: 'cmentarz', themes, build, tick, live });
 }

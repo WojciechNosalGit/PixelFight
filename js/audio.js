@@ -63,7 +63,7 @@ const Snd = {
     const c = this.ctx; if (!c || !this.music) { if (c) this.next = c.currentTime + .1; return; }
     if (this.next < c.currentTime - .5) this.next = c.currentTime + .05;
     const tr = this.track(), T = (tr === 'fight' || tr === 'final') && Music.of(Stage.arena), id = T ? tr + Stage.arena : tr; if (id !== this.cur) { this.cur = id; this.step = 0; }
-    if (T || (Game.mode === 'select' && Arena.on)) Music.warm(Stage.arena); // własny utwór areny
+    if (T || (Game.mode === 'select' && Arena.on && Arena.sel !== Arena.any)) Music.warm(Stage.arena); // własny utwór areny
     const fin = tr === 'final', sp = T ? Music.sp(T, fin) : 60 / (tr === 'select' ? 112 : fin ? 160 : 138) / 4;
     while (this.next < c.currentTime + .14) {
       const at = this.next - c.currentTime, s = this.step & 15, bar = (this.step >> 4) & 7, F = m => 440 * pow(2, (m - 69) / 12), M = this.mus; this.step++; this.next += sp;

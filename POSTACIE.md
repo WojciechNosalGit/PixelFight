@@ -868,7 +868,9 @@ Całą muzykę gra kod, bez plików dźwiękowych. Menu, wybór postaci i wspól
 | ---------------- | -------- | ---------------------------------------------------------------- |
 | Świątynia Wiśni  | `wisnie` | Spokojny: koto, bębny taiko, od 9. taktu flet                    |
 | Serce Wulkanu    | `wulkan` | Ciężki: przesterowane riffy, kowadło, od 9. taktu rogi           |
-| Pozostałe        | wspólny  | Mroczna pętla z basem, bębnami i melodią                         |
+| Grobowiec Słońca | `grobowiec` | Orientalny: lutnia, darbuka, od 9. taktu piszczałka           |
+| Cmentarz Dusz    | `cmentarz`  | Szybki gotycki: klawesyn, organy, gitara, od 9. taktu chór    |
+| Miasto Zaćmienia i areny bez własnego utworu | wspólny | Mroczna pętla z basem, bębnami i melodią |
 
 Runda finałowa jest szybsza i wyższa. W `TRACKS` zmienia się tempo (`bpm`, `fin`), głośność (`vol`) i same nuty. Online każdy słyszy muzykę swojej areny.
 
