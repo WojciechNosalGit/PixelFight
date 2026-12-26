@@ -25,20 +25,20 @@ const Arena = {
     for (let n = 0; n < 2 && this.on; n++) { const now = Sel.pad(n), was = Sel.prev['pad' + n] || {}, I = {}; for (const k of ['u', 'd', 'l', 'r', 'ok', 'back']) I[k] = now[k] && !was[k]; Sel.prev['pad' + n] = now; go('pad' + n, I); }
   },
   // miniatura: środek areny w pierwszej porze dnia
-  thumb(i) { const a = mkCanvas(W, H), x = a.getContext('2d'), w = 66, h = 33, b = mkCanvas(w, h), y = b.getContext('2d', { willReadFrequently: true }); Stage.paint(x, Stage.of(i, 0), (SW - W) / 2); y.imageSmoothingQuality = 'high'; y.drawImage(a, 24, 24, 336, 168, 0, 0, w, h); this.thumbs[i] = new Uint32Array(y.getImageData(0, 0, w, h).data.buffer); },
+  thumb(i) { const a = mkCanvas(W, H), x = a.getContext('2d'), w = 56, h = 28, b = mkCanvas(w, h), y = b.getContext('2d', { willReadFrequently: true }); Stage.paint(x, Stage.of(i, 0), (SW - W) / 2); y.imageSmoothingQuality = 'high'; y.drawImage(a, 24, 24, 336, 168, 0, 0, w, h); this.thumbs[i] = new Uint32Array(y.getImageData(0, 0, w, h).data.buffer); },
 
   draw(L) {
-    const T = Game.time, tu = Touch.ui, c = Game.cfg, A = this.sel === this.any ? null : ARENAS[this.sel], two = !Net.on && !c.dev.includes('cpu'), n = this.any + 1, N = 5; this.from = clamp(this.from, max(0, this.sel - N + 1), min(this.sel, max(0, n - N))); this.boxes = [];
+    const T = Game.time, tu = Touch.ui, c = Game.cfg, A = this.sel === this.any ? null : ARENAS[this.sel], two = !Net.on && !c.dev.includes('cpu'), n = this.any + 1, N = 6; this.from = clamp(this.from, max(0, this.sel - N + 1), min(this.sel, max(0, n - N))); this.boxes = [];
     text(L, 'WYBIERZ ARENĘ', 192, 5, GOLD.slice(0, 3), 1, .5); text(L, A ? A.name : 'LOSOWA', 192, 16, [WHITE, GOLD[0], GOLD[1], GOLD[2]], 2, .5);
     const info = this.done ? 'CZEKAM NA RYWALA' + '.'.repeat(1 + floor(T / 25) % 3) : two ? 'WYBIERA ' + c.names[0] : Net.on && this.their ? 'RYWAL JUŻ WYBRAŁ' : ''; if (info) text(L, info, 192, 37, this.done ? GOLD[1] : WHITE, 1, .5);
     if (!tu) text(L, this.done ? 'ESC / B = ZMIEŃ ARENĘ' : '← → WYBÓR  ENTER / A = OK  ESC / B = WRÓĆ', 192, info ? 48 : 37, col('#c4c0dc'), 1, .5);
     L.rect(0, 166, W, 50, BLACK); L.rect(0, 167, W, 1, GOLD[2]); L.rect(0, 168, W, 48, DARK);
-    for (let i = this.from; i < min(n, this.from + N); i++) { // widać pięć kafelków, reszta się przewija
-      const w = 70, h = 46, x = 7 + (i - this.from) * 75, y = 169, on = i === this.sel, ok = this.can(i), q = i === this.any ? null : this.thumbs[i], f = on ? (floor(T / 14) & 1 ? GOLD[0] : GOLD[1]) : col('#3a3560');
-      L.rect(x, y, w, h, BLACK); L.rect(x + 1, y + 1, w - 2, h - 2, f); L.rect(x + 2, y + 2, w - 4, h - 4, on ? col('#5a1c30') : col('#221e40')); this.boxes.push({ i, x, y: y - 4, w: w + 5, h: h + 6 });
-      if (q) for (let v = 0; v < 33; v++) for (let u = 0; u < 66; u++) L.put(x + 2 + u, y + 2 + v, q[v * 66 + u]); else L.rect(x + 2, y + 2, 66, 33, col('#0e0c1e'));
-      if (i === this.any) text(L, '?', x + 36, y + 8, on ? GOLD.slice(0, 3) : GREY, 3, .5); else if (!ok) text(L, 'WKRÓTCE', x + 36, y + 15, col('#6f6a90'), 1, .5);
-      text(L, i === this.any ? 'LOSOWA' : ARENAS[i].short, x + 36, y + 36, on ? GOLD[1] : ok ? WHITE : col('#6f6a90'), 1, .5);
+    for (let i = this.from; i < min(n, this.from + N); i++) { // widać sześć kafelków, reszta się przewija
+      const w = 60, h = 42, x = 7 + (i - this.from) * 62, y = 171, on = i === this.sel, ok = this.can(i), q = i === this.any ? null : this.thumbs[i], f = on ? (floor(T / 14) & 1 ? GOLD[0] : GOLD[1]) : col('#3a3560');
+      L.rect(x, y, w, h, BLACK); L.rect(x + 1, y + 1, w - 2, h - 2, f); L.rect(x + 2, y + 2, w - 4, h - 4, on ? col('#5a1c30') : col('#221e40')); this.boxes.push({ i, x, y: y - 5, w: w + 2, h: h + 8 });
+      if (q) for (let v = 0; v < 28; v++) for (let u = 0; u < 56; u++) L.put(x + 2 + u, y + 2 + v, q[v * 56 + u]); else L.rect(x + 2, y + 2, 56, 28, col('#0e0c1e'));
+      if (i === this.any) text(L, '?', x + 31, y + 6, on ? GOLD.slice(0, 3) : GREY, 3, .5); else if (!ok) text(L, 'WKRÓTCE', x + 31, y + 12, col('#6f6a90'), 1, .5);
+      text(L, i === this.any ? 'LOSOWA' : ARENAS[i].short, x + 31, y + 32, on ? GOLD[1] : ok ? WHITE : col('#6f6a90'), 1, .5);
     }
     if (tu) { const bt = (s, x, w, on, go) => { Touch.button(L, s, x, 4, w, 30, on); this.boxes.push({ x: x - 4, y: 0, w: w + 8, h: 38, go }); }; bt('← WRÓĆ', 4, 76, false, () => this.back()); if (!this.done) bt('WALCZ!', 304, 76, true, () => this.ok()); }
     for (const [s, x, ok, d] of [['←', 6, this.from > 0, -1], ['→', 378, this.from + N < n, 1]]) if (ok) { L.rect(x - 6, 180, 12, 22, BLACK); text(L, s, x, 188, floor(T / 14) & 1 ? GOLD[0] : GOLD[1], 1, .5); this.boxes.unshift({ x: x - 12, y: 160, w: 24, h: 56, go: () => { if (this.done) return; let i = d < 0 ? this.from - 1 : this.from + N; while (i >= 0 && i < n && !this.can(i)) i += d; if (i >= 0 && i < n) this.set(i); } }); }

@@ -807,12 +807,12 @@ Ekran wyboru sam ustawia portrety na środku.
 1. Nowy plik w `js/arenas`, najłatwiej jako kopia istniejącego, z wpisem `ARENAS.push({ … })` na końcu.
 2. Jedna linijka `<script>` w `index.html`, obok pozostałych aren. Kolejność linijek to kolejność na ekranie wyboru.
 
-Miniatura i opcja LOSOWA działają same. Na ekranie widać pięć kafelków, a przy większej liczbie aren lista się przewija.
+Miniatura i opcja LOSOWA działają same. Na ekranie widać sześć kafelków, a przy większej liczbie aren lista się przewija.
 
 | Pole          | Co to jest                                                                                       |
 | ------------- | ------------------------------------------------------------------------------------------------ |
 | `name`        | Pełna nazwa na ekranie wyboru                                                                    |
-| `short`       | Podpis pod miniaturą, do 11 znaków                                                               |
+| `short`       | Podpis pod miniaturą, do 9 znaków                                                               |
 | `themes`      | Trzy zestawy kolorów: runda 1, 2 i 3 (dalej od początku)                                         |
 | `build(T)`    | Rysuje warstwy tła, od nieba do posadzki. Bez tego pola arena ma napis „WKRÓTCE” i nie da się jej wybrać |
 | `tick(T, dt)` | Cząsteczki w powietrzu: płatki, iskry, piasek                                                    |
@@ -857,6 +857,7 @@ Arenę wybiera się po wyborze postaci. Na jednym komputerze wybiera gracz 1, a 
 | Świątynia Wiśni  | `js/arenas/wisnie.js`    | Różowy świt       | Błękitna noc    | Czerwony księżyc  | Płatki, świetliki, kołyszące się lampiony     |
 | Grobowiec Słońca | `js/arenas/grobowiec.js` | Złote popołudnie  | Turkusowa noc   | Burza piaskowa    | Ogień w misach, piasek na wietrze             |
 | Serce Wulkanu    | `js/arenas/wulkan.js`    | Żar               | Popiół i dym    | Erupcja           | Lawospady, iskry, popiół, wybuchy krateru     |
+| Cmentarz Dusz    | `js/arenas/cmentarz.js`  | Północ            | Fioletowa mgła  | Noc dusz          | Dusze, nietoperze, wiszące klatki, mgła       |
 
 ### Obecny stan
 

@@ -1,7 +1,7 @@
 'use strict';
 // ───────── Areny: wspólne narzędzia i rysowanie. Same areny są w js/arenas, każda w swoim pliku ─────────
 // Arena to wyłącznie wygląd, nie wpływa na walkę. Wpis na liście ARENAS:
-//   name    nazwa na ekranie wyboru, short = podpis pod miniaturą (do 11 znaków)
+//   name    nazwa na ekranie wyboru, short = podpis pod miniaturą (do 9 znaków)
 //   themes  trzy pory dnia, po jednej na rundę
 //   build   rysuje warstwy (raz na porę dnia): { layers: od najdalszej do planu walki, fg: pierwszy plan }
 //   tick    cząsteczki w powietrzu; tu tylko zwykła kostka (rnd, chance), nigdy Dice
