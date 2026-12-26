@@ -86,5 +86,5 @@
       for (let v = -12; v < 8; v += 2) r(0, v, 1, 2, T.near); r(-3, 8, 7, 2, T.near); r(-4, 10, 9, 11, '#c8402c'); r(-5, 12, 11, 7, '#c8402c'); r(-2, 11, 5, 9, '#ff9a3c'); r(-1, 13, 3, 5, floor(Game.time / 9 + i * 3) % 7 ? '#ffe28a' : '#ffc45a'); r(-4, 15, 9, 1, '#a02c28'); r(-3, 21, 7, 2, T.near); r(0, 23, 1, 5, '#c8402c');
     });
   }
-  ARENAS.push({ name: 'ŚWIĄTYNIA WIŚNI', short: 'WIŚNIE', themes, build, tick, live });
+  ARENAS.push({ name: 'ŚWIĄTYNIA WIŚNI', short: 'WIŚNIE', music: 'wisnie', themes, build, tick, live });
 }

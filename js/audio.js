@@ -62,10 +62,12 @@ const Snd = {
   seq() {
     const c = this.ctx; if (!c || !this.music) { if (c) this.next = c.currentTime + .1; return; }
     if (this.next < c.currentTime - .5) this.next = c.currentTime + .05;
-    const tr = this.track(); if (tr !== this.cur) { this.cur = tr; this.step = 0; }
-    const fin = tr === 'final', sp = 60 / (tr === 'select' ? 112 : fin ? 160 : 138) / 4;
+    const tr = this.track(), T = (tr === 'fight' || tr === 'final') && Music.of(Stage.arena), id = T ? tr + Stage.arena : tr; if (id !== this.cur) { this.cur = id; this.step = 0; }
+    if (T || (Game.mode === 'select' && Arena.on)) Music.warm(Stage.arena); // własny utwór areny
+    const fin = tr === 'final', sp = T ? Music.sp(T, fin) : 60 / (tr === 'select' ? 112 : fin ? 160 : 138) / 4;
     while (this.next < c.currentTime + .14) {
       const at = this.next - c.currentTime, s = this.step & 15, bar = (this.step >> 4) & 7, F = m => 440 * pow(2, (m - 69) / 12), M = this.mus; this.step++; this.next += sp;
+      if (T) { Music.step(T, this.step - 1, at, fin, M); continue; }
       if (tr === 'select') { this.selectStep(at, s, bar, F, sp); continue; }
       const root = [38, 38, 34, 36, 38, 41, 34, 33][bar] + (fin ? 2 : 0), third = [3, 3, 4, 4, 3, 4, 4, 4][bar], hot = this.intensity > 0;
       if ([0, 3, 6, 8, 11, 14].includes(s) || (fin && !(s & 1))) this.tone(F(root), F(root), .15, 'sawtooth', .5, at, M);

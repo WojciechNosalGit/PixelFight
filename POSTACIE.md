@@ -813,6 +813,7 @@ Miniatura i opcja LOSOWA działają same. Na ekranie widać sześć kafelków, a
 | ------------- | ------------------------------------------------------------------------------------------------ |
 | `name`        | Pełna nazwa na ekranie wyboru                                                                    |
 | `short`       | Podpis pod miniaturą, do 9 znaków                                                               |
+| `music`       | Opcjonalnie: utwór z `TRACKS` w `js/music.js`. Bez tego pola gra wspólna muzyka walki             |
 | `themes`      | Trzy zestawy kolorów: runda 1, 2 i 3 (dalej od początku)                                         |
 | `build(T)`    | Rysuje warstwy tła, od nieba do posadzki. Bez tego pola arena ma napis „WKRÓTCE” i nie da się jej wybrać |
 | `tick(T, dt)` | Cząsteczki w powietrzu: płatki, iskry, piasek                                                    |
@@ -858,6 +859,18 @@ Arenę wybiera się po wyborze postaci. Na jednym komputerze wybiera gracz 1, a 
 | Grobowiec Słońca | `js/arenas/grobowiec.js` | Złote popołudnie  | Turkusowa noc   | Burza piaskowa    | Ogień w misach, piasek na wietrze             |
 | Serce Wulkanu    | `js/arenas/wulkan.js`    | Żar               | Popiół i dym    | Erupcja           | Lawospady, iskry, popiół, wybuchy krateru     |
 | Cmentarz Dusz    | `js/arenas/cmentarz.js`  | Północ            | Fioletowa mgła  | Noc dusz          | Dusze, nietoperze, wiszące klatki, mgła       |
+
+### Muzyka
+
+Całą muzykę gra kod, bez plików dźwiękowych. Menu, wybór postaci i wspólny utwór walki są w `js/audio.js`, a utwory aren i ich instrumenty w `js/music.js`.
+
+| Arena            | Utwór    | Charakter                                                        |
+| ---------------- | -------- | ---------------------------------------------------------------- |
+| Świątynia Wiśni  | `wisnie` | Spokojny: koto, bębny taiko, od 9. taktu flet                    |
+| Serce Wulkanu    | `wulkan` | Ciężki: przesterowane riffy, kowadło, od 9. taktu rogi           |
+| Pozostałe        | wspólny  | Mroczna pętla z basem, bębnami i melodią                         |
+
+Runda finałowa jest szybsza i wyższa. W `TRACKS` zmienia się tempo (`bpm`, `fin`), głośność (`vol`) i same nuty. Online każdy słyszy muzykę swojej areny.
 
 ### Obecny stan
 

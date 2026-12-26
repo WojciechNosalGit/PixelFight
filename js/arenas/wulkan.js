@@ -80,5 +80,5 @@
     const o = floor(camx * .42), t = Game.time, c = T.lava, gap = 139;
     for (const [X, Y, w] of FALLS) { const sx = X - o - (w >> 1); if (sx < -20 || sx > W + 20) continue; x.fillStyle = c[2]; x.fillRect(sx, Y, w, gap - Y); for (let i = 0; i < w; i += 2) { const s = i * 31 % 17, l = 9 + s % 7, v = .5 + s % 3 * .16; for (let k = 0; k < 3; k++) { const y = Y + (t * v + s * 5 + k * 22) % (gap - Y); x.fillStyle = c[k ? 1 : 0]; x.fillRect(sx + i, floor(y), 1 + (s & 1), min(l, floor(gap - y))); } } x.fillStyle = c[0]; x.fillRect(sx - 2, gap - 1 + (floor(t / 8) & 1), w + 4, 2); }
   }
-  ARENAS.push({ name: 'SERCE WULKANU', short: 'WULKAN', themes, build, tick, live });
+  ARENAS.push({ name: 'SERCE WULKANU', short: 'WULKAN', music: 'wulkan', themes, build, tick, live });
 }
