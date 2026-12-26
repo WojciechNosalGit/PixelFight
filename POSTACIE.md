@@ -75,6 +75,8 @@ Pasek magii działa naprawdę: im wyższy, tym szybciej moc ładuje się sama (t
 
 Klawiatura ma jeden układ, więc obsługuje jednego gracza. Drugi gracz potrzebuje pada, inaczej jego miejsce zajmuje bot. W menu działają też strzałki i Enter, a na padzie A zatwierdza i B cofa. LT i RT są wolne.
 
+Wyjście z trwającej walki („Wybór postaci” i „Zakończ mecz” w pauzie) wymaga potwierdzenia: TAK albo NIE. Zaznaczone jest NIE, a Esc lub B wraca do pauzy.
+
 W grze pokazuje to okno „Sterowanie i ciosy” z zakładkami Klawiatura i Pad. Wciśnięte klawisze i przyciski zapalają się tam na rysunku.
 
 ### 3.2. Zwykłe ciosy

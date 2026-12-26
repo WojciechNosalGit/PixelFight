@@ -249,7 +249,7 @@ const Game = {
     s.imageSmoothingEnabled = true; s.globalCompositeOperation = 'lighter'; s.globalAlpha = this.ink ? .3 : .62; s.drawImage(glow, sx / 4, sy / 4, vw / 4, vh / 4, 0, 0, 1920, 1080); s.restore();
     if (this.fl > .02 && !this.ink) { s.globalAlpha = min(1, this.fl) * (this.mode === 'menu' ? .4 : .85); s.fillStyle = this.flc; s.fillRect(0, 0, 1920, 1080); s.globalAlpha = 1; }
     if (this.barK > .01) { s.fillStyle = '#000'; const h = floor(this.barK * 16) * SCALE; s.fillRect(0, 0, 1920, h); s.fillRect(0, 1080 - h, 1920, h); }
-    if (this.mode === 'menu' || this.mode === 'help' || this.mode === 'settings' || this.mode === 'pause') { s.fillStyle = this.mode === 'menu' ? 'rgba(6,5,20,.58)' : 'rgba(6,5,20,.84)'; s.fillRect(0, 0, 1920, 1080); }
+    if (this.mode === 'menu' || this.mode === 'help' || this.mode === 'settings' || this.mode === 'pause' || this.mode === 'confirm') { s.fillStyle = this.mode === 'menu' ? 'rgba(6,5,20,.58)' : 'rgba(6,5,20,.84)'; s.fillRect(0, 0, 1920, 1080); }
     hud.clear(); this.drawHud(hud); if (this.padMsg > 0 && this.mode !== 'help') text(hud, 'PAD ' + (this.padN + 1) + ' PODŁĄCZONY!', 192, 128, LVCOL[0], 1, .5); hud.flush(); s.imageSmoothingEnabled = false; s.drawImage(hud.cv, 0, 0, 1920, 1080);
   },
   drawWorld(F, B) {
@@ -296,7 +296,7 @@ const Game = {
   },
 
   drawHud(L) {
-    const m = this.mode, T = this.time; if (m === 'menu') return this.drawMenu(L); if (m === 'help') return Help.draw(L); if (m === 'settings') return this.drawSettings(L); if (m === 'select') return Sel.draw(L);
+    const m = this.mode, T = this.time; if (m === 'menu') return this.drawMenu(L); if (m === 'help') return Help.draw(L); if (m === 'settings') return this.drawSettings(L); if (m === 'confirm') return this.drawConfirm(L); if (m === 'select') return Sel.draw(L);
     if (this.hudK > .05 && !this.ink) {
       const oy = floor((1 - this.hudK) * -40), low = floor((1 - this.hudK) * 34);
       for (const f of this.f) {
@@ -329,6 +329,9 @@ const Game = {
 
   // ── menu ──
   settings(from) { this.back = from; this.backSel = this.sel; this.mode = 'settings'; this.sel = 0; },
+  // pytanie przed opuszczeniem walki; zaznaczone jest NIE, żeby przypadkowe wciśnięcie niczego nie skasowało
+  ask(info, yes) { this.askInfo = info; this.askYes = yes; this.askSel = this.sel; this.mode = 'confirm'; this.sel = 1; },
+  unask() { this.mode = 'pause'; this.sel = this.askSel; },
   leave() { this.mode = this.back; this.sel = this.backSel; Snd.play('ok', '', 1); },
   sound() { const p = v => v ? v * 10 + '%' : 'WYŁ.'; return [{ s: 'MUZYKA', v: p(Snd.mv), n: Snd.mv, ch: d => Snd.volume('mv', d) }, { s: Voice.on ? 'EFEKTY I GŁOSY' : 'EFEKTY', v: p(Snd.sv), n: Snd.sv, ch: d => Snd.volume('sv', d) }]; },
   items() {
@@ -338,7 +341,8 @@ const Game = {
       { s: 'USTAWIENIA', go: () => this.settings('menu') },
       { s: 'STEROWANIE I CIOSY', go: src => Help.open('menu', src) }, { s: 'PEŁNY EKRAN', go: () => fullscreen() }];
     if (this.mode === 'settings') return [...this.sound(), ...(this.back === 'menu' ? [{ s: 'WYGRANE RUNDY', v: String(c.need), ch: d => { c.need = (c.need - 1 + d + 3) % 3 + 1; Snd.save(); } }] : []), { s: 'WRÓĆ', go: () => this.leave() }];
-    if (this.mode === 'pause') return [{ s: 'WRÓĆ DO WALKI', go: () => this.resume() }, { s: 'STEROWANIE I CIOSY', go: src => Help.open('pause', src) }, { s: 'USTAWIENIA', go: () => this.settings('pause') }, { s: 'PEŁNY EKRAN', go: () => fullscreen() }, { s: 'WYBÓR POSTACI', go: () => Sel.open() }, { s: 'ZAKOŃCZ MECZ', go: () => { this.sel = 0; this.newMatch(true); } }];
+    if (this.mode === 'pause') return [{ s: 'WRÓĆ DO WALKI', go: () => this.resume() }, { s: 'STEROWANIE I CIOSY', go: src => Help.open('pause', src) }, { s: 'USTAWIENIA', go: () => this.settings('pause') }, { s: 'PEŁNY EKRAN', go: () => fullscreen() }, { s: 'WYBÓR POSTACI', go: () => this.ask('WRÓCISZ DO WYBORU POSTACI', () => Sel.open()) }, { s: 'ZAKOŃCZ MECZ', go: () => this.ask('WRÓCISZ DO MENU GŁÓWNEGO', () => { this.sel = 0; this.newMatch(true); }) }];
+    if (this.mode === 'confirm') return [{ s: 'TAK', go: () => this.askYes() }, { s: 'NIE', go: () => this.unask() }];
     if (this.mode === 'over') return this.pt < 50 ? [] : [{ s: 'REWANŻ', go: () => this.newMatch(false) }, { s: 'WYBÓR POSTACI', go: () => Sel.open() }, { s: 'MENU', go: () => { this.sel = 0; this.newMatch(true); } }]; return [];
   },
   drawItems(L, y0, dy = 13) { this.rows = []; this.items().forEach((it, i) => { const y = y0 + i * dy, on = i === this.sel, str = it.v === undefined ? it.s : it.s + '  ← ' + it.v + ' →'; this.rows.push([y - 3, y + dy - 3]); if (on) { const w = textW(str) / 2 + 12 + sin(this.time * .15) * 2; text(L, '>', 192 - w, y, GOLD[2], 1, .5); text(L, '<', 192 + w, y, GOLD[2], 1, .5); } text(L, str, 192, y, on ? [GOLD[0], GOLD[1], GOLD[2]] : GREY, 1, .5); }); },
@@ -354,6 +358,11 @@ const Game = {
     const pc = Pads.count(); text(L, pc ? (pc > 1 ? 'WYKRYTO 2 PADY' : 'PAD WYKRYTY') : 'MASZ PADA? NACIŚNIJ NA NIM DOWOLNY PRZYCISK', 192, 191, pc ? LVCOL[0] : floor(T / 30) & 1 ? GOLD[1] : GOLD[2], 1, .5);
     text(L, '↑↓ WYBÓR  ←→ ZMIANA  ENTER / A = OK', 192, 205, col('#6f6a90'), 1, .5);
   },
+  drawConfirm(L) {
+    L.rect(66, 46, 252, 118, BLACK); L.rect(67, 47, 250, 116, GOLD[2]); L.rect(68, 48, 248, 114, DARK); text(L, 'OPUŚCIĆ WALKĘ?', 192, 60, GOLD.slice(0, 3), 2, .5); text(L, 'WYNIK MECZU PRZEPADNIE', 192, 83, WHITE, 1, .5); text(L, this.askInfo, 192, 95, GREY, 1, .5); this.rows = [];
+    this.items().forEach((it, i) => { const w = 100, h = 36, x = i ? 204 : 80, y = 115, on = i === this.sel; this.rows.push([y, y + h, x, x + w]); L.rect(x, y, w, h, BLACK); L.rect(x + 1, y + 1, w - 2, h - 2, on ? GOLD[2] : col('#3a3560')); L.rect(x + 2, y + 2, w - 4, h - 4, on ? col('#5a1c30') : col('#221e40')); text(L, it.s, x + w / 2, y + 11, on ? GOLD.slice(0, 3) : GREY, 2, .5); }); // duże przyciski obok siebie, żeby dało się trafić palcem
+    text(L, '← → WYBÓR  ENTER / A = OK  ESC / B = WRÓĆ', 192, 205, col('#6f6a90'), 1, .5);
+  },
   drawSettings(L) {
     const it = this.items(), h = it.length * 17 + 14, y0 = 52; text(L, 'USTAWIENIA', 192, 20, GOLD.slice(0, 4), 3, .5); L.rect(60, y0, 264, h, BLACK); L.rect(61, y0 + 1, 262, h - 2, GOLD[2]); L.rect(62, y0 + 2, 260, h - 4, DARK); this.rows = [];
     it.forEach((q, i) => {
@@ -364,8 +373,8 @@ const Game = {
   },
   menuTick(I) {
     const it = this.items(), n = it.length; if (this.mode === 'help') return Help.tick(I); if (!n) return; this.sel = min(this.sel, n - 1);
-    const mute = this.demo; this.demo = false; if (I.u || I.d) { this.sel = (this.sel + (I.d ? 1 : -1) + n) % n; Snd.play('move'); } this.demo = mute;
-    const q = it[this.sel]; if (q.ch && (I.l || I.r || I.ok)) { q.ch(I.l ? -1 : 1); } else if (q.go && I.ok) { q.go(I.src); Snd.play('ok', '', 1); } else if (I.back && this.mode === 'settings') this.leave(); else if (I.back && this.mode === 'pause') this.resume();
+    const mute = this.demo; this.demo = false; if (this.mode === 'confirm' && (I.l || I.r)) I.d = 1; if (I.u || I.d) { this.sel = (this.sel + (I.d ? 1 : -1) + n) % n; Snd.play('move'); } this.demo = mute;
+    const q = it[this.sel]; if (q.ch && (I.l || I.r || I.ok)) { q.ch(I.l ? -1 : 1); } else if (q.go && I.ok) { q.go(I.src); Snd.play('ok', '', 1); } else if (I.back && this.mode === 'settings') this.leave(); else if (I.back && this.mode === 'confirm') { this.unask(); Snd.play('ok', '', 1); } else if (I.back && this.mode === 'pause') this.resume();
   },
   // pierwszy przycisk naciśnięty na nowym padzie
   padJoined(n) { const c = this.cfg; this.padMsg = 200; this.padN = n; Snd.play('ok'); if (this.mode === 'menu' && !c.touched) c.dev = Pads.count() > 1 ? ['pad0', 'pad1'] : ['pad' + n, 'kbA']; },
@@ -382,7 +391,7 @@ const hit = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a
 function fullscreen() { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => { }); }
 
 // Mysz w menu
-const mrow = e => { const r = screen_.getBoundingClientRect(), y = (e.clientY - r.top) / r.height * H; return (Game.rows || []).findIndex(q => y >= q[0] && y < q[1]); };
+const mrow = e => { const r = screen_.getBoundingClientRect(), y = (e.clientY - r.top) / r.height * H, x = (e.clientX - r.left) / r.width * W; return (Game.rows || []).findIndex(q => y >= q[0] && y < q[1] && (q.length < 3 || x >= q[2] && x < q[3])); };
 screen_.addEventListener('mousemove', e => { if (Game.mode === 'select') return Sel.hover(e); if (Game.mode !== 'fight' && Game.mode !== 'help') { const i = mrow(e); if (i >= 0) Game.sel = i; } });
 screen_.addEventListener('click', e => { Snd.init(); if (Game.mode === 'fight') return; if (Game.mode === 'select') return Sel.click(e); const r = screen_.getBoundingClientRect(), left = (e.clientX - r.left) / r.width < .5; if (Game.mode === 'help') return Help.click(e); const i = mrow(e); if (i >= 0) { Game.sel = i; const q = Game.items()[i]; Game.menuTick(q && q.ch && left ? { l: 1 } : { ok: 1 }); } });
 
