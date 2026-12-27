@@ -28,7 +28,7 @@ Zbiorczy opis wszystkich postaci w grze Pixel Fight: kim są, co robią ich cios
 - **Klatka** to 1/60 sekundy, więc 60 klatek = 1 sekunda.
 - **Obrażenia** to punkty życia, które realnie znikają przy pierwszym trafieniu (każdy ma 100). Są zmierzone w grze, czyli uwzględniają już siłę postaci. Wartość wpisana w kodzie (`dmg`) jest inna: `obrażenia = dmg × 0,92 × siła postaci`.
 - **Start** to klatka, od której cios może trafić. **Całość** to czas trwania ruchu.
-- **Dźwięki** to nazwy plików z folderu `assets/sounds`, bez końcówki `.wav`. Znak „+” oznacza, że pliki grają razem. Skąd pochodzi każdy plik, pokazuje `assets/sounds/LISTA.md`. Autor gry stworzył od zera dziesięć dźwięków: `prad`, `piorun`, `fala-blyskawic`, `szarza-blyskawic`, `wznoszacy-grom`, `wybuch-gromu`, `smok-burzy`, `miecz-z-nieba`, `kowadlo` i `dzwon`.
+- **Dźwięki** to nazwy plików z folderu `assets/sounds`, bez końcówki `.wav`. Znak „+” oznacza, że pliki grają razem. Skąd pochodzi każdy plik, pokazuje `assets/sounds/LISTA.md`. Autor gry stworzył od zera dwanaście dźwięków: `prad`, `piorun`, `fala-blyskawic`, `szarza-blyskawic`, `wznoszacy-grom`, `wybuch-gromu`, `smok-burzy`, `miecz-z-nieba`, `zamach-lekki-gorvald`, `zamach-ciezki-gorvald`, `kowadlo` i `dzwon`.
 - **Nazwa w kodzie** pozwala znaleźć dany ruch wyszukiwarką w folderze `js`.
 
 Każda postać ma w kodzie i w plikach dźwiękowych tę samą nazwę co w grze, tylko małymi literami: `vaelis`, `nekros`, `ankhar`, `kage`, `morgrath`, `isvara`, `zhaira`, `gorvald`. Ruchy to nazwa z literą na końcu, np. `vaelisS`, a dźwięki to nazwa po myślniku, np. `krok-vaelis`.
@@ -1028,7 +1028,7 @@ Fala po ziemi i szybka scena w ruchu, 24,2 obrażeń.
 | Kroki | `ruch/krok-gorvald` |
 | Żywioł | `magia/kamien` |
 
-Dźwięki `kowadlo` i `dzwon` stworzył autor gry.
+Dźwięki `zamach-lekki-gorvald`, `zamach-ciezki-gorvald`, `kowadlo` i `dzwon` stworzył autor gry.
 
 ### Moce specjalne
 
@@ -1390,6 +1390,7 @@ Arenę wybiera się po wyborze postaci. Na jednym komputerze wybiera gracz 1, a 
 | Cmentarz Dusz    | `js/arenas/cmentarz.js`  | Północ            | Fioletowa mgła  | Noc dusz          | Dusze, nietoperze, wiszące klatki, mgła       |
 | Zamarznięta Twierdza | `js/arenas/twierdza.js` | Zielona zorza | Zamieć | Szkarłatna zorza | Ruchoma zorza, śnieg, zimny ogień w misach, mgła |
 | Świątynia Węży | `js/arenas/dzungla.js` | Zmierzch w dżungli | Nocna ulewa | Jadowa pełnia | Wodospady, oczy posągu i w gęstwinie, węże na pnączach, świetliki, deszcz |
+| Podziemna Kuźnia | `js/arenas/kuznia.js` | Rozpalony piec | Nocna zmiana, błękitne runy | Wielki wytop | Koła zębate, dwa młoty mechaniczne, lejący się metal, żar pieca, pulsujące runy, światło księżyca z szybu |
 
 ### Muzyka
 
@@ -1403,6 +1404,7 @@ Całą muzykę gra kod, bez plików dźwiękowych. Menu, wybór postaci i wspól
 | Cmentarz Dusz    | `cmentarz`  | Szybki gotycki: klawesyn, organy, gitara, od 9. taktu chór    |
 | Zamarznięta Twierdza | `twierdza` | Mroźny i podniosły: ostre smyczki, szklane dzwonki, janczary, od 9. taktu skrzypce z rogami i chór |
 | Świątynia Węży | `dzungla` | Plemienny i niepokojący: marimba, kongi, grzechotka, od 9. taktu piszczałka zaklinacza węży i chór |
+| Podziemna Kuźnia | `kuznia` | Pieśń pracy: niski męski chór, dwa młoty na kowadle, miech, galop smyczków, od 9. taktu rogi |
 | Miasto Zaćmienia i areny bez własnego utworu | wspólny | Mroczna pętla z basem, bębnami i melodią |
 
 Runda finałowa jest szybsza i wyższa. W `TRACKS` zmienia się tempo (`bpm`, `fin`), głośność (`vol`) i same nuty. Online każdy słyszy muzykę swojej areny.

@@ -48,6 +48,11 @@ const INST = {
     const n = floor(R * (d + .1)), o = new Float32Array(n); let p = 0, q = 0, a = 0, h = 0;
     for (let i = 0; i < n; i++) { const t = i / R, k = 1 + (t < .11 ? -.075 * (1 - t / .11) : 0) + clamp((t - .16) * 3, 0, 1) * .015 * Math.sin(TAU * 6.3 * t); p += f * k / R; q += f * k * 1.006 / R; p -= floor(p); q -= floor(q); const s = (p < .3 ? 1 : -.43) + (q < .22 ? .8 : -.23) + (random() * 2 - 1) * .12; a += (s - a) * .3; h += (a - h) * .035; o[i] = (a - h) * min(1, t / .02) * (.9 + .1 * Math.sin(TAU * 6.3 * t)) * (t > d ? max(0, 1 - (t - d) / .1) : 1); } return o;
   },
+  basy(R, f, d) { // chór niskich męskich głosów na „ooo”, z chropowatym gardłem
+    const n = floor(R * (d + .28)), o = new Float32Array(n), V = [.992, 1, 1.006, 1.012, .5], p = V.map(() => random()), res = [[380, 90, 1], [760, 110, .75], [2300, 260, .12]].map(([q, bw, g]) => { const r = Math.exp(-PI * bw / R); return { a: 2 * r * Math.cos(TAU * q / R), b: r * r, g: g * (1 - r), y: 0, z: 0 }; });
+    for (let i = 0; i < n; i++) { const t = i / R; let s = 0; for (let j = 0; j < 5; j++) { p[j] += f * V[j] * (1 + .007 * Math.sin(TAU * (4.1 + j * .4) * t + j * 2) * min(1, t * 2) - .04 * Math.exp(-t * 22)) / R; p[j] -= floor(p[j]); s += (p[j] * 2 - 1) * (j > 3 ? .5 : 1); } s += (random() * 2 - 1) * .2; let v = 0; for (const q of res) { const y = s * q.g + q.a * q.y - q.b * q.z; q.z = q.y; q.y = y; v += y; } o[i] = v * min(1, t / .07) * (t > d ? max(0, 1 - (t - d) / .28) : 1); } return o;
+  },
+  miech(R, f, d) { const n = floor(R * d), o = new Float32Array(n); let a = 0, b = 0; for (let i = 0; i < n; i++) { const u = i / n, e = Math.sin(PI * pow(u, .7)), c = 1 - Math.exp(-TAU * (260 + 900 * e) / R); a += (random() * 2 - 1 - a) * c; b += (a - b) * .02; o[i] = (a - b) * e * e; } return o; }, // sapnięcie miecha kowalskiego
   marimba(R, f) { return ringing(R, .6, [[f, 1, 8], [f * 2.01, .12, 14], [f * 3.93, .34, 26], [f * 9.3, .1, 60]], .14); },
   conga(R, f) { return drum(R, .32, f, f * 1.3, 45, 12, .32, 2800, 1.2); },
   grzechotka(R, f, d) { const n = floor(R * (d + .05)), o = new Float32Array(n), sh = d < .2; let l = 0, m = 0; for (let i = 0; i < n; i++) { const t = i / R, v = random() * 2 - 1, y = v - l; l = v; m += (y - m) * .6; o[i] = m * (sh ? Math.exp(-t * 34) * min(1, t / .008) : (.35 + .65 * pow(abs(Math.sin(PI * 21 * t)), 3)) * Math.sin(PI * min(1, t / d)) ** 1.5); } return o; }, // ogon grzechotnika; krótka nuta = jedno potrząśnięcie
@@ -69,7 +74,7 @@ function drum(R, d, f0, f1, drop, decay, noise, cut, drive = 1) { const n = floo
 // dzwoniący metal albo drewno: składowe [częstotliwość, siła, szybkość gaśnięcia]
 function ringing(R, d, parts, click) { const n = floor(R * d), o = new Float32Array(n); for (let i = 0; i < n; i++) { const t = i / R; let s = (random() * 2 - 1) * click * Math.exp(-t * 300); for (const [f, v, k] of parts) s += Math.sin(TAU * f * t) * v * Math.exp(-t * k); o[i] = s * min(1, i / 20) * min(1, (n - i) / 200); } return o; }
 
-const FIXED = ['taiko', 'shime', 'stopa', 'werbel', 'kociol', 'klocki', 'kowadlo', 'talerz', 'blacha', 'dum', 'tek', 'janczary', 'conga', 'grzechotka']; // tych finał nie podwyższa
+const FIXED = ['taiko', 'shime', 'stopa', 'werbel', 'kociol', 'klocki', 'kowadlo', 'talerz', 'blacha', 'dum', 'tek', 'janczary', 'conga', 'grzechotka', 'miech']; // tych finał nie podwyższa
 // skale: stopień -> nuta
 const IN = [0, 1, 5, 7, 8], HIJAZ = [0, 1, 4, 5, 7, 8, 10], deg = (b, d, S = IN) => b + S[d % S.length] + 12 * floor(d / S.length);
 const JAD = [0, 1, 3, 5, 6, 7, 10]; // frygijska z obniżoną kwintą
@@ -172,6 +177,25 @@ const TRACKS = {
       if (full && (s === 0 || s === 6 || (b & 1 && s === 12))) for (const n of [r + 12, r + 19]) o.push(['chor', n < 45 ? n + 12 : n, .34, s ? 1.6 : 3, .15]); if (!full && bar > 3 && s === 0) o.push(['dron', 45, .16, 15]);
       if (s === 0 && b === 0) o.push(['blacha', 60, .22, 1]); if (b === 7 && s > 9) o.push(['kociol', [45, 45, 48, 48, 52, 52][s - 10], .45 + (s - 10) * .06, 1]);
       if (full) for (const [q, d, l] of this.MEL[b]) if (q === s) o.push(['pungi', deg(69, d, JAD), .3, l, .4]); return o;
+    }
+  },
+  // Podziemna Kuźnia: pieśń pracy w rytm młotów, niski chór i smyczki, od 9. taktu rogi z melodią
+  kuznia: {
+    bpm: 104, fin: 122, bars: 16, vol: .42,
+    ROOT: [38, 41, 36, 43, 38, 34, 36, 33], THIRD: [3, 4, 4, 3, 3, 4, 4, 4],
+    SONG: [[[0, 50, 6], [6, 53, 2], [8, 57, 7]], [[0, 57, 6], [6, 55, 2], [8, 53, 7]], [[0, 52, 6], [6, 53, 2], [8, 55, 7]], [[0, 50, 4], [4, 52, 4], [8, 50, 7]], [[0, 50, 6], [6, 53, 2], [8, 57, 7]], [[0, 58, 6], [6, 57, 2], [8, 53, 7]], [[0, 55, 4], [4, 53, 4], [8, 52, 7]], [[0, 49, 8], [8, 52, 7]]],
+    MEL: [[[0, 62, 6], [6, 65, 2], [8, 69, 8]], [[0, 72, 6], [6, 69, 2], [8, 65, 8]], [[0, 64, 4], [4, 67, 4], [8, 72, 8]], [[0, 70, 6], [6, 69, 2], [8, 67, 8]], [[0, 69, 4], [4, 74, 8], [12, 72, 4]], [[0, 70, 6], [6, 72, 2], [8, 74, 8]], [[0, 72, 4], [4, 70, 4], [8, 67, 4], [12, 64, 4]], [[0, 69, 8], [8, 61, 4], [12, 64, 4]]],
+    notes(k, fin) {
+      const s = k & 15, bar = k >> 4, b = bar & 7, full = bar > 7, o = [], r = this.ROOT[b], C = [0, 7, 12, 12 + this.THIRD[b]];
+      const g = 'x.xxx.xxx.xxx.xx'[s] === 'x'; if (g) o.push(['smyczki', r + 12 + C[[0, 0, 1, 0, 2, 0, 1, 0, 0, 0, 1, 0, 3, 0, 2, 1][s]], s % 4 ? .34 : .52, 1, .08]); // galop smyczków
+      if (s === 0 || s === 8 || s === 11) o.push(['bas', s === 11 ? r + 7 : r, s ? .46 : .62, s === 8 ? 2.5 : s ? 4 : 7]);
+      for (const [q, n, l] of this.SONG[b]) if (q === s) { o.push(['basy', n, full ? .34 : .58, l, .22]); if (!full) o.push(['basy', n - 12, .3, l]); } // śpiewają kowale
+      if (full) { for (const [q, n, l] of this.MEL[b]) if (q === s) { o.push(['rog', n, .5, l, .28]); if (fin) o.push(['rog', n - 12, .24, l]); } if (s === 0) for (const n of [r + 24, r + 24 + this.THIRD[b], r + 31]) o.push(['chor', n, .11, 14, .2]); }
+      if (s === 4 || s === 12) o.push(['kowadlo', 60, s === 4 ? .34 : .27, 1, .3]); if ((s === 7 && b & 1) || (full && s === 15) || (b === 3 && s === 14)) o.push(['kowadlo', 60, .13, 1, .3]); // dwa młoty na zmianę
+      if (s === 14 && !(b & 1)) o.push(['miech', 60, .4, 5]);
+      if ((full ? [0, 3, 6, 8, 11, 14] : [0, 3, 8, 11]).includes(s)) o.push(['taiko', s === 3 || s === 11 ? 41 : 36, s % 8 ? .55 : .95, 1]); if (s % 8 === 0 && (full || fin)) o.push(['stopa', 36, .7, 1]); if (full && s % 8 === 4) o.push(['werbel', 36, .42, 1, .15]);
+      if (s % 2 === 0 && (full || fin)) o.push(['talerz', 60, s % 4 ? .2 : .12, 1]); if (fin && s & 1) o.push(['shime', 60, .12, 1]);
+      if (s === 0 && b === 0) { o.push(['blacha', 60, .28, 1]); o.push(['dzwon', 50, .3, 1, .3]); } if (b === 7 && s > 9) o.push(['kociol', [50, 50, 47, 45, 43, 38][s - 10], .45 + (s - 10) * .07, 1]); return o;
     }
   }
 };

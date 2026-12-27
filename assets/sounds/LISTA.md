@@ -18,7 +18,7 @@ Każdy plik nazywa się tak jak to, za co odpowiada. Jeden plik = jeden dźwięk
 | `zamach-lekki-ankhar.wav` | Lekki cios Ankhara | WHSH_MOVEMENT-Wind Sweep Swish |
 | `zamach-lekki-isvara.wav` | Lekki cios Isvary | WHSH_MOVEMENT-Wind Shaker |
 | `zamach-lekki-zhaira.wav` | Lekki cios Zhairy, drugie pchnięcie Ataku Żmii | DSGNMisc_PROJECTILE-High Whoosh |
-| `zamach-lekki-gorvald.wav` | Lekki cios Gorvalda | DSGNMisc_MOVEMENT-Noise Sweeper |
+| `zamach-lekki-gorvald.wav` | Lekki cios Gorvalda | stworzony przez autora gry |
 | `zamach-ciezki-vaelis.wav` | Ciężki cios i moce Vaelisa, zamach w finisherze Sąd Burzy | WHSH_MOVEMENT-Windy Swipy |
 | `zamach-ciezki-kage.wav` | Ciężki cios i moce Kage | DSGNMisc_MELEE-Bit Sword |
 | `zamach-ciezki-nekros.wav` | Ciężki cios i moce Nekrosa | WHSH_MOVEMENT-Windy Passby |
@@ -26,7 +26,7 @@ Każdy plik nazywa się tak jak to, za co odpowiada. Jeden plik = jeden dźwięk
 | `zamach-ciezki-ankhar.wav` | Ciężki cios i moce Ankhara | WHSH_MOVEMENT-Sand Swipe |
 | `zamach-ciezki-isvara.wav` | Ciężki cios i moce Isvary | SWSH_MOVEMENT-Sparkle Passby |
 | `zamach-ciezki-zhaira.wav` | Ciężki cios i moce Zhairy | SWSH_MOVEMENT-Reso Swish |
-| `zamach-ciezki-gorvald.wav` | Ciężki cios i moce Gorvalda | WHSH_MOVEMENT-Windy Passby, obniżony |
+| `zamach-ciezki-gorvald.wav` | Ciężki cios i moce Gorvalda | stworzony przez autora gry |
 | `ostrze-vaelis.wav` | Dodatek do trafienia: stal Vaelisa | DSGNMisc_MELEE-Sword Reflect |
 | `ostrze-kage.wav` | Dodatek do trafienia: katana Kage | FGHTImpt_MELEE-Swish Hit |
 | `ostrze-nekros.wav` | Dodatek do trafienia: kosa Nekrosa | FGHTImpt_MELEE-Crunch Kick |
