@@ -11,7 +11,7 @@ const Arena = {
   set(i) { if (!this.can(i) || i === this.sel || this.done) return; this.sel = i; this.show(); Snd.play('move'); },
   move(d) { const n = this.any + 1; let i = this.sel; do i = (i + d + n) % n; while (!this.can(i)); this.set(i); },
   ok() { if (this.done || this.t < 12) return; Game.cfg.arena = this.sel; Stage.arena = this.sel === this.any ? Stage.random() : this.sel; Snd.play('ok'); if (!Net.on) { Sel.draft(); return Game.newMatch(false); } this.done = true; Net.tell(); this.go(); },
-  go() { if (this.done && this.their && !Net.side) Net.launch(); }, // online startuje gospodarz, gdy wybrali obaj
+  go() { if (this.done && this.their && !Net.side) { Sel.draft(); Net.launch(); } }, // online startuje gospodarz, gdy wybrali obaj
   back() { Snd.play('move'); if (this.done) { this.done = false; this.show(); Net.tell(); } else if (Net.on) Net.back2(); else Sel.open(); },
 
   // kto steruje: gracz 1; gdy to bot, to gracz 2; urządzenia bez właściciela też mogą

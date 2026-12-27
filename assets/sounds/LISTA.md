@@ -4,12 +4,12 @@ Każdy plik nazywa się tak jak to, za co odpowiada. Jeden plik = jeden dźwięk
 
 **Jak podmienić dźwięk:** wklej inny plik `.wav` pod tą samą nazwą i odśwież grę (Ctrl+F5). Głośność ustawia się w `js/sounds.js`.
 
-Źródło: paczka „Helton Yan's Pixel Combat". Pliki są przycięte i wyrównane głośnością. Wyjątkiem są pozycje z dopiskiem „CC0”, z innych darmowych źródeł (adresy w `LICENCJE.md`).
+Źródło: paczka „Helton Yan's Pixel Combat". Pliki są przycięte i wyrównane głośnością. Wyjątki to pozycje z dopiskiem „CC0”, z innych darmowych źródeł (adresy w `LICENCJE.md`), oraz „stworzony przez autora gry”, czyli dźwięki zrobione od zera specjalnie do Pixel Fight.
 
 
 ## bron
 
-| Plik | Kiedy słychać | Oryginał w paczce |
+| Plik | Kiedy słychać | Skąd pochodzi |
 |---|---|---|
 | `zamach-lekki-vaelis.wav` | Lekki cios Vaelisa | WHSH_MOVEMENT-Simple Whoosh |
 | `zamach-lekki-kage.wav` | Lekki cios Kage | SWSH_MOVEMENT-Bamboo Whip |
@@ -39,7 +39,7 @@ Każdy plik nazywa się tak jak to, za co odpowiada. Jeden plik = jeden dźwięk
 
 ## walka
 
-| Plik | Kiedy słychać | Oryginał w paczce |
+| Plik | Kiedy słychać | Skąd pochodzi |
 |---|---|---|
 | `trafienie-lekkie.wav` | Każde lekkie trafienie | FGHTImpt_HIT-Strong Smack |
 | `trafienie-ciezkie.wav` | Każde ciężkie trafienie, uderzenie o ścianę | FGHTImpt_HIT-Strong Punch |
@@ -50,7 +50,7 @@ Każdy plik nazywa się tak jak to, za co odpowiada. Jeden plik = jeden dźwięk
 
 ## ruch
 
-| Plik | Kiedy słychać | Oryginał w paczce |
+| Plik | Kiedy słychać | Skąd pochodzi |
 |---|---|---|
 | `skok.wav` | Skok | DSGNMisc_MOVEMENT-Pierce Jump |
 | `ladowanie.wav` | Lądowanie i upadek | FEETMisc_STEP-Hard Step |
@@ -66,10 +66,10 @@ Każdy plik nazywa się tak jak to, za co odpowiada. Jeden plik = jeden dźwięk
 
 ## magia
 
-| Plik | Kiedy słychać | Oryginał w paczce |
+| Plik | Kiedy słychać | Skąd pochodzi |
 |---|---|---|
-| `piorun.wav` | Pioruny Vaelisa i na arenie | własny, zrobiony od zera |
-| `prad.wav` | Moce elektryczne Vaelisa | własny, zrobiony od zera |
+| `piorun.wav` | Vaelis: piorun z nieba, superataki i finishery; także burza na arenie Miasto Zaćmienia | stworzony przez autora gry |
+| `prad.wav` | Vaelis: start każdej mocy, trafienie mocą, wyładowania w scenach | stworzony przez autora gry |
 | `ogien.wav` | Moce ognia Morgratha | DSGNImpt_EXPLOSION-Fire Hit |
 | `dusza.wav` | Moce Nekrosa | MAGSpel_CAST-Hollow Spell |
 | `piasek.wav` | Moce piasku Ankhara | DSGNImpt_EXPLOSION-Sand Impact |
@@ -77,12 +77,12 @@ Każdy plik nazywa się tak jak to, za co odpowiada. Jeden plik = jeden dźwięk
 | `wlocznia-z-piasku.wav` | Włócznie z piasku spadające z góry i w finisherze | MAGSpel_CAST-Pierce |
 | `sarkofag.wav` | Zatrzaśnięcie sarkofagu (finisher Grobowiec) | DSGNImpt_EXPLOSION-Forced Shutdown |
 | `waga-dusz.wav` | Przechylenie wagi (finisher Waga Dusz) | DSGNSynth_BUFF-Execute On Hit |
-| `fala-blyskawic.wav` | Vaelis: wystrzał fali błyskawic | własny, zrobiony od zera |
-| `szarza-blyskawic.wav` | Vaelis: szarża | własny, zrobiony od zera |
+| `fala-blyskawic.wav` | Vaelis: wystrzał fali błyskawic | stworzony przez autora gry |
+| `szarza-blyskawic.wav` | Vaelis: Szarża (moc do przodu), przeloty w superatakach | stworzony przez autora gry |
 | `krag-gromow.wav` | Wyrwanie się każdej postaci | DSGNMisc_HIT-Laser Electric Zap |
-| `wybuch-gromu.wav` | Vaelis: wybuch gromu | własny, zrobiony od zera |
-| `smok-burzy.wav` | Ryk w superataku Smok Burzy | własny, zrobiony od zera |
-| `miecz-z-nieba.wav` | Olbrzymi miecz wbija się w ziemię (finisher Niebiańska Kuźnia) | własny, zrobiony od zera |
+| `wybuch-gromu.wav` | Vaelis: Wybuch gromu (moc w dół), finał scen z piorunami | stworzony przez autora gry |
+| `smok-burzy.wav` | Ryk w superataku Smok Burzy | stworzony przez autora gry |
+| `miecz-z-nieba.wav` | Olbrzymi miecz wbija się w ziemię (finisher Niebiańska Kuźnia) | stworzony przez autora gry |
 | `rzut-kosa.wav` | Nekros: rzut kosą | DSGNMisc_SKILL RELEASE-Flying Blades |
 | `teleport.wav` | Nekros: zniknięcie przy teleporcie | DSGNTonl_SKILL RELEASE-Dark Energy Sphere |
 | `rece-z-ziemi.wav` | Nekros: wezwanie rąk z ziemi | DSGNMisc_PROJECTILE-Hollow Point |
@@ -94,7 +94,7 @@ Każdy plik nazywa się tak jak to, za co odpowiada. Jeden plik = jeden dźwięk
 | `ognista-szarza.wav` | Morgrath: ognista szarża | DSGNMisc_SKILL RELEASE-Flare Gun |
 | `slup-ognia.wav` | Morgrath: każdy słup ognia, także w superataku | DSGNImpt_EXPLOSION-Small Flare |
 | `nurkowanie.wav` | Morgrath: nurkowanie | DSGNImpt_EXPLOSION-Exploding Movement |
-| `wznoszacy-grom.wav` | Vaelis: Wznoszący Grom (moc do tyłu) | własny, zrobiony od zera |
+| `wznoszacy-grom.wav` | Vaelis: Wznoszący Grom (moc do tyłu) | stworzony przez autora gry |
 | `glodna-dusza.wav` | Nekros: wezwanie Głodnej Duszy (moc do tyłu) | MAGSpel_CAST-Noise Summon |
 | `ugryzienie-duszy.wav` | Nekros: Głodna Dusza gryzie rywala | DSGNMisc_HIT-Gore Pierce |
 | `bicz-pustyni.wav` | Ankhar: strzał Bicza Pustyni (moc do tyłu) | DSGNMisc_HIT-Swish Clap |
@@ -123,8 +123,8 @@ Każdy plik nazywa się tak jak to, za co odpowiada. Jeden plik = jeden dźwięk
 | `zawal.wav` | Gorvald: wyrastające skały i zawalony strop w scenach | CC0, lentikula Druid Spell Impacts: Earth Spell Impact 3 |
 | `runa-zelaza.wav` | Gorvald: Runa Żelaza, zapalające się oczy góry | DSGNSynth_BUFF-Bonus Max Shield |
 | `chwyt.wav` | Gorvald: złapanie rywala, żucie i zgniatanie w scenach | DSGNImpt_EXPLOSION-Crunching |
-| `kowadlo.wav` | Młot o kowadło w scenach Gorvalda | własny, zrobiony od zera |
-| `dzwon.wav` | Finisher Dzwon Podziemi | własny, zrobiony od zera |
+| `kowadlo.wav` | Młot o kowadło w scenach Gorvalda | stworzony przez autora gry |
+| `dzwon.wav` | Finisher Dzwon Podziemi | stworzony przez autora gry |
 | `ladowanie-mocy.wav` | Początek superataku i finishera | MAGSpel_CAST-Energy Riser |
 | `wybuch.wav` | Wybuchy, K.O. | DSGNImpt_EXPLOSION-Cruncher |
 | `wybuch-bas.wav` | Niski dół pod każdym wybuchem | DSGNImpt_EXPLOSION-Bass Hit |
@@ -132,7 +132,7 @@ Każdy plik nazywa się tak jak to, za co odpowiada. Jeden plik = jeden dźwięk
 
 ## sygnaly
 
-| Plik | Kiedy słychać | Oryginał w paczce |
+| Plik | Kiedy słychać | Skąd pochodzi |
 |---|---|---|
 | `gong.wav` | Początek rundy, DOBIJ GO!, finisher, koniec czasu | DSGNMisc_SKILL IMPACT-Dramatic Finish |
 | `superatak-gotowy.wav` | Pasek mocy jest pełny | MAGSpel_CAST-Skill Ready |
@@ -144,7 +144,7 @@ Każdy plik nazywa się tak jak to, za co odpowiada. Jeden plik = jeden dźwięk
 
 ## menu
 
-| Plik | Kiedy słychać | Oryginał w paczce |
+| Plik | Kiedy słychać | Skąd pochodzi |
 |---|---|---|
 | `przesuniecie.wav` | Zmiana pozycji w menu | UIMisc_INTERFACE-Zap Select |
 | `zatwierdzenie.wav` | Zatwierdzenie w menu, podłączenie pada | DSGNTonl_USABLE-Scifi Select |

@@ -18,7 +18,7 @@ class Fighter {
     this.mv = null; this.mn = ''; this.inv = 0; this.combo = 0; this.comboT = 0; this.juggle = 0; this.walk = 0; this.flash = 0; this.blockT = 99;
     this.held = {}; this.prev = {}; this.press = {}; this.trail = []; this.vis = true; this.tint = null; this.tintK = 0; this.slice = null; this.airDash = 0; this.grav = 1;
     this.mc = 0; this.mcT = 0; this.gc = 0; this.gcT = 0; this.blade = 0; this.bladeT = 0; this.aura = 0; this.hot = false; this.lock = false; this.doomed = false; this.cried = this.dead = this.freeze = this.fix = this.noSword = false; this.rushT = 0; this.bounced = 0; this.lowT = 0; this.flashC = null; this.sink = false; this.ghost = 0; this.ghosts.length = 0; this.shakeX = 0; this.shoved = this.freezeCape = false; this.brk = 0; this.freeT = 99; this.lowHp = 0;
-    this.frost = this.frostT = this.iced = this.icedOnce = this.pois = this.stone = this.armored = this.hsp = 0; // szron i zamrożenie (Isvara), trucizna (Zhaira), kamienna skóra i pancerz (Gorvald)
+    this.frost = this.frostT = this.iced = this.icedOnce = this.pois = this.stone = this.armored = this.hsp = this.wake = 0; // szron i zamrożenie (Isvara), trucizna (Zhaira), kamienna skóra i pancerz (Gorvald)
     const mk = (n, p) => Array.from({ length: n }, (_, i) => ({ x: this.x - this.face * (6 + i * p), y: GROUND - 38 + i, vx: 0, vy: 0 }));
     this.cape = mk(8, 5.4); this.plume = this.char === 'vaelis' ? mk(7, 4) : null;
   }
@@ -62,7 +62,8 @@ class Fighter {
       if (n >= 0) { this.press = {}; if (Game.pt <= 60) return false; Game.finisher(this, n); return true; } // przyciski z ostatniej serii się nie liczą: wybór dopiero z napisem
     }
     if (this.stone > 0) return false; // kamienna skóra: można chodzić, skakać i blokować, ale nie atakować ani robić uniku
-    if (this.press.U > 0 && g && this.power >= 100) { this.take('U'); this.power = 0; Game.ultStart(this); return true; }
+    if (this.press.U > 0 && g && this.power >= 100 && this.opp.rising) { if (this.press.U <= 1 && !this.ai) { this.take('U'); Fx.say(this.x, this.gx - 78, 'RYWAL LEŻY', EN.gold); Snd.play('deny'); } } // superatak czeka, aż rywal wstanie; moc zostaje
+    else if (this.press.U > 0 && g && this.power >= 100) { this.take('U'); this.power = 0; Game.ultStart(this); return true; }
     if (this.press.S > 0) {
       if (this.power >= 20) { this.take('S'); this.power -= 20; this.start(c + (!g ? 'A' : h.d ? 'D' : fw ? 'F' : bk ? 'B' : 'S')); return true; }
       if (this.press.S === 9 && !this.ai) { this.lowT = 30; Snd.play('deny'); }
@@ -82,6 +83,8 @@ class Fighter {
   get sand() { return this.char === 'ankhar'; }
   get soul() { return this.char === 'nekros'; }
   get snd() { return this.info.snd || { bolt: 'zap', fire: 'fire', soul: 'soul', petal: 'slice', sand: 'sand' }[this.info.el]; }
+  get rising() { return this.st === 'down' || this.st === 'getup' || (this.wake && this.inv > 0); } // leży, wstaje albo tuż po wstaniu jest jeszcze chroniony
+  get charging() { const m = this.mv; return this.st === 'attack' && !!m && !!m.ult && !this.done[0] && this.t < m.hits[0].e; } // superatak w toku: nic go nie przerwie
   get elec() { return this.char === 'vaelis'; }
   dash() {
     const h = this.held, d = h.l ? -1 : h.r ? 1 : this.face; this.set_('dash'); this.dd = d; this.vx = d * 6.6; if (!this.grounded) this.vy = -1; this.inv = max(this.inv, 9);
@@ -91,7 +94,7 @@ class Fighter {
 
   tick(dt) {
     if (this.brk > 0) { this.brk--; if (this.power >= BREAK_COST && (PINNED[this.st] || FREE[this.st] || this.st === 'air' || this.st === 'dash')) this.breakOut(); }
-    this.t += dt; this.inv -= dt; this.flash -= dt; this.ghost -= dt; if (this.lowT > 0) this.lowT--;
+    this.t += dt; this.inv -= dt; if (this.inv <= 0) this.wake = 0; this.flash -= dt; this.ghost -= dt; if (this.lowT > 0) this.lowT--;
     const h = this.held, o = this.opp, g = this.grounded; let tgt = null, sp = .72;
     if (this.frostT > 0 && (this.frostT -= dt) <= 0) this.frost = 0; if (this.iced > 0) { this.iced -= dt; if (this.st !== 'hit') this.iced = 0; else if (this.iced <= 0) Fx.ice(this.x, this.gx - 30, 14); }
     if (this.pois > 0 && Game.phase === 'fight' && !Game.cine) { this.pois -= dt; this.hp = max(min(this.hp, 1), this.hp - dt / 60); if (chance(.12 * dt)) Fx.add({ k: 'bub', x: this.x + rnd(-10, 10), y: this.gx - rnd(20, 56), vy: -.5, life: 30, s: rnd(1.5, 3), c: EN.venom }); }
@@ -128,7 +131,7 @@ class Fighter {
       case 'stun': tgt = POSE.dizzy; this.vx *= pow(.85, dt); if (chance(.12 * dt)) Fx.add({ k: 'star', x: this.x + rnd(-12, 12), y: this.gx - 58 + rnd(-5, 5), c: EN.gold, s: 5, life: 14, a: 0 }); if (this.t > this.dur) { this.guard = 60; this.set_('move'); } break;
       case 'launched': tgt = { ...POSE.air, sp: this.vy > 2 ? -1.35 : -.7 - this.t * .012 }; sp = .7;
         if (abs(this.vx) > 3.4 && (this.x < 30 || this.x > SW - 30)) { this.vx *= -.55; this.vy = -4.5; Game.shake(7); Snd.play('heavy'); Fx.debris(this.x, this.gx - 30, 12); Fx.ring(this.x, this.gx - 30, EN.gold, 30); Fx.dust(this.x, this.gx - 20, 9); } break;
-      case 'down': tgt = POSE.down; sp = .55; this.vx *= pow(.85, dt); if (this.dead) break; if (this.t > 24) { this.set_('getup'); this.inv = 34; } break;
+      case 'down': tgt = POSE.down; sp = .55; this.vx *= pow(.85, dt); if (this.dead) break; if (this.t > 24) { this.set_('getup'); this.inv = 34; this.wake = 1; } break;
       case 'getup': tgt = POSE.kneel; sp = .75; if (this.t > 17) { this.juggle = 0; this.set_('move'); if (this.doomed) this.set_('dizzy'); } break;
       case 'dizzy': { this.vx *= pow(.8, dt); const s = sin(this.t * .06); tgt = P({ ln: .3 + s * .14, hx: -1 + s * 3, hd: .4 - s * .15, ox: 3 + s * 3 }, POSE.dizzy); sp = .85; if (chance(.1 * dt)) this.smolder(1); break; }
       case 'win': tgt = POSE.win; sp = .84; this.vx = 0; break;
@@ -313,7 +316,7 @@ class Fighter {
     a.held = out; a.t = Dice.irnd([14, 8, 4][L], [34, 20, 12][L]);
     const seq = (...q) => { a.q = q; a.qt = 1; a.t = 6; };
     if (o.st === 'down' || o.st === 'getup') { if (d < 60) out[bk] = 1; return out; }
-    if (this.power >= 100 && d < 130 && Dice.chance([.2, .45, .75][L])) { out.U = 1; a.t = 3; return out; }
+    if (this.power >= 100 && d < 130 && !o.rising && Dice.chance([.2, .45, .75][L])) { out.U = 1; a.t = 3; return out; }
     if (o.st === 'launched' && d < 80) { Dice.chance(.5) ? seq({ L: 1 }, { L: 1, n: 8 }, { L: 1 }) : (out.H = 1, a.t = 3); return out; }
     if (this.power >= 20 && Dice.chance([.6, 1, 1.3][L] * this.backIdea(d))) { out[bk] = 1; out.S = 1; a.t = 4; return out; }
     if (this.info.near && Dice.chance([.6, 1, 1.3][L] * this.info.near(this, o, d))) { out[fw] = 1; out.S = 1; a.t = 4; return out; }

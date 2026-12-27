@@ -1,6 +1,6 @@
 # Postacie, mechaniki i dźwięki
 
-Zbiorczy opis wszystkich postaci w grze Pixel Fight: kim są, co robią ich ciosy, jakie dźwięki im towarzyszą i gdzie to zmienić w kodzie. Stan na 26.12.2026.
+Zbiorczy opis wszystkich postaci w grze Pixel Fight: kim są, co robią ich ciosy, jakie dźwięki im towarzyszą i gdzie to zmienić w kodzie. Stan na 27.12.2026.
 
 **Spis treści**
 
@@ -28,7 +28,7 @@ Zbiorczy opis wszystkich postaci w grze Pixel Fight: kim są, co robią ich cios
 - **Klatka** to 1/60 sekundy, więc 60 klatek = 1 sekunda.
 - **Obrażenia** to punkty życia, które realnie znikają przy pierwszym trafieniu (każdy ma 100). Są zmierzone w grze, czyli uwzględniają już siłę postaci. Wartość wpisana w kodzie (`dmg`) jest inna: `obrażenia = dmg × 0,92 × siła postaci`.
 - **Start** to klatka, od której cios może trafić. **Całość** to czas trwania ruchu.
-- **Dźwięki** to nazwy plików z folderu `assets/sounds`, bez końcówki `.wav`. Znak „+” oznacza, że pliki grają razem.
+- **Dźwięki** to nazwy plików z folderu `assets/sounds`, bez końcówki `.wav`. Znak „+” oznacza, że pliki grają razem. Skąd pochodzi każdy plik, pokazuje `assets/sounds/LISTA.md`. Autor gry stworzył od zera dziesięć dźwięków: `prad`, `piorun`, `fala-blyskawic`, `szarza-blyskawic`, `wznoszacy-grom`, `wybuch-gromu`, `smok-burzy`, `miecz-z-nieba`, `kowadlo` i `dzwon`.
 - **Nazwa w kodzie** pozwala znaleźć dany ruch wyszukiwarką w folderze `js`.
 
 Każda postać ma w kodzie i w plikach dźwiękowych tę samą nazwę co w grze, tylko małymi literami: `vaelis`, `nekros`, `ankhar`, `kage`, `morgrath`, `isvara`, `zhaira`, `gorvald`. Ruchy to nazwa z literą na końcu, np. `vaelisS`, a dźwięki to nazwa po myślniku, np. `krok-vaelis`.
@@ -177,7 +177,10 @@ Wszystkie postacie mają ten sam zestaw. Różnią się siłą, a Nekros i Ankha
 - **Superatak 1** to szarża lub cios z bliska i pięć czarnych kadrów z cięciem.
 - **Superatak 2** to fala mocy, która biegnie po ziemi na ok. 300 pikseli. Można ją przeskoczyć. Po trafieniu zaczyna się wielkie przyzwanie na cały ekran, a życie schodzi na jego końcu.
 - **Superatak 3** zaczyna się taką samą falą mocy. Po trafieniu następuje szybka scena w ruchu: seria ciosów z wielu stron, a kamera goni akcję. Życie też schodzi na końcu.
-- Superataku nie da się sparować ani skontrować. Można go zablokować tylko z pełnym paskiem gardy (świeci wtedy na złoto), a garda i tak pęka. Gdy brakuje choćby odrobiny, superatak przechodzi przez blok. Zostaje unik, skok albo odsunięcie się.
+- Superataku nie da się sparować ani skontrować. Można go zablokować tylko z pełnym paskiem gardy (świeci wtedy na złoto), a garda i tak pęka. Gdy brakuje choćby odrobiny, superatak przechodzi przez blok. Zostaje unik, skok, odsunięcie się albo wyrwanie się.
+- Rozpędzonego superataku nic nie przerwie: do chwili uderzenia atakującego nie ruszają ciosy, moce ani pociski. Gdy spotkają się dwa superataki, wygrywa ten, który trafi pierwszy.
+- Superatak nie wystartuje, gdy rywal leży, wstaje albo jest jeszcze chroniony tuż po wstaniu. Pojawia się napis „RYWAL LEŻY”, a moc zostaje.
+- Gdy superatak nie wejdzie, napis mówi dlaczego: „UNIK!”, „PUDŁO!” albo „GARDA ZŁAMANA!”.
 - Dźwięki: `sygnaly/superatak-gotowy` przy pełnym pasku, `sygnaly/brak-mocy` przy próbie bez mocy.
 
 **Przebieg dźwięków superataku 1:**
@@ -245,6 +248,8 @@ W rozpiskach postaci te cztery momenty są pominięte.
 | Broń przy trafieniu    | `bron/ostrze-vaelis`                                       |
 | Kroki                   | `ruch/krok-vaelis`                                         |
 | Żywioł                | `magia/prad`; duże pioruny `magia/piorun`               |
+
+Dźwięki błyskawic Vaelisa (`prad`, `piorun`, `fala-blyskawic`, `szarza-blyskawic`, `wznoszacy-grom`, `wybuch-gromu`, `smok-burzy`) oraz `miecz-z-nieba` stworzył autor gry.
 
 ### Moce specjalne
 
@@ -1023,6 +1028,8 @@ Fala po ziemi i szybka scena w ruchu, 24,2 obrażeń.
 | Kroki | `ruch/krok-gorvald` |
 | Żywioł | `magia/kamien` |
 
+Dźwięki `kowadlo` i `dzwon` stworzył autor gry.
+
 ### Moce specjalne
 
 | Moc | Nazwa w kodzie | Obrażenia | Start / całość | Co robi |
@@ -1322,7 +1329,7 @@ Poza tym plikiem:
 
 Pierwsza piątka jest zrobiona starszym sposobem i rozłożona po plikach z rozdziału 12.
 
-Ekran wyboru sam układa portrety w dwóch rzędach na środku. Nowa postać trafia też od razu do puli losowego bota (`draft(` w `js/select.js`).
+Ekran wyboru sam układa portrety w dwóch rzędach na środku. Nowa postać trafia też od razu do puli losowej postaci, którą może wybrać gracz albo bot (`draft(` w `js/select.js`).
 
 ### Jak dodać nową arenę
 
@@ -1420,21 +1427,22 @@ Liczby w tym rozdziale są sprzed osłabienia lekkich ciosów (26.12.2026). Osob
 
 ### Osiem postaci: stan obecny
 
-Testy z 26.12.2026, już z Gorvaldem. Ile meczów wygrywa każda postać:
+Testy z 27.12.2026, już z Gorvaldem i z superatakiem, którego nie da się przerwać. Ile meczów wygrywa każda postać:
 
 | Postać | Średni bot | Trudny bot |
 |---|---|---|
-| Nekros | 58% | 59% |
-| Gorvald | 53% | 49% |
-| Zhaira | 53% | 53% |
+| Nekros | 57% | 59% |
+| Gorvald | 55% | 51% |
+| Zhaira | 51% | 52% |
 | Morgrath | 52% | 50% |
-| Isvara | 50% | 46% |
-| Ankhar | 48% | 47% |
+| Isvara | 52% | 46% |
+| Ankhar | 47% | 47% |
 | Kage | 47% | 49% |
 | Vaelis | 39% | 47% |
 
-- Ok. 3500 meczów na poziom, ok. 850–900 na postać, margines ok. 3,5 punktu. Żaden mecz się nie zawiesił.
-- Gorvald przeciw samemu Morgrathowi wygrywa 47% meczów na obu poziomach (ponad 1500 meczów na poziom).
+- Ok. 3200 meczów na poziom, ok. 800 na postać, margines ok. 3,5 punktu. Żaden mecz się nie zawiesił.
+- Superataki trafiają częściej: przed zmianą na średnim poziomie wchodziło 73%, teraz 91%. Układ sił prawie się przy tym nie zmienił.
+- Gorvald przeciw samemu Morgrathowi wygrywa 47% meczów na obu poziomach (pomiar sprzed tej zmiany, ponad 1500 meczów na poziom).
 - Nekros nadal jest za silny, a Vaelis najsłabszy.
 - Bot trafia chwytem mniej więcej co piąty raz. Człowiek, który umie do niego podejść, może grać Gorvaldem lepiej. Bot nie wykorzystuje też zamrożenia Isvary.
 

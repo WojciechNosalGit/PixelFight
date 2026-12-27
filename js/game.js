@@ -110,7 +110,9 @@ const Game = {
   strike(a, v, h, pt, dir, shot) {
     if (a.doomed || a.dead || this.phase === 'ko' || this.phase === 'over') return false; // pokonany już nie rani
     if (h.grab) return this.grab(a, v);
-    if (v.inv > 0 || v.st === 'down' || v.st === 'getup' || v.st === 'held' || v.dead || !v.vis || v.lock) return false;
+    if (v.charging && !h.ult) { Fx.star(...pt, v.S.en, 20); Fx.sparks(...pt, v.S.en, 10, 5); return shot ? 'ult' : false; } // rozpędzonego superataku nic nie zatrzyma
+    if (h.ult && v.inv > 0 && v.vis && !v.dead) Fx.say(v.x, v.gx - 78, 'UNIK!', v.S.en);
+    if (v.inv > 0 || (v.st === 'down' && !h.ult) /* leżącego superatak trafia tylko wtedy, gdy upadł już po jego starcie */ || v.st === 'getup' || v.st === 'held' || v.dead || !v.vis || v.lock) return false;
     const ct = v.mv && v.mv.counter; if (ct && v.t >= ct[0] && v.t < ct[1] && !h.ult) { // kontra: zniknięcie i cięcie zza pleców
       this.counter(a, v, pt); return 'parry';
     }
@@ -176,6 +178,7 @@ const Game = {
   melee(f) {
     const m = f.mv, o = f.opp; if (!m || !m.hits || f.st !== 'attack' || !f.vis || !o.vis) return;
     m.hits.forEach((h, i) => {
+      if (h.ult && !f.done[i] && f.t >= h.e && this.phase === 'fight') { f.done[i] = 1; Fx.say(f.x, f.gx - 78, 'PUDŁO!', EN.gold); }
       if (f.done[i] || f.t < h.s || f.t >= h.e) return; const r = f.box(h), b = o.hurt(); if (!hit(r, b) || (h.grab && !this.canGrab(o))) return;
       // starcie ostrzy
       const m2 = o.mv, h2 = m2 && m2.hits && m2.hits[0]; if (o.st === 'attack' && h2 && !o.done[0] && !h.ult && !h2.ult && !h.grab && !h2.grab && o.t > h2.s - 4 && o.t < h2.e && o.face !== f.face && hit(o.box(h2), f.hurt())) return this.clash(f, o, i);
