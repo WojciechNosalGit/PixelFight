@@ -27,7 +27,7 @@ function bits(v, kick = 1) {
 function bitsTick(B, dt = Game.ts) { for (const b of B) { if ((b.wait -= dt) > 0) continue; b.vy += .24 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.a += b.va * dt; if (b.y > GROUND + 3 - b.r && b.vy > 0) { if (b.vy > 1.2) { Fx.dust(b.x, GROUND, 3); if (!b.hit) { b.hit = 1; Snd.play(b.i ? 'land' : 'block'); } } b.y = GROUND + 3 - b.r; b.vy *= -.32; b.vx *= .6; b.va *= .45; } } }
 function bitsDraw(L, B, map) { for (const b of B) { const c = cos(b.a), s = sin(b.a), w = abs(s) > .05 ? 2 : 1; for (const [x, y, p] of b.p) L.rect(b.x + x * c - y * s, b.y + x * s + y * c, w, 1, map ? map(p) : dark(p, .7)); } }
 // krótka nuta pozytywki lub skrzypiec, tylko w scenkach
-const note = (m, vol = .12, dur = .5, type = 'triangle', at = 0) => { if (Snd.ctx) { const f = 440 * pow(2, (m - 69) / 12); Snd.tone(f, f, dur, type, vol, at); } };
+const note = (m, vol = .12, dur = .5, type = 'triangle', at = 0) => { if (Snd.ctx && Snd.on && !Game.demo) { const f = 440 * pow(2, (m - 69) / 12); Snd.tone(f, f, dur, type, vol, at); } };
 
 Object.assign(Big, {
   // wielki miecz: (x, y) = sztych, a = kierunek ostrza, k = ile już wykute (0..1), hot = jak rozżarzony

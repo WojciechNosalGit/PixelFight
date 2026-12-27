@@ -41,7 +41,7 @@ Każda postać ma w kodzie i w plikach dźwiękowych tę samą nazwę co w grze,
 | ---------------------------------------------------- | -------------------------- | ------------------------ | ----------------------- | ------------------------------- | --------------------- |---|---|---|
 | Żywioł                                             | błyskawice                | dusze                    | piasek                  | płatki wiśni                  | ogień                | lód | jad | kamień i żelazo |
 | Broń                                                | miecz                      | kosa                     | włócznia              | katana                          | ognisty miecz         | lodowa halabarda | dwa sztylety | wielki młot |
-| Mnożnik siły (`pw`)                              | 0,95                       | 0,98                     | 1,00                    | 0,94                            | 1,08                  | 1,04 | 0,94 | 1,17 |
+| Mnożnik siły (`pw`)                              | 0,95                       | 0,98                     | 1,00                    | 0,94                            | 1,08                  | 1,04 | 0,94 | 1,10 |
 | Mnożnik chodu (`spd`)                             | 1,12                       | 1,04                     | 1,02                    | 1,16                            | 0,98                  | 1,03 | 1,18 | 0,90 |
 | Paski na ekranie wyboru (siła / szybkość / magia) | 3 / 5 / 5                  | 3 / 4 / 5                | 4 / 3 / 3               | 2 / 5 / 4                       | 4 / 3 / 4             | 3 / 3 / 5 | 1 / 5 / 3 | 5 / 1 / 2 |
 | Samoczynne ładowanie mocy (z paska magii)           | ×1,08                     | ×1,08                   | ×0,93                  | ×1,00                          | ×1,00                | ×1,08 | ×0,93 | ×0,87 |
@@ -116,13 +116,13 @@ Wszystkie postacie mają ten sam zestaw. Różnią się siłą, a Nekros i Ankha
 
 | Cios                 | Vaelis | Nekros | Ankhar | Kage | Morgrath | Isvara | Zhaira | Gorvald |
 | -------------------- | ------ | ------ | ------ | ---- | -------- |---|---|---|
-| Lekki 1 i 2          | 2,1    | 2,2    | 2,2    | 2,1  | 2,4      | 2,3 | 2,1 | 2,6 |
-| Lekki 3              | 4,5    | 4,7    | 4,8    | 4,5  | 5,2      | 5,0 | 4,5 | 5,6 |
-| Ciężki             | 9,6    | 9,9    | 10,1   | 9,5  | 10,9     | 10,5 | 9,5 | 11,8 |
-| Podcięcie           | 6,1    | 6,3    | 6,4    | 6,1  | 7,0      | 6,7 | 6,1 | 7,5 |
-| Podrzut              | 7,0    | 7,2    | 7,4    | 6,9  | 7,9      | 7,7 | 6,9 | 8,6 |
-| Lekki z powietrza    | 5,2    | 5,4    | 5,5    | 5,2  | 6,0      | 5,7 | 5,2 | 6,5 |
-| Ciężki z powietrza | 8,7    | 9,0    | 9,2    | 8,6  | 9,9      | 9,6 | 8,6 | 10,8 |
+| Lekki 1 i 2          | 2,1    | 2,2    | 2,2    | 2,1  | 2,4      | 2,3 | 2,1 | 2,4 |
+| Lekki 3              | 4,5    | 4,7    | 4,8    | 4,5  | 5,2      | 5,0 | 4,5 | 5,3 |
+| Ciężki             | 9,6    | 9,9    | 10,1   | 9,5  | 10,9     | 10,5 | 9,5 | 11,1 |
+| Podcięcie           | 6,1    | 6,3    | 6,4    | 6,1  | 7,0      | 6,7 | 6,1 | 7,1 |
+| Podrzut              | 7,0    | 7,2    | 7,4    | 6,9  | 7,9      | 7,7 | 6,9 | 8,1 |
+| Lekki z powietrza    | 5,2    | 5,4    | 5,5    | 5,2  | 6,0      | 5,7 | 5,2 | 6,1 |
+| Ciężki z powietrza | 8,7    | 9,0    | 9,2    | 8,6  | 9,9      | 9,6 | 8,6 | 10,1 |
 
 **Dźwięki zwykłych ciosów.** W miejsce `…` wchodzi nazwa postaci, np. `zamach-lekki-kage`.
 
@@ -1034,10 +1034,10 @@ Dźwięki `kowadlo` i `dzwon` stworzył autor gry.
 
 | Moc | Nazwa w kodzie | Obrażenia | Start / całość | Co robi |
 |---|---|---|---|---|
-| Rzut Głazem (sam przycisk) | `gorvaldS`, `SHOT.boulder` | 11,8 | 21 / 46 | Wyrywa głaz z ziemi i rzuca nim po łuku. Wolny, ale przewraca |
-| Chwyt Kowala (do przodu) | `gorvaldF`, rzut `gorvaldT` | 12,9 | 16 / 50 | Krótki dobieg i rzut o ziemię. Łapie z ok. 70 pikseli i omija blok |
-| Wstrząs (w dół) | `gorvaldD`, `ZONE.slab` | 10,8 | 19 / 54 | Młot w ziemię: skały wyrastają kolejno przed nim i trochę za nim. Trafia tylko nisko, więc można przeskoczyć |
-| Spadająca Góra (w powietrzu) | `gorvaldA` | 12,9 | 11 / do ziemi | Spada pionowo. Zablokowana zabiera połowę gardy |
+| Rzut Głazem (sam przycisk) | `gorvaldS`, `SHOT.boulder` | 11,1 | 21 / 46 | Wyrywa głaz z ziemi i rzuca nim po łuku. Wolny, ale przewraca |
+| Chwyt Kowala (do przodu) | `gorvaldF`, rzut `gorvaldT` | 12,1 | 16 / 50 | Krótki dobieg i rzut o ziemię. Łapie z ok. 70 pikseli i omija blok |
+| Wstrząs (w dół) | `gorvaldD`, `ZONE.slab` | 10,1 | 19 / 54 | Młot w ziemię: skały wyrastają kolejno przed nim i trochę za nim. Trafia tylko nisko, więc można przeskoczyć |
+| Spadająca Góra (w powietrzu) | `gorvaldA` | 12,1 | 11 / do ziemi | Spada pionowo. Zablokowana zabiera połowę gardy |
 | Runa Żelaza (do tyłu) | `gorvaldB`, `STONE_TIME` | – | 11 / 28 | Kamienna skóra na 100 klatek (1,7 s): połowa obrażeń, a lekkie ciosy i pociski go nie zatrzymują. Może chodzić, skakać i blokować, ale nie atakuje i nie robi uniku. Ciężki cios z bliska ją rozbija |
 
 | Moc | Na starcie | W trakcie | Przy trafieniu |
@@ -1050,11 +1050,11 @@ Dźwięki `kowadlo` i `dzwon` stworzył autor gry.
 
 ### Superatak 1: Młot Przodków (`gorvaldU`)
 
-Jeden potężny zamach z bliska, 32,3 obrażeń, najwięcej w grze. Na końcu z ziemi wyrasta rząd skał. Dźwięki według punktu 3.5, żywioł `magia/kamien`, przy uderzeniu także `wstrzas` + `kowadlo`.
+Jeden potężny zamach z bliska, 30,4 obrażeń (więcej zadaje tylko Morgrath). Na końcu z ziemi wyrasta rząd skał. Dźwięki według punktu 3.5, żywioł `magia/kamien`, przy uderzeniu także `wstrzas` + `kowadlo`.
 
 ### Superatak 2: Przebudzenie Góry (`gorvaldV`, scena `+gorvald`)
 
-Fala po ziemi i przyzwanie, 32,3 obrażeń.
+Fala po ziemi i przyzwanie, 30,4 obrażeń.
 
 | Co się dzieje | Dźwięki |
 |---|---|
@@ -1066,7 +1066,7 @@ Fala po ziemi i przyzwanie, 32,3 obrażeń.
 
 ### Superatak 3: Kuźnia (`gorvaldW`, scena `+gorvald3`)
 
-Fala po ziemi i szybka scena w ruchu, 32,3 obrażeń.
+Fala po ziemi i szybka scena w ruchu, 30,4 obrażeń.
 
 | Co się dzieje | Dźwięki |
 |---|---|
@@ -1432,7 +1432,7 @@ Testy z 27.12.2026, już z Gorvaldem i z superatakiem, którego nie da się prze
 | Postać | Średni bot | Trudny bot |
 |---|---|---|
 | Nekros | 57% | 59% |
-| Gorvald | 55% | 51% |
+| Gorvald | 52% | 47% |
 | Zhaira | 51% | 52% |
 | Morgrath | 52% | 50% |
 | Isvara | 52% | 46% |
@@ -1442,7 +1442,8 @@ Testy z 27.12.2026, już z Gorvaldem i z superatakiem, którego nie da się prze
 
 - Ok. 3200 meczów na poziom, ok. 800 na postać, margines ok. 3,5 punktu. Żaden mecz się nie zawiesił.
 - Superataki trafiają częściej: przed zmianą na średnim poziomie wchodziło 73%, teraz 91%. Układ sił prawie się przy tym nie zmienił.
-- Gorvald przeciw samemu Morgrathowi wygrywa 47% meczów na obu poziomach (pomiar sprzed tej zmiany, ponad 1500 meczów na poziom).
+- Wynik Gorvalda zmierzono osobno po obniżeniu jego mnożnika siły z 1,17 na 1,10 (ok. 2800 meczów na poziom, margines ok. 2 punktów). Wcześniej miał 55% i 51%. Wyniki pozostałych postaci są sprzed tej zmiany.
+- Gorvald przeciw samemu Morgrathowi wygrywa ok. 45% meczów na obu poziomach (ok. 400 meczów na poziom).
 - Nekros nadal jest za silny, a Vaelis najsłabszy.
 - Bot trafia chwytem mniej więcej co piąty raz. Człowiek, który umie do niego podejść, może grać Gorvaldem lepiej. Bot nie wykorzystuje też zamrożenia Isvary.
 

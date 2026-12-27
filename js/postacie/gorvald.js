@@ -47,7 +47,7 @@ CRY.gorvald = { atk: [[['o', 'u', .28, 1.2, .8]], [['u', 'a', .26, 1, 1.2]]], hu
 // ── postać i ruchy ──
 const STONE_TIME = 100; // Runa Żelaza: ile klatek trwa kamienna skóra
 CHARS.gorvald = { blunt: true,
-  name: 'GORVALD', title: 'KOWAL GÓR', el: 'stone', snd: 'stone', stat: [5, 1, 2], spd: .9, pw: 1.17, tough: .9, /* otrzymuje 90% obrażeń */
+  name: 'GORVALD', title: 'KOWAL GÓR', el: 'stone', snd: 'stone', stat: [5, 1, 2], spd: .9, pw: 1.1, tough: .9, /* otrzymuje 90% obrażeń */
   ult: ['MŁOT PRZODKÓW', 'PRZEBUDZENIE GÓRY', 'KUŹNIA'], fin: ['WYKUTY', 'ZAWALONY TUNEL', 'DŁOŃ GÓRY', 'DZWON PODZIEMI'],
   burst(x, y, n, sp) { rocks(x, y, n, sp); Fx.sparks(x, y, EN.rune, n / 2, sp); },
   emit(f, dt) { const t = f.wp(f.J.tip), b = f.wp(f.J.base), k = rnd(.5, 1), x = lerp(b[0], t[0], k), y = lerp(b[1], t[1], k); if (chance(.5 * dt)) Fx.sparks(x, y, f.S.en, 1, 2); if (chance(.2 * dt)) rocks(x, y, 1, 1); if (f.aura && chance(.8 * dt)) Fx.add({ k: chance(.4) ? 'rock' : 'ember', x: f.x + rnd(-32, 32), y: GROUND - rnd(4), vx: 0, vy: -rnd(1, 3), g: .02, life: rnd(20, 40), s: irnd(1, 3), c: f.S.en }); },
