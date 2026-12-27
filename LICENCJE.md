@@ -20,7 +20,7 @@ Szesnaście dźwięków Isvary, Zhairy i Gorvalda ma licencję **CC0 1.0** (dome
 
 Które to pliki, pokazuje `assets/sounds/LISTA.md`.
 
-Zamachy młotem Gorvalda, kowadło, dzwon i dźwięki błyskawic Vaelisa stworzył od zera autor gry. W `assets/sounds/LISTA.md` mają opis „stworzony przez autora gry”.
+Zamachy młotem Gorvalda, kowadło, dzwon, dźwięki błyskawic Vaelisa i wszystkie własne dźwięki Orryna stworzył od zera autor gry. W `assets/sounds/LISTA.md` mają opis „stworzony przez autora gry”.
 
 ## Biblioteki
 

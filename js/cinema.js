@@ -20,12 +20,12 @@ const Cine = {
   *ultHit(a, v, h) {
     if (h.ult > 1) return yield* this.ultBig(a, v, h); // drugi i trzeci superatak: ults.js, ults3.js
     const d = a.face; Game.hudT = 0; Game.bars = 1; Game.dimT = .8; v.freeze = false; v.y = min(v.y, 0); v.vx = v.vy = 0; v.fix = a.fix = true; a.trail.length = 0; v.face = -d; v.play([[6, POSE.hit]]);
-    this.cam((a.x + v.x) / 2, GROUND - 42, 1.6, 0, .3); a.bladeT = 1;
+    this.cam((a.x + v.x) / 2, GROUND - 42, 1.6, 0, .3); a.bladeT = 1; if (this['=' + a.char]) yield* this['=' + a.char](a, v, d); else { // własna seria cięć postaci
     const cuts = a.soul ? [PI / 2, .5, -.8, .15, -.4] : a.elec ? [.28, -.5, .9, -.12, .3] : [-.75, .6, -.2, 1.1, -.45], ps = [MOVES.L1, MOVES.L2, MOVES.H, MOVES.L2, MOVES.H];
     for (let i = 0; i < 5; i++) {
       const x = v.x - d * (i & 1 ? -46 : 46); a.x = clamp(x, 24, SW - 24); a.face = a.x < v.x ? 1 : -1; a.pose = { ...ps[i].keys[1][1] }; v.pose = { ...(i & 1 ? POSE.hit2 : POSE.hit) }; a.play([[30, a.pose]]); v.play([[30, v.pose]]);
       this.ink(a, v, cuts[i], v.x + rnd(-5, 5), v.gx - rnd(22, 42)); yield i === 4 ? 16 : 7;
-    }
+    } }
     Game.ink = null; Game.flash('#ffffff', .9); Fx.boom(v.x, v.gx - 32, a.S.en, 1.7); Snd.play('boom'); Game.shake(14); Fx.crack(v.x, a.S.en, 60); Fx.debris(v.x, GROUND, 24, 7);
     if (a.elec) for (let i = 0; i < 4; i++) Fx.bolt(v.x + rnd(-80, 80), SKY, v.x + rnd(-14, 14), GROUND, a.S.en, 18, 2); else if (a.sand) Fx.sand(v.x, GROUND - 34, 150, a.S.en, 6, 3); else if (a.info.burst) a.info.burst(v.x, GROUND - 34, 90, 7); else for (let i = 0; i < 26; i++) Fx.flame(v.x + rnd(-24, 24), GROUND - rnd(70), 1, 2, a.S.en, 10);
     a.face = d; a.x = clamp(v.x - d * 40, 24, SW - 24); this.end(a); this.end(v); a.set_('move'); a.flash = 0; Cam.tgt = null; Game.bars = 0; Game.dimT = 0; Game.hudT = 1; Game.phase = Game.phaseBack || 'fight';

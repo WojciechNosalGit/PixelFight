@@ -18,7 +18,7 @@ class Fighter {
     this.mv = null; this.mn = ''; this.inv = 0; this.combo = 0; this.comboT = 0; this.juggle = 0; this.walk = 0; this.flash = 0; this.blockT = 99;
     this.held = {}; this.prev = {}; this.press = {}; this.trail = []; this.vis = true; this.tint = null; this.tintK = 0; this.slice = null; this.airDash = 0; this.grav = 1;
     this.mc = 0; this.mcT = 0; this.gc = 0; this.gcT = 0; this.blade = 0; this.bladeT = 0; this.aura = 0; this.hot = false; this.lock = false; this.doomed = false; this.cried = this.dead = this.freeze = this.fix = this.noSword = false; this.rushT = 0; this.bounced = 0; this.lowT = 0; this.flashC = null; this.sink = false; this.ghost = 0; this.ghosts.length = 0; this.shakeX = 0; this.shoved = this.freezeCape = false; this.brk = 0; this.freeT = 99; this.lowHp = 0;
-    this.frost = this.frostT = this.iced = this.icedOnce = this.pois = this.stone = this.armored = this.hsp = this.wake = 0; // szron i zamrożenie (Isvara), trucizna (Zhaira), kamienna skóra i pancerz (Gorvald)
+    this.frost = this.frostT = this.iced = this.icedOnce = this.pois = this.stone = this.armored = this.hsp = this.wake = this.slowT = 0; // szron i zamrożenie (Isvara), trucizna (Zhaira), kamienna skóra i pancerz (Gorvald), spowolnienie (Orryn)
     const mk = (n, p) => Array.from({ length: n }, (_, i) => ({ x: this.x - this.face * (6 + i * p), y: GROUND - 38 + i, vx: 0, vy: 0 }));
     this.cape = mk(8, 5.4); this.plume = this.char === 'vaelis' ? mk(7, 4) : null;
   }
@@ -65,7 +65,8 @@ class Fighter {
     if (this.press.U > 0 && g && this.power >= 100 && this.opp.rising) { if (this.press.U <= 1 && !this.ai) { this.take('U'); Fx.say(this.x, this.gx - 78, 'RYWAL LEŻY', EN.gold); Snd.play('deny'); } } // superatak czeka, aż rywal wstanie; moc zostaje
     else if (this.press.U > 0 && g && this.power >= 100) { this.take('U'); this.power = 0; Game.ultStart(this); return true; }
     if (this.press.S > 0) {
-      if (this.power >= 20) { this.take('S'); this.power -= 20; this.start(c + (!g ? 'A' : h.d ? 'D' : fw ? 'F' : bk ? 'B' : 'S')); return true; }
+      const k = !g ? 'A' : h.d ? 'D' : fw ? 'F' : bk ? 'B' : 'S', cost = this.info.cost && this.info.cost[k] || 20;
+      if (this.power >= cost) { this.take('S'); this.power -= cost; this.start(c + k); return true; }
       if (this.press.S === 9 && !this.ai) { this.lowT = 30; Snd.play('deny'); }
     }
     if (this.take('H')) { this.start(!g ? 'aH' : h.d ? 'sweep' : 'H'); return true; }
@@ -166,6 +167,7 @@ class Fighter {
     if (m.push) while (this.pushed < m.push.length && t >= m.push[this.pushed][0]) this.vx = this.face * m.push[this.pushed++][1];
     if (m.ev) while (this.fired < m.ev.length && t >= m.ev[this.fired][0]) { m.ev[this.fired++][1](this); if (this.st !== 'attack') return; }
     if (this.grounded && !(this.rushT > 0)) this.vx *= pow(.84, dt);
+    if (m.again && t > m.again[0] && t < m.again[1] && this.press.S > 0) { this.take('S'); m.undo(this); return; } // drugie naciśnięcie mocy (Cofnięcie)
     if (m.stab && t > m.stab[0] && t < m.stab[1] && chance(.7)) { const p = this.wp(this.J.tip); Fx.add({ k: 'spark', x: p[0], y: p[1] + rnd(-5, 5), vx: -this.face * rnd(3, 8), vy: 0, life: 9, c: this.S.en }); }
     if (m.plunge && t > 9) { if (t < 9 + dt * 1.5) { this.vy = m.dive ? 6.5 : 8; this.vx = this.face * (m.dive ? 5.6 : 1); } this.vy = max(this.vy, m.dive ? 6.5 : 7.5); } else if (m.plunge) { this.vy = min(this.vy, 0) * .8; this.vx *= .85; }
     // łączenie ciosów
@@ -311,6 +313,7 @@ class Fighter {
       a.held = Dice.chance(.85) && !(o.mv && o.mv.ult && this.guard < 100) ? { B: 1 } : { D: 1, [bk]: 1 }; a.t = Dice.irnd(12, 26); a.w = [9, 4, 1][L]; } } if (!threat) a.seen = 0;
     if (a.w > 0) { a.w--; return {}; }
     if (a.q) { if (--a.qt <= 0) { if (a.q.length) { a.cur = a.q.shift(); a.qt = a.cur.n || 7; a.hold = 4; } else a.q = null; } if (a.q) return a.hold-- > 0 ? a.cur : {}; }
+    if (this.info.think) { const r = this.info.think(this, o, d, L); if (r) return r; }
     if (this.stone > 0) return d > 46 ? { [fw]: 1 } : { B: 1 }; // kamienna skóra: podchodzi pod ostrzałem
     if (--a.t > 0) return a.held;
     a.held = out; a.t = Dice.irnd([14, 8, 4][L], [34, 20, 12][L]);

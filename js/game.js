@@ -7,6 +7,7 @@ vctx.imageSmoothingEnabled = false;
 const GOLD = EN.gold, GREY = col('#8a86a8'), DARK = col('#14122a'), RED = col('#ff5040');
 
 const ICE_TIME = 30; // zamrożenie: pół sekundy
+const SLOW = .5, SLOWED = { move: 1, crouch: 1, air: 1, dash: 1, attack: 1 }; // krąg Orryna: tempo spowolnionego; oberwanie i wstawanie trwają normalnie, więc krąg nie wydłuża serii
 const Game = {
   mode: 'menu', demo: true, cfg: { dev: [Touch.on ? 'touch' : 'kbA', 'cpu'], ch: ['vaelis', 'morgrath'], any: [false, false], need: 2, arena: 0, lvl: [1, 1], names: ['GRACZ 1', 'GRACZ 2'] }, f: [], shots: [], zones: [], tweens: [], time: 0, ts: 1, tsT: 0, stop: 0,
   phase: 'intro', pt: 0, round: 1, clock: 90, cine: null, wait: 0, hook: null, paint: null, ink: null, dim: 0, dimT: 0, bars: 0, barK: 0, hudK: 1, hudT: 1, fl: 0, flc: '#fff', shk: 0, msg: null, sub: '', sel: 0,
@@ -201,6 +202,7 @@ const Game = {
   worldTick(dt) {
     const S = this.shots;
     for (const s of S) {
+      if (s.hold > 0) { s.hold -= dt; continue; } // zatrzymany w kręgu Orryna
       s.t += dt; s.x += s.vx * dt; s.y += (s.vy || 0) * dt; const en = s.own.S.en, o = s.own.opp;
       if (s.k) SHOT[s.k].tick(s, dt, en);
       else if (s.hunt) {
@@ -223,7 +225,7 @@ const Game = {
       if (s.x < 0 || s.x > SW) s.dead = 1; if (s.dead) continue;
       if (s.dead || s.bomb || (s.ring && (s.ring.used || s.t < 2))) continue; const z = !s.ring && S.find(q => q.own !== s.own && !q.dead && !q.bomb && !q.ring && abs(q.x - s.x) < 20 && abs(q.y - s.y) < 30); if (z) { z.dead = s.dead = 1; Fx.boom((s.x + z.x) / 2, s.y, en, 1.3); Fx.sparks(s.x, s.y, z.own.S.en, 30, 7); Snd.play('boom'); this.shake(9); this.flash('#ffffff', .35); continue; }
       if (s.boom && (s.used || s.cool > 0)) continue;
-      const b = o.hurt(); if (hit({ x: s.x - s.r, y: s.y - s.r, w: s.r * 2, h: s.r * 2 }, b)) { if (s.ring) { if (this.ringHit(s, o)) s.ring.used = 1; continue; } const r = this.strike(s.own, o, s.hit, [s.x, s.y], s.boom ? s.dir : s.hunt ? (o.x >= s.x ? 1 : -1) : sign(s.vx), true); if (r === 'parry') { s.own = o; s.vx *= -1.35; if (s.boom) { s.vx = sign(s.vx) * 6.2; s.dir = sign(s.vx); s.back = s.used = 0; s.cool = 6; } s.t = 0; } else if (r && s.boom) { s.used = 1; s.cool = 12; } else if (r) { s.dead = 1; if (s.k) SHOT[s.k].hit(s, en); else if (s.star) Fx.sparks(s.x, s.y, en, 10, 4); else if (s.whirl) Fx.sand(s.x, s.y, 46, en, 4, 2); else if (s.hunt) { Fx.souls(s.x, s.y, 14, en); Fx.ring(s.x, s.y, en, 36, 14); Snd.play('bite'); } else { Fx.boom(s.x, s.y, en, .9); Snd.play('boom'); } } }
+      const b = o.hurt(); if (hit({ x: s.x - s.r, y: s.y - s.r, w: s.r * 2, h: s.r * 2 }, b)) { if (s.ring) { if (this.ringHit(s, o)) s.ring.used = 1; continue; } const r = this.strike(s.own, o, s.hit, [s.x, s.y], s.k && SHOT[s.k].side ? (o.x >= s.own.x ? 1 : -1) : s.boom ? s.dir : s.hunt ? (o.x >= s.x ? 1 : -1) : sign(s.vx), true); if (r === 'parry') { s.own = o; s.vx *= -1.35; if (s.boom) { s.vx = sign(s.vx) * 6.2; s.dir = sign(s.vx); s.back = s.used = 0; s.cool = 6; } s.t = 0; } else if (r && s.boom) { s.used = 1; s.cool = 12; } else if (r) { s.dead = 1; if (s.k) SHOT[s.k].hit(s, en); else if (s.star) Fx.sparks(s.x, s.y, en, 10, 4); else if (s.whirl) Fx.sand(s.x, s.y, 46, en, 4, 2); else if (s.hunt) { Fx.souls(s.x, s.y, 14, en); Fx.ring(s.x, s.y, en, 36, 14); Snd.play('bite'); } else { Fx.boom(s.x, s.y, en, .9); Snd.play('boom'); } } }
     }
     this.shots = this.shots.filter(s => !s.dead);
     for (const z of this.zones) {
@@ -266,7 +268,7 @@ const Game = {
     if (this.cine) { const g = this.cine; this.wait -= dt; while (this.cine === g && this.wait <= 0) { const r = g.next(); if (r.done) { if (this.cine === g) this.cine = null; break; } this.wait += r.value; } }
     for (const t of this.tweens) { t.t += dt; const k = EASE[t.e](min(1, t.t / t.d)); for (const q in t.to) t.o[q] = lerp(t.a[q], t.to[q], k); } this.tweens = this.tweens.filter(t => t.t < t.d);
     const frozen = this.f.some(f => f.freeze);
-    for (const f of this.f) if (!f.freeze) f.tick(dt);
+    for (const f of this.f) if (!f.freeze) f.tick(f.slowT > 0 && !this.cine && SLOWED[f.st] && !f.charging ? dt * SLOW : dt); for (const f of this.f) if (f.slowT > 0) f.slowT--;
     if (this.hook) this.hook();
     if (!this.cine) { for (const f of this.f) this.melee(f); }
     if (!frozen && !this.ink) this.worldTick(dt); this.collide();
@@ -305,6 +307,7 @@ const Game = {
     hud.clear(); this.drawHud(hud); hud.flush(); s.imageSmoothingEnabled = false; s.drawImage(hud.cv, 0, 0, 1920, 1080); Touch.draw();
   },
   drawWorld(F, B) {
+    for (const f of this.f) if (f.slowT > 0 && f.vis && !this.cine) { const x = f.x, y = f.gx - 84, a = this.time * .05; F.disc(x, y, 6.4, EN.clock[4]); F.disc(x, y, 5.2, EN.clock[1]); F.line(x, y, x + sin(a) * 4, y - cos(a) * 4, EN.clock[4]); F.line(x, y, x + sin(a * .2) * 3, y - cos(a * .2) * 3, EN.clock[4]); }
     for (const f of this.f) if (f.vis && !this.cine) { // znaki nad głową: kryształki szronu i kropla trucizny
       const y = f.gx - 72; for (let i = 0; i < f.frost; i++) { const x = f.x + (i - (f.frost - 1) / 2) * 9; F.poly([[x, y - 5], [x + 3, y], [x, y + 5], [x - 3, y]], EN.frost[3]); F.poly([[x, y - 3], [x + 2, y], [x, y + 3], [x - 2, y]], EN.frost[1]); }
       if (f.iced > 0) for (let i = 0; i < 6; i++) { const x = f.x - 15 + i * 6, h = 14 + (i * 7) % 11; F.poly([[x - 4, f.gx + 3], [x + (i - 2.5), f.gx - h], [x + 4, f.gx + 3]], EN.frost[i & 1 ? 1 : 2]); F.line(x, f.gx + 2, x + (i - 2.5), f.gx - h, EN.frost[0]); }

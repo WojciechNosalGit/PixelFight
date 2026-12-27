@@ -19,6 +19,7 @@ Każdy plik nazywa się tak jak to, za co odpowiada. Jeden plik = jeden dźwięk
 | `zamach-lekki-isvara.wav` | Lekki cios Isvary | WHSH_MOVEMENT-Wind Shaker |
 | `zamach-lekki-zhaira.wav` | Lekki cios Zhairy, drugie pchnięcie Ataku Żmii | DSGNMisc_PROJECTILE-High Whoosh |
 | `zamach-lekki-gorvald.wav` | Lekki cios Gorvalda | stworzony przez autora gry |
+| `zamach-lekki-orryn.wav` | Lekki cios Orryna | stworzony przez autora gry |
 | `zamach-ciezki-vaelis.wav` | Ciężki cios i moce Vaelisa, zamach w finisherze Sąd Burzy | WHSH_MOVEMENT-Windy Swipy |
 | `zamach-ciezki-kage.wav` | Ciężki cios i moce Kage | DSGNMisc_MELEE-Bit Sword |
 | `zamach-ciezki-nekros.wav` | Ciężki cios i moce Nekrosa | WHSH_MOVEMENT-Windy Passby |
@@ -27,6 +28,7 @@ Każdy plik nazywa się tak jak to, za co odpowiada. Jeden plik = jeden dźwięk
 | `zamach-ciezki-isvara.wav` | Ciężki cios i moce Isvary | SWSH_MOVEMENT-Sparkle Passby |
 | `zamach-ciezki-zhaira.wav` | Ciężki cios i moce Zhairy | SWSH_MOVEMENT-Reso Swish |
 | `zamach-ciezki-gorvald.wav` | Ciężki cios i moce Gorvalda | stworzony przez autora gry |
+| `zamach-ciezki-orryn.wav` | Ciężki cios i moce Orryna | stworzony przez autora gry |
 | `ostrze-vaelis.wav` | Dodatek do trafienia: stal Vaelisa | DSGNMisc_MELEE-Sword Reflect |
 | `ostrze-kage.wav` | Dodatek do trafienia: katana Kage | FGHTImpt_MELEE-Swish Hit |
 | `ostrze-nekros.wav` | Dodatek do trafienia: kosa Nekrosa | FGHTImpt_MELEE-Crunch Kick |
@@ -35,6 +37,7 @@ Każdy plik nazywa się tak jak to, za co odpowiada. Jeden plik = jeden dźwięk
 | `ostrze-isvara.wav` | Dodatek do trafienia: halabarda Isvary | UIGlitch_USABLE-Glassy Click |
 | `ostrze-zhaira.wav` | Dodatek do trafienia: sztylety Zhairy | CC0, Kenney RPG Audio: knife_slice2 |
 | `ostrze-gorvald.wav` | Dodatek do trafienia: młot Gorvalda | DSGNImpt_MELEE-Hollow Punch |
+| `ostrze-orryn.wav` | Dodatek do trafienia: ostrze-wskazówka Orryna | stworzony przez autora gry |
 | `ciecie.wav` | Ostre cięcie: moce Kage, superataki, finishery | DSGNMisc_MELEE-Sword Slash |
 
 ## walka
@@ -63,6 +66,7 @@ Każdy plik nazywa się tak jak to, za co odpowiada. Jeden plik = jeden dźwięk
 | `krok-isvara.wav` | Kroki Isvary | DSGNTonl_STEP-Magic Step |
 | `krok-zhaira.wav` | Kroki Zhairy | FEETMisc_STEP-Boots on Grass |
 | `krok-gorvald.wav` | Kroki Gorvalda | FEETMisc_STEP-Boots on Concrete, obniżony |
+| `krok-orryn.wav` | Kroki Orryna | stworzony przez autora gry |
 
 ## magia
 
@@ -125,6 +129,16 @@ Każdy plik nazywa się tak jak to, za co odpowiada. Jeden plik = jeden dźwięk
 | `chwyt.wav` | Gorvald: złapanie rywala, żucie i zgniatanie w scenach | DSGNImpt_EXPLOSION-Crunching |
 | `kowadlo.wav` | Młot o kowadło w scenach Gorvalda | stworzony przez autora gry |
 | `dzwon.wav` | Finisher Dzwon Podziemi | stworzony przez autora gry |
+| `mechanizm.wav` | Start i trafienie każdej mocy Orryna | stworzony przez autora gry |
+| `zebatka.wav` | Orryn: Zębatka | stworzony przez autora gry |
+| `cofniecie.wav` | Orryn: powrót w Cofnięciu, cofanie czasu w scenach | stworzony przez autora gry |
+| `zatrzymana-chwila.wav` | Orryn: Zatrzymana Chwila i stający czas w scenach | stworzony przez autora gry |
+| `wahadlo.wav` | Orryn: Wahadło, spadająca wskazówka w Wielkim Zegarze | stworzony przez autora gry |
+| `echo.wav` | Orryn: pojawienie się cienia | stworzony przez autora gry |
+| `kurant.wav` | Bicie zegara w superatakach i finisherach Orryna | stworzony przez autora gry |
+| `wielkie-tryby.wav` | Olbrzymie tryby w scenach Orryna | stworzony przez autora gry |
+| `kukulka.wav` | Finisher Kukułka | stworzony przez autora gry |
+| `rdza.wav` | Rdzewiejąca zbroja (finisher Starość) | stworzony przez autora gry |
 | `ladowanie-mocy.wav` | Początek superataku i finishera | MAGSpel_CAST-Energy Riser |
 | `wybuch.wav` | Wybuchy, K.O. | DSGNImpt_EXPLOSION-Cruncher |
 | `wybuch-bas.wav` | Niski dół pod każdym wybuchem | DSGNImpt_EXPLOSION-Bass Hit |

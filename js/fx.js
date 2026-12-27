@@ -17,6 +17,8 @@ const EN = { // rampy energii: biel, jasny, średni, ciemny, głęboki
   rune: ramp('#fff6e8', '#ffcf9a', '#f0905a', '#a8502e', '#4c2418'),
   rock: ramp('#d8d4dc', '#a6a2b0', '#747080', '#4a4756', '#2a2834'),
   ice: ramp('#ffffff', '#d8f8ff', '#8fd8f8', '#4a90d0', '#28508c'),
+  clock: ramp('#fffdee', '#aefff0', '#36dcca', '#13808e', '#0f3448'),
+  amber: ramp('#fffbe6', '#ffd98c', '#f0a038', '#ae5820', '#4a2214'),
   ash: ramp('#ff9a2a', '#a83a28', '#4a3038', '#2c2028', '#181218')
 };
 function jag(x0, y0, x1, y1, amp) {
@@ -89,7 +91,7 @@ const Fx = {
       if (p.k === 'soul') { if (p.to) { const dx = p.to.x - p.x, dy = p.to.gx - 34 - p.y, l = hypot(dx, dy) || 1; if (l < 12) { this.sparks(p.x, p.y, p.c, 3, 2); continue; } p.vx += dx / l * .5 * dt; p.vy += dy / l * .5 * dt; } p.vx += sin(p.t * .18 + p.life) * .09 * dt; }
       if (p.k === 'ember') p.vx += sin(p.t * .07 + p.life) * .02 * dt;
       if (p.k === 'rain' && p.y > p.gy) { this.add({ k: 'px', x: p.x, y: p.gy, vx: rnd(-.5, .5), vy: -.8, g: .15, life: 8, c: EN.smoke }); continue; }
-      if ((p.k === 'rock' || p.k === 'px' || p.k === 'spark') && p.g > 0 && p.y > (p.floor || GROUND + 4) && p.vy > 0) { p.vy *= -.38; p.vx *= .6; p.y = p.floor || GROUND + 4; }
+      if ((p.k === 'rock' || p.k === 'px' || p.k === 'cog' || p.k === 'spark') && p.g > 0 && p.y > (p.floor || GROUND + 4) && p.vy > 0) { p.vy *= -.38; p.vx *= .6; p.y = p.floor || GROUND + 4; }
       L[n++] = p;
     }
     L.length = n;
@@ -108,6 +110,7 @@ const Fx = {
         case 'smoke': L.disc(p.x, p.y, p.s * (.6 + q), c[1 + min(3, floor(q * 4))], 16 - q * 15); break;
         case 'fire': { const r = p.s * (1 - q * .8); L.disc(p.x, p.y, r, c[min(4, floor(q * 5.2))], q > .7 ? 9 : 16); if (q < .55 && r > 2) L.disc(p.x, p.y + r * .25, r * .55, c[max(0, floor(q * 5.2) - 1)]); break; }
         case 'shard': { const a = p.a + p.w * p.t, r = p.s * (q > .7 ? (1 - q) / .3 : 1), u = cos(a) * r, v = sin(a) * r; L.poly([[p.x + u * 1.5, p.y + v * 1.5], [p.x - v * .55, p.y + u * .55], [p.x - u, p.y - v], [p.x + v * .55, p.y - u * .55]], c[q < .4 ? 1 : 2]); L.line(p.x, p.y, p.x + u, p.y + v, c[0]); break; }
+        case 'cog': cog(L, p.x, p.y, p.s * (q > .75 ? (1 - q) / .25 : 1), 7, p.a + p.w * p.t, c); break;
         case 'flake': { const X = p.x + sin(p.t * .07 + p.s * 2) * 3; if (q > .85 && floor(p.t) & 2) break; L.set(X, p.y, c[0]); if (p.s) { L.set(X + 1, p.y, c[1]); L.set(X, p.y + 1, c[1]); } if (p.s > 1) { L.set(X - 1, p.y, c[1]); L.set(X, p.y - 1, c[1]); } break; }
         case 'drop': { const r = p.s * (1 - q * .5); L.disc(p.x, p.y, r + .8, c[3]); L.disc(p.x, p.y, r, c[q < .5 ? 1 : 2]); break; }
         case 'bub': { const r = p.s * (.6 + q * .6); if (q > .92) { L.set(p.x - r, p.y, c[1]); L.set(p.x + r, p.y, c[1]); break; } L.ring(p.x, p.y, r, c[1]); L.set(p.x - r * .4, p.y - r * .4, c[0]); break; }
