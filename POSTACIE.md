@@ -238,7 +238,7 @@ W rozpiskach postaci te cztery momenty są pominięte.
 
 Dwa tryby dla jednego gracza, dostępne z menu głównego. Zwykły pojedynek i gra online działają bez nich tak samo jak wcześniej.
 
-**Kampania.** Wspinasz się na wieżę (w kodzie `Tower`). Walczysz po kolei ze wszystkimi pozostałymi postaciami (losowa kolejność, każda na swojej arenie), a na szczycie czeka Twój Cień: mroczna wersja Twojej postaci. Zwykłe piętro to jedna runda, walka z Cieniem trwa do dwóch wygranych.
+**Kampania.** Wspinasz się na wieżę (w kodzie `Tower`). Walczysz po kolei z ośmioma rywalami (losowa kolejność, każdy na swojej arenie, ostatni zawsze Orryn, strażnik wieży), a na szczycie czeka Twój Cień: mroczna wersja Twojej postaci. Zwykłe piętro to jedna runda, walka z Cieniem trwa do dwóch wygranych.
 
 | Trudność | Próby | Boty na piętrach | Twój Cień |
 |---|---|---|---|
@@ -249,7 +249,8 @@ Dwa tryby dla jednego gracza, dostępne z menu głównego. Zwykły pojedynek i g
 - Przegrana albo poddanie piętra zabiera jedną próbę. Po ostatniej Wieża zaczyna się od nowa. Remis powtarza rundę i nic nie kosztuje.
 - Postęp zapisuje się sam po każdym piętrze. „Zapisz i wyjdź” (na wieży i w pauzie) wraca do menu bez utraty próby, a przerwane piętro zaczyna się od nowa.
 - Można mieć do sześciu zapisanych kampanii naraz, także kilka tą samą postacią. Gdy jest jakiś zapis, w menu zamiast „Kampania” są „Wczytaj kampanię” (lista zapisów, od ostatnio granej) i „Nowa kampania”. Zapis znika po zdobyciu wieży, po utracie ostatniej próby albo przez „Usuń zapis”. Gdy nie ma miejsca, „Nowa kampania” prosi o usunięcie jednego.
-- Nagroda za przejście: **złota zbroja** dla tej postaci, a za poziom trudny także **mroczna**. Zmienia tylko wygląd. Nagrodę za wybrany poziom widać pod trudnością i na ekranie wieży, już zdobyta jest szara. Wybiera się ją w wierszu „Zbroja” na ekranie wyboru; online zbroje są zawsze zwykłe.
+- **Postacie odblokowuje się po kolei**, ale tylko w kampanii. W zwykłej walce, treningu i online dostępni są wszyscy. Na start są Vaelis, Kage i Ankhar. Przejście wieży uwalnia następną postać: Vaelis → Isvara → Gorvald, Kage → Zhaira → Morgrath, Ankhar → Nekros. Orryn dochodzi po zdobyciu wieży ośmioma innymi postaciami.
+- Nagrody: poziom łatwy daje postać, normalny postać i **złotą zbroję**, a trudny postać, złotą i **mroczną**. Zbroja zmienia tylko wygląd i jest tej postaci, która zdobyła wieżę. Nagrodę widać pod trudnością i na ekranie wieży, już zdobyta jest szara. Zbroję wybiera się w wierszu „Zbroja” na ekranie wyboru; online zbroje są zawsze zwykłe.
 - Gwiazdka na portrecie oznacza zdobytą Wieżę, czerwona: na poziomie trudnym.
 - Zapis leży w przeglądarce (`localStorage`, klucz `pixelfight-wieza`). Wyczyszczenie danych przeglądarki go usuwa.
 
@@ -1295,6 +1296,8 @@ Fala po ziemi i szybka scena w ruchu, 28,5 obrażeń.
 | Kolory, hełm, broń, zbroję                                               | `js/knight.js`  | `STYLES`, `HELM`, `drawSword`, `drawKnight`                                                                                       |
 | Trudność kampanii: próby, poziomy botów, siła Cienia | `js/tower.js` | `const TOWER_LEVEL` |
 | Liczbę zapisów kampanii (lista mieści sześć) | `js/tower.js` | `const SAVES` |
+| Kto jest na start w kampanii i kto kogo uwalnia | `js/tower.js` | `CAMP_START`, `CAMP_FREE`, `KEEPER_NEED` |
+| Małe figurki na wieży i ich broń | `js/mini.js` | `drawMini`, `MINI_ARM` |
 | Na jakiej arenie walczy postać w kampanii | `js/tower.js` | `const TOWER_HOME` |
 | Zachowanie rywala i opcje treningu | `js/training.js` | `const TRAIN_FOE`, `foe(`, `items(` |
 | Kolory złotej i mrocznej zbroi | `js/mode.js` | `STYLES[c][2]`, `STYLES[c][3]` |
@@ -1502,7 +1505,7 @@ Poza tym plikiem:
 
 Pierwsza piątka jest zrobiona starszym sposobem i rozłożona po plikach z rozdziału 13.
 
-Ekran wyboru sam układa portrety w dwóch rzędach na środku. Nowa postać trafia też od razu do puli losowej postaci, którą może wybrać gracz albo bot (`draft(` w `js/select.js`). Do kampanii dołącza sama, razem ze złotą i mroczną zbroją; jeśli ma własną arenę, dopisz ją w `TOWER_HOME` w `js/tower.js`, bez tego walczy na losowej.
+Ekran wyboru sam układa portrety w dwóch rzędach na środku. Nowa postać trafia też od razu do puli losowej postaci, którą może wybrać gracz albo bot (`draft(` w `js/select.js`). Do rywali w kampanii dołącza sama (gra losuje wtedy siedmiu z większej grupy), razem ze złotą i mroczną zbroją. Żeby dało się nią grać w kampanii, dopisz w `CAMP_FREE` w `js/tower.js`, kto ją uwalnia (Nekros, Gorvald i Morgrath mają wolne miejsce); kto już przeszedł wieżę tą postacią, dostanie nową od razu. Broń małej figurki dopisz w `MINI_ARM` w `js/mini.js`, bez tego trzyma miecz; jeśli ma własną arenę, dopisz ją w `TOWER_HOME` w `js/tower.js`, bez tego walczy na losowej.
 
 ### Jak dodać nową arenę
 

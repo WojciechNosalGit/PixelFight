@@ -5,15 +5,19 @@ const TOWER_LEVEL = [ // jak bot gra na kolejnych piętrach (od której części
   { s: 'NORMALNA', lives: 3, steps: [[0, 0], [.25, 1], [.8, 2]], boss: [2, 1.05, .9] },
   { s: 'TRUDNA', lives: 2, steps: [[0, 1], [.25, 2]], boss: [2, 1.15, .8] }];
 const TOWER_HOME = { vaelis: 'MIASTO', kage: 'WIŚNIE', ankhar: 'GROBOWIEC', morgrath: 'WULKAN', nekros: 'CMENTARZ', isvara: 'TWIERDZA', zhaira: 'DŻUNGLA', gorvald: 'KUŹNIA' }; // short z ARENAS; kto nie ma domu, walczy na losowej
+// Kto jest dostępny w kampanii: trójka od początku, dalej każdy uwalnia swojego więźnia, a Orryn przychodzi po ośmiu zdobytych wieżach.
+// Nowa postać: dopisz ją tutaj przy kimś, kto jeszcze nikogo nie uwalnia
+const CAMP_START = ['vaelis', 'kage', 'ankhar'], CAMP_FREE = { vaelis: 'isvara', isvara: 'gorvald', kage: 'zhaira', zhaira: 'morgrath', ankhar: 'nekros' }, CAMP_KEEPER = 'orryn', KEEPER_NEED = 8;
+const FLOORS = 8; // ilu rywali przed szczytem
 const SAVES = 6; // ile kampanii można mieć zapisanych naraz
 const mixCol = (a, b, k) => (255 << 24 | lerp(a >> 16 & 255, b >> 16 & 255, k) << 16 | lerp(a >> 8 & 255, b >> 8 & 255, k) << 8 | lerp(a & 255, b & 255, k)) >>> 0;
 const Tower = {
-  stage: 'map', run: null, data: { done: {}, skin: [0, 0], saves: [] }, pick: '', v: 0, t: 0, won: false, prize: '', last: null,
+  stage: 'map', run: null, data: { done: {}, skin: [0, 0], saves: [] }, pick: '', v: 0, t: 0, won: false, cam: 0, freed: [], prize: '', last: null,
 
   // ── zapis w przeglądarce ──
   load() {
     try {
-      const o = JSON.parse(localStorage.getItem('pixelfight-wieza')) || {}, D = this.data; for (const c of ROSTER) { const d = o.done && o.done[c]; if (d && [0, 1, 2].includes(d.lvl) && d.time > 0) D.done[c] = { lvl: d.lvl, time: d.time, loss: d.loss | 0 }; }
+      const o = JSON.parse(localStorage.getItem('pixelfight-wieza')) || {}, D = this.data; for (const c of ROSTER) { const d = o.done && o.done[c]; if (d && [0, 1, 2].includes(d.lvl) && d.time > 0) D.done[c] = { lvl: d.lvl, time: d.time, loss: d.loss | 0, gold: d.lvl > 0 || d.gold !== false }; } // zapis sprzed odblokowywania nie ma pola gold: złota zbroja z łatwej zostaje
       if (Array.isArray(o.skin)) D.skin = [0, 1].map(i => [0, 2, 3].includes(o.skin[i]) ? o.skin[i] : 0);
       const old = o.run ? [o.run] : []; for (const r of (Array.isArray(o.saves) ? o.saves : old).slice(0, SAVES)) if (r && ROSTER.includes(r.ch) && TOWER_LEVEL[r.lvl] && Array.isArray(r.order) && r.order.length && r.order.every(c => ROSTER.includes(c) && c !== r.ch) && r.f >= 0 && r.f <= r.order.length && r.lives > 0) D.saves.push({ at: +r.at || 0, ch: r.ch, lvl: r.lvl, order: r.order, f: r.f | 0, lives: min(r.lives | 0, 5), loss: r.loss | 0, time: r.time | 0, skin: this.skins(r.ch).includes(r.skin) ? r.skin : 0 });
     } catch (e) { }
@@ -22,7 +26,10 @@ const Tower = {
   get kept() { return !!this.run && this.data.saves.includes(this.run); }, // czy bieżąca kampania ma swój zapis
   drop(r) { this.data.saves = this.data.saves.filter(q => q !== r); this.write(); },
   write() { try { localStorage.setItem('pixelfight-wieza', JSON.stringify(this.data)); } catch (e) { } },
-  skins(c) { const d = this.data.done[c]; return d ? d.lvl > 1 ? [0, 2, 3] : [0, 2] : [0]; }, // odblokowane zbroje postaci
+  skins(c) { const d = this.data.done[c]; return d ? d.lvl > 1 ? [0, 2, 3] : d.gold ? [0, 2] : [0] : [0]; }, // odblokowane zbroje postaci
+  get towers() { return ROSTER.filter(c => c !== CAMP_KEEPER && this.data.done[c]).length; },
+  has(c) { const D = this.data.done; return CAMP_START.includes(c) || !!D[c] || (c === CAMP_KEEPER ? this.towers >= KEEPER_NEED : ROSTER.some(k => CAMP_FREE[k] === c && D[k])); }, // czy można nią grać w kampanii
+  hint(c) { if (c === CAMP_KEEPER) return `ZDOBYTE WIEŻE: ${this.towers} Z ${KEEPER_NEED}`; const k = ROSTER.find(q => CAMP_FREE[q] === c); return k ? 'PRZEJDŹ WIEŻĘ JAKO ' + CHARS[k].name : 'JESZCZE NIEDOSTĘPNA'; },
 
   // ── przebieg ──
   get N() { return this.run.order.length + 1; }, get boss() { return !!this.run && this.run.f === this.run.order.length; },
@@ -40,7 +47,8 @@ const Tower = {
   // lista ma dwie kolumny, więc strzałki chodzą po siatce
   nav(I) { const n = this.data.saves.length, N = this.items().length, G = []; for (let i = 0; i < n; i += 2) G.push(i + 1 < n ? [i, i + 1] : [i]); G.push(N - n > 1 ? [n, n + 1] : [n]); let r = G.findIndex(g => g.includes(Game.sel)), c = G[r].indexOf(Game.sel); if (I.u || I.d) r = (r + (I.d ? 1 : -1) + G.length) % G.length; else if (I.l || I.r) c = 1 - c; else return; Game.sel = G[r][min(c, G[r].length - 1)]; Snd.play('move'); I.u = I.d = I.l = I.r = false; },
   begin() { // po wyborze postaci
-    const c = Game.cfg, i = c.any[0] ? irnd(0, ROSTER.length - 1) : ROSTER.indexOf(c.ch[0]), ch = ROSTER[i], order = ROSTER.filter(k => k !== ch); for (let k = order.length - 1; k > 0; k--) { const q = irnd(0, k); [order[k], order[q]] = [order[q], order[k]]; }
+    const c = Game.cfg, ch = c.any[0] ? pick(ROSTER.filter(k => this.has(k))) : c.ch[0]; let order = ROSTER.filter(k => k !== ch && k !== CAMP_KEEPER); for (let k = order.length - 1; k > 0; k--) { const q = irnd(0, k); [order[k], order[q]] = [order[q], order[k]]; }
+    order = ch === CAMP_KEEPER ? order.slice(0, FLOORS) : [...order.slice(0, FLOORS - 1), CAMP_KEEPER]; // strażnik wieży zawsze tuż przed szczytem
     this.run = { ch, lvl: c.lvl[1], order, f: 0, lives: TOWER_LEVEL[c.lvl[1]].lives, loss: 0, time: 0, skin: Sel.skin(0) }; this.data.saves.push(this.run); this.save(); this.v = -1; this.show('map');
   },
   show(s) { this.stage = s; this.t = 0; Game.demo = false; Game.mode = 'tower'; Game.sel = 0; Snd.intensity = 0; },
@@ -53,9 +61,9 @@ const Tower = {
   },
   ready() { if (!this.boss) return; const b = Game.f[1], [, pw, tough] = TOWER_LEVEL[this.run.lvl].boss; b.info = { ...b.info, title: 'WŁADCA WIEŻY', pw: b.info.pw * pw, tough: (b.info.tough || 1) * tough }; b.name = 'TWÓJ CIEŃ'; },
   over(w) {
-    const r = this.run, d = this.data.done[r.ch]; this.won = !w.side; this.last = r; this.prize = ''; if (!this.won) return this.lose();
+    const r = this.run, d = this.data.done[r.ch]; this.won = !w.side; this.last = r; this.prize = ''; this.freed = []; if (!this.won) return this.lose();
     if (this.boss) { // wieża zdobyta: liczy się najtrudniejszy poziom, a na nim najlepszy czas
-      const was = this.skins(r.ch); if (!d || r.lvl > d.lvl || (r.lvl === d.lvl && r.time < d.time)) this.data.done[r.ch] = { lvl: r.lvl, time: r.time, loss: r.loss }; const got = this.skins(r.ch).filter(k => !was.includes(k)); this.prize = got.map(k => SKINS[k]).join(' I '); if (got.length) this.data.skin[0] = got[got.length - 1]; r.f++; this.drop(r); return;
+      const was = this.skins(r.ch), shut = ROSTER.filter(k => !this.has(k)), gold = r.lvl > 0 || !!(d && d.gold); if (!d || r.lvl > d.lvl || (r.lvl === d.lvl && r.time < d.time)) this.data.done[r.ch] = { lvl: r.lvl, time: r.time, loss: r.loss, gold }; this.freed = shut.filter(k => this.has(k)); const got = this.skins(r.ch).filter(k => !was.includes(k)); this.prize = got.map(k => SKINS[k]).join(' I '); if (got.length) this.data.skin[0] = got[got.length - 1]; r.f++; this.drop(r); return;
     }
     r.f++; this.save();
   },
@@ -79,17 +87,17 @@ const Tower = {
   star(L, x, y, c) { L.rect(x + 3, y, 1, 7, c); L.rect(x, y + 2, 7, 2, c); L.rect(x + 1, y + 4, 5, 1, c); L.set(x + 1, y + 5, c); L.set(x + 5, y + 5, c); },
   draw(L) {
     if (this.stage === 'load') return this.drawList(L);
-    const r = this.run, T = Game.time, N = this.N, end = this.stage === 'end', FH = 42, aim = min(r.f, N - 1) + (end ? .75 : 0); this.t++; if (this.t > 14) this.v += (aim - this.v) * .06; if (abs(aim - this.v) < .004) this.v = aim;
-    const v = this.v, k = clamp(v / (N - 1), 0, 1), low = ['#2a2350', '#3a2b5e', '#533468', '#74406c', '#9a5468', '#c4705e'].map(col), top = (end ? ['#3a5a9a', '#5f86bc', '#93b0cc', '#d8c8b4', '#ffdc9c', '#ffb868'] : ['#07060f', '#0d0a1e', '#170e2c', '#28102f', '#451330', '#6c1a30']).map(col);
+    const r = this.run, T = Game.time, N = this.N, end = this.stage === 'end', FH = 42, aim = min(r.f, N - 1), run = this.t > 14 && this.v !== aim; this.t++; if (run) this.v += clamp(aim - this.v, -.013, .013);
+    const look = max(0, this.v) + (end ? .75 : 0); this.cam = abs(look - this.cam) > 1.2 ? look : this.cam + (look - this.cam) * .1; const v = this.cam, k = clamp(v / (N - 1), 0, 1), low = ['#2a2350', '#3a2b5e', '#533468', '#74406c', '#9a5468', '#c4705e'].map(col), top = (end ? ['#3a5a9a', '#5f86bc', '#93b0cc', '#d8c8b4', '#ffdc9c', '#ffb868'] : ['#07060f', '#0d0a1e', '#170e2c', '#28102f', '#451330', '#6c1a30']).map(col);
     for (let i = 0; i < 6; i++) { const c = mixCol(low[i], top[i], k); L.rect(0, i * 36, W, 36, c); if (i) for (let d = 1; d < 6; d++) L.rect(0, i * 36 - d, W, 1, c, 14 - d * 2.4); }
     if (!end) for (let i = 0; i < 46; i++) { const x = (i * 97) % W, y = ((i * 61) % 230 + v * 9) % 230; if ((T + i * 13) % 150 > 14) L.set(x, y, i % 5 ? col('#8a86b8') : WHITE); }
     const my = 44 + v * 3; L.disc(152, my, 19, mixCol(col('#ffe8c0'), end ? col('#fff6d0') : col('#d83040'), k), 6); L.disc(152, my, 15, mixCol(col('#ffe8c0'), end ? col('#fff6d0') : col('#d83040'), k));
     for (let i = 0; i < 5; i++) { const y = 150 + i * 46 + v * 15 - 215 * (i & 1) + (i * 31) % 20, x = ((i * 83 + T * (.05 + i * .02)) % 300) - 60; if (y > -10 && y < H) for (const [a, b, w] of [[0, 0, 44], [9, -4, 24], [-6, 4, 58]]) L.rect(x + a, y + b, w, 4, mixCol(low[4], top[3], k), 9); }
     // ziemia
     const by = i => 178 - (i - v) * FH, g = by(0); if (g < H) { L.rect(0, g, W, H - g, col('#1c1630')); L.rect(0, g, W, 2, col('#5a4470')); for (let i = 0; i < 24; i++) L.poly([[i * 17 - 6, g + 1], [i * 17 + 2, g - 9 - (i * 7) % 13], [i * 17 + 10, g + 1]], col('#2a1f44')); }
-    // piętra
     const X = 100, st = [col('#8a80a8'), col('#665c86'), col('#4c4468'), col('#383152'), col('#211c34')];
-    for (let i = 0; i < N; i++) {
+    this.stairs(L, by, st, N, end); // schody za wieżą
+    for (let i = 0; i < N; i++) { // piętra
       const y = by(i), boss = i === N - 1, done = i < r.f, now = i === r.f, w = boss ? 46 : 41; if (y < -70 || y - FH > H) continue; const h = FH;
       L.rect(X - w - 1, y - h, w * 2 + 2, h, BLACK); L.rect(X - w, y - h, w * 2, h, st[2]); L.rect(X - w, y - h, 7, h, st[1]); L.rect(X + w - 9, y - h, 9, h, st[3]);
       for (let q = 0; q < 6; q++) for (let j = 0; j < 7; j++) { const bx = X - w + 8 + j * 12 + (q & 1) * 6; if (bx < X + w - 14) { L.rect(bx, y - h + 4 + q * 6, 11, 1, st[3]); if ((i * 5 + q * 3 + j) % 4 === 0) L.rect(bx, y - h + 5 + q * 6, 10, 4, st[1], 6); } }
@@ -101,10 +109,21 @@ const Tower = {
       for (const s of [-1, 1]) { const tx = X + s * 27, ty = y - 20; L.rect(tx - 1, ty, 3, 8, col('#241a2c')); L.rect(tx - 2, ty - 1, 5, 2, st[0]); if (done || now || boss) { const f = sin(T * .3 + i * 2 + s) * 1.2, e = boss ? EN.gloom : EN.fire; L.disc(tx + .5, ty - 5, 9, e[3], 4); L.poly([[tx - 3, ty - 1], [tx + f, ty - 11], [tx + 4, ty - 1]], e[2]); L.poly([[tx - 1, ty - 1], [tx + f * .6, ty - 7], [tx + 2.5, ty - 1]], e[0]); } }
       if (boss) { const t = y - h; L.poly([[X - 52, t], [X, t - 46], [X + 52, t]], BLACK); L.poly([[X - 48, t - 1], [X, t - 43], [X + 48, t - 1]], col('#5a1830')); L.poly([[X, t - 43], [X + 48, t - 1], [X + 8, t - 1]], col('#3c1026')); for (let q = 1; q < 5; q++) L.line(X - 48 + q * 10, t - q * 9, X + 48 - q * 10, t - q * 9, col('#7a2440')); L.rect(X, t - 62, 1, 20, st[0]); const f = sin(T * .1) * 2; L.poly([[X + 1, t - 62], [X + 17, t - 58 + f], [X + 1, t - 52]], end ? GOLD[1] : RED); for (const s of [-1, 1]) { L.rect(X + s * 49 - 4, t - 14, 9, 14, BLACK); L.rect(X + s * 49 - 3, t - 13, 7, 13, st[1]); L.poly([[X + s * 49 - 5, t - 13], [X + s * 49, t - 27], [X + s * 49 + 5, t - 13]], col('#7a2440')); } }
     }
-    // winda z graczem
-    L.rect(26, 0, 1, 172, col('#8a80a8')); for (let y = floor(v * FH) % 6; y < 150; y += 6) L.rect(25, y, 3, 3, col('#5c547c')); const y0 = end ? 176 : 174; L.rect(8, y0, 38, 6, BLACK); L.rect(9, y0 + 1, 36, 2, GOLD[1]); L.rect(9, y0 + 3, 36, 2, GOLD[3]); if (!end) L.rect(45, y0 + 1, 11, 2, st[0]);
-    const P = STYLES[r.ch][r.skin], ph = P.map.map.length; L.disc(27, 160, 18, P.en[3], 5); headOf(L, P, 16, 173 - ph);
+    const P = STYLES[r.ch][r.skin], at = this.path(by, this.v); if (end) this.freed.slice(0, 1).forEach(c => drawMini(L, STYLES[c][0], 18, at[1], T + 20, { cheer: true })); drawMini(L, P, at[0], at[1], T, run ? { run: T * .34 } : { cheer: end });
     this.panel(L);
+  },
+  // schody na zewnątrz wieży: z balkonu w lewo na podest i z powrotem w prawo na wyższy balkon
+  level_(by, i) { return i > 0 ? by(i) - 4 : by(0); },
+  path(by, v) { // gdzie stoi gracz: v = numer piętra, ułamek = droga po schodach, poniżej zera = dochodzi do wieży
+    if (v < 0) return [44 + v * 70, by(0)]; const i = floor(v), f = v - i, a = this.level_(by, i), b = this.level_(by, i + 1), m = (a + b) / 2, P = [[0, 44, a], [.18, 31, a], [.5, 13, m], [.82, 31, b], [1, 44, b]]; const j = max(1, P.findIndex(p => p[0] >= f)), p = P[j - 1], q = P[j], k = (f - p[0]) / (q[0] - p[0]); return [lerp(p[1], q[1], k), lerp(p[2], q[2], k)];
+  },
+  stairs(L, by, st, N, end) {
+    const step = (x, y) => { L.rect(x - 3, y, 7, 5, BLACK); L.rect(x - 2, y, 5, 1, st[0]); L.rect(x - 2, y + 1, 5, 3, st[2]); }, deck = (x, y, w) => { L.rect(x, y, w, 5, BLACK); L.rect(x + 1, y, w - 2, 1, st[0]); L.rect(x + 1, y + 1, w - 2, 3, st[1]); };
+    for (let i = 0; i < N; i++) {
+      const a = this.level_(by, i), b = this.level_(by, i + 1), m = floor((a + b) / 2); if (a < -10 || b > H + 10) continue;
+      if (i < N - 1) { L.line(5, m + 4, 5, a, st[3], 2); for (let k = 1; k < 7; k++) { step(33 - k * 3, a - k * (a - m) / 7); step(14 + k * 3, m - k * (m - b) / 7); } deck(2, m, 17); }
+      if (i) { const x = end && i === N - 1 ? 4 : 28; deck(x, a, 62 - x); L.line(x + 4, a + 5, 58, a + 16, BLACK, 3); L.line(x + 5, a + 5, 58, a + 15, st[2]); }
+    }
   },
   drawList(L) {
     const T = Game.time, it = this.items(), S = this.data.saves, low = ['#1a1638', '#241c48', '#33265a', '#4a3064', '#643c66', '#7c4a62'].map(col); low.forEach((c, i) => { L.rect(0, i * 36, W, 36, c); if (i) for (let d = 1; d < 6; d++) L.rect(0, i * 36 - d, W, 1, c, 14 - d * 2.4); }); for (let i = 0; i < 46; i++) if ((T + i * 13) % 150 > 14) L.set((i * 97) % W, (i * 61) % 170, i % 5 ? col('#8a86b8') : WHITE);
@@ -116,15 +135,20 @@ const Tower = {
     });
     const n = S.length, b = it.length - n, w = 120; for (let i = 0; i < b; i++) this.button(L, it[n + i].s, 192 - (b * (w + 6) - 6) / 2 + i * (w + 6), 181, w, Touch.on ? 28 : 18, n + i); if (!Touch.on && Game.mode === 'tower') text(L, '←→↑↓ WYBÓR  ENTER / A = OK  ESC / B = WRÓĆ', 192, 205, col('#8a84b0'), 1, .5);
   },
-  // nagroda za ten poziom; zdobyta wcześniej jest szara (ch = null: postać jeszcze niewylosowana)
-  reward(L, x, R, y, ch, lvl) { text(L, 'NAGRODA', x, y, GREY); (lvl > 1 ? [2, 3] : [2]).forEach((k, i) => { const has = !!ch && this.skins(ch).includes(k); text(L, SKINS[k] + ' ZBROJA' + (has ? ' (MASZ)' : ''), R, y + i * 11, has ? GREY : k > 2 ? EN.gloom[1] : GOLD[1], 1, 1); }); },
+  // nagroda za ten poziom; zdobyta wcześniej jest szara (ch = null: postać jeszcze nieznana)
+  reward(L, x, R, y, ch, lvl) {
+    const D = this.data.done, who = CAMP_FREE[ch], rows = [], own = ch ? this.skins(ch) : [0]; text(L, 'NAGRODA', x, y, GREY);
+    if (!ch) rows.push([['NOWA POSTAĆ', GOLD[1]]]); else if (who && !this.has(who)) rows.push([['POSTAĆ ' + CHARS[who].name, GOLD[1]]]); else if (!this.has(CAMP_KEEPER) && !D[ch]) rows.push([[`KROK DO ORRYNA: ${this.towers + 1} Z ${KEEPER_NEED}`, GOLD[1]]]); else if (who) rows.push([[`MASZ: ${CHARS[who].name}`, GREY]]);
+    if (lvl) { const k = lvl > 1 ? [2, 3] : [2], all = k.every(q => own.includes(q)); rows.push([['ZBROJA ', all ? GREY : WHITE], ...k.map((q, i) => [SKINS[q] + (i < k.length - 1 ? ', ' : ''), own.includes(q) ? GREY : q > 2 ? EN.gloom[1] : GOLD[1]]), ...(all ? [[' (MASZ)', GREY]] : [])]); }
+    if (!rows.length) rows.push([['MASZ JUŻ WSZYSTKO', GREY]]); rows.forEach((q, i) => { let X = R - q.reduce((n, s) => n + s[0].length * 6, 0) + 1; for (const [s, c] of q) { text(L, s, X, y + i * 11, c); X += s.length * 6; } });
+  },
   panel(L) {
     const r = this.run, T = Game.time, N = this.N, x = 178, w = 200, q = TOWER_LEVEL[r.lvl], end = this.stage === 'end', dead = this.stage === 'dead', it = this.items(), lvc = LVCOL[r.lvl], R = x + w - 8; L.rect(x, 6, w, 204, BLACK); L.rect(x + 1, 7, w - 2, 202, GOLD[2]); L.rect(x + 2, 8, w - 4, 200, DARK);
     const big = (S, X, Y, f) => { const h = S.map.map.length * 3; L.rect(X - 3, Y - 3, 72, 72, BLACK); L.rect(X - 2, Y - 2, 70, 70, S.trim[2]); L.rect(X - 1, Y - 1, 68, 68, S.cloth[4]); L.disc(X + 33, Y + 36, 30, S.en[3], 4); headOf(L, S, X, Y + 33 - (h >> 1), 3, f); };
     if (end || dead) {
-      const S = STYLES[r.ch][end ? this.prize.includes(SKINS[3]) ? 3 : 2 : r.skin]; text(L, end ? 'WIEŻA ZDOBYTA!' : 'KONIEC PRÓB', x + w / 2, 14, end ? GOLD.slice(0, 4) : [WHITE, RED], 2, .5); big(S, x + 12, 42); text(L, CHARS[r.ch].name, x + 86, 42, S.en.slice(0, 3), 2);
+      const S = STYLES[r.ch][end ? this.prize.includes(SKINS[3]) ? 3 : this.prize ? 2 : r.skin : r.skin]; text(L, end ? 'WIEŻA ZDOBYTA!' : 'KONIEC PRÓB', x + w / 2, 14, end ? GOLD.slice(0, 4) : [WHITE, RED], 2, .5); big(S, x + 12, 42); text(L, CHARS[r.ch].name, x + 86, 42, S.en.slice(0, 3), 2);
       const row = (s, v2, y, c = WHITE) => { text(L, s, x + 86, y, GREY); text(L, v2, R, y, c, 1, 1); }, mid = (s, y, c) => text(L, s, x + w / 2, y, c, 1, .5); row('POZIOM', q.s, 66, lvc); row(end ? 'CZAS WALKI' : 'ZDOBYTE PIĘTRA', end ? this.clock(r.time) : String(r.f), 79);
-      if (end) { row('PORAŻKI', String(r.loss), 92); if (this.prize) { mid('NOWA ZBROJA: ' + this.prize, 120, floor(T / 14) & 1 ? GOLD[0] : GOLD[1]); mid('ZAŁOŻYSZ JĄ PRZY WYBORZE', 132, GREY); } if (this.data.done[r.ch].lvl < 2) mid('NA TRUDNEJ CZEKA MROCZNA', 145, LVCOL[2]); }
+      if (end) { row('PORAŻKI', String(r.loss), 92); const fl = floor(T / 14) & 1 ? GOLD[0] : GOLD[1], my = this.data.done[r.ch], up = []; if (this.freed.length) up.push(['UWOLNIONO: ' + this.freed.map(c => CHARS[c].name).join(', '), fl]); else if (!this.has(CAMP_KEEPER)) up.push([`KROK DO ORRYNA: ${this.towers} Z ${KEEPER_NEED}`, WHITE]); if (this.prize) up.push(['NOWA ZBROJA: ' + this.prize, fl]); if (!my.gold) up.push(['NA NORMALNEJ CZEKA ZŁOTA ZBROJA', GREY]); if (my.lvl < 2) up.push(['NA TRUDNEJ CZEKA MROCZNA ZBROJA', GREY]); up.slice(0, 3).forEach((u, i) => mid(u[0], 118 + i * 13, u[1])); }
     } else {
       const boss = this.boss, foe = this.foe(), S = STYLES[foe][this.alt(1)], lv = this.level(), a = boss ? 'MIASTO ZAĆMIENIA' : (ARENAS.find(k => k.short === TOWER_HOME[foe]) || { name: 'LOSOWA ARENA' }).name;
       text(L, boss ? 'SZCZYT WIEŻY' : `PIĘTRO ${r.f + 1} Z ${N}`, x + 10, 14, GOLD.slice(0, 3), 2); this.hearts(L, x + 10, 34, r.lives, q.lives); text(L, 'PRÓBY', x + 14 + q.lives * 10, 34, GREY); text(L, q.s, R, 34, lvc, 1, 1);

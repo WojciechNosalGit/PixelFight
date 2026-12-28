@@ -10,7 +10,7 @@ const Mode = {
     this.kind = kind; const d = src || (Touch.on ? 'touch' : c.dev.find(q => q !== 'cpu') || 'kbA'); c.dev = [d.startsWith('pad') && !Pads.get(+d[3]) ? 'kbA' : d, 'cpu'];
   },
   leave() { if (!this.kind) return; const c = Game.cfg, ch = c.ch[0], any = c.any[0]; Object.assign(c, this.keep); c.ch[0] = ch; c.any[0] = any; this.kind = ''; this.keep = null; },
-  select() { const c = Game.cfg; if (this.tower) c.any[1] = true; Sel.open(); },
+  select() { const c = Game.cfg; if (this.tower) { c.any[1] = true; if (!Tower.has(c.ch[0])) c.ch[0] = ROSTER.find(k => Tower.has(k)); } Sel.open(); },
   // ── zaczepy wołane przez grę ──
   need() { return this.tower ? Tower.boss ? 2 : 1 : this.train ? 1 : Game.cfg.need; },
   theme(t) { return this.tower ? Tower.boss ? 2 : Tower.run.f % 3 : t; },
