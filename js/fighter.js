@@ -62,7 +62,8 @@ class Fighter {
       if (n >= 0) { this.press = {}; if (Game.pt <= 60) return false; Game.finisher(this, n); return true; } // przyciski z ostatniej serii się nie liczą: wybór dopiero z napisem
     }
     if (this.stone > 0) return false; // kamienna skóra: można chodzić, skakać i blokować, ale nie atakować ani robić uniku
-    if (this.press.U > 0 && g && this.power >= 100 && this.opp.rising) { if (this.press.U <= 1 && !this.ai) { this.take('U'); Fx.say(this.x, this.gx - 78, 'RYWAL LEŻY', EN.gold); Snd.play('deny'); } } // superatak czeka, aż rywal wstanie; moc zostaje
+    const late = this.opp.charging || !!Game.cine; // rywal odpalił superatak pierwszy
+    if (this.press.U > 0 && g && this.power >= 100 && (late || this.opp.rising)) { if (this.press.U <= 1 && !this.ai) { this.take('U'); Fx.say(this.x, this.gx - 78, late ? 'RYWAL PIERWSZY' : 'RYWAL LEŻY', EN.gold); Snd.play('deny'); } } // superatak czeka, aż rywal wstanie albo skończy swój; moc zostaje
     else if (this.press.U > 0 && g && this.power >= 100) { this.take('U'); this.power = 0; Game.ultStart(this); return true; }
     if (this.press.S > 0) {
       const k = !g ? 'A' : h.d ? 'D' : fw ? 'F' : bk ? 'B' : 'S', cost = this.info.cost && this.info.cost[k] || 20;
@@ -319,7 +320,7 @@ class Fighter {
     a.held = out; a.t = Dice.irnd([14, 8, 4][L], [34, 20, 12][L]);
     const seq = (...q) => { a.q = q; a.qt = 1; a.t = 6; };
     if (o.st === 'down' || o.st === 'getup') { if (d < 60) out[bk] = 1; return out; }
-    if (this.power >= 100 && d < 130 && !o.rising && Dice.chance([.2, .45, .75][L])) { out.U = 1; a.t = 3; return out; }
+    if (this.power >= 100 && d < 130 && !o.rising && !o.charging && Dice.chance([.2, .45, .75][L])) { out.U = 1; a.t = 3; return out; }
     if (o.st === 'launched' && d < 80) { Dice.chance(.5) ? seq({ L: 1 }, { L: 1, n: 8 }, { L: 1 }) : (out.H = 1, a.t = 3); return out; }
     if (this.power >= 20 && Dice.chance([.6, 1, 1.3][L] * this.backIdea(d))) { out[bk] = 1; out.S = 1; a.t = 4; return out; }
     if (this.info.near && Dice.chance([.6, 1, 1.3][L] * this.info.near(this, o, d))) { out[fw] = 1; out.S = 1; a.t = 4; return out; }

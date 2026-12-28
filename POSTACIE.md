@@ -180,7 +180,7 @@ Wszystkie postacie mają ten sam zestaw. Różnią się siłą, a Nekros i Ankha
 - **Superatak 2** to fala mocy, która biegnie po ziemi na ok. 300 pikseli. Można ją przeskoczyć. Po trafieniu zaczyna się wielkie przyzwanie na cały ekran, a życie schodzi na jego końcu.
 - **Superatak 3** zaczyna się taką samą falą mocy. Po trafieniu następuje szybka scena w ruchu: seria ciosów z wielu stron, a kamera goni akcję. Życie też schodzi na końcu.
 - Superataku nie da się sparować ani skontrować. Można go zablokować tylko z pełnym paskiem gardy (świeci wtedy na złoto), a garda i tak pęka. Gdy brakuje choćby odrobiny, superatak przechodzi przez blok. Zostaje unik, skok, odsunięcie się albo wyrwanie się.
-- Rozpędzonego superataku nic nie przerwie: do chwili uderzenia atakującego nie ruszają ciosy, moce ani pociski. Gdy spotkają się dwa superataki, wygrywa ten, który trafi pierwszy.
+- Rozpędzonego superataku nic nie przerwie: do chwili uderzenia atakującego nie ruszają ciosy, moce ani pociski. W tym czasie rywal nie może odpalić swojego: pojawia się napis „RYWAL PIERWSZY”, a jego moc zostaje. Gdy superatak chybi, rywal może od razu odpowiedzieć własnym.
 - Superatak nie wystartuje, gdy rywal leży, wstaje albo jest jeszcze chroniony tuż po wstaniu. Pojawia się napis „RYWAL LEŻY”, a moc zostaje.
 - Gdy superatak nie wejdzie, napis mówi dlaczego: „UNIK!”, „PUDŁO!” albo „GARDA ZŁAMANA!”.
 - Dźwięki: `sygnaly/superatak-gotowy` przy pełnym pasku, `sygnaly/brak-mocy` przy próbie bez mocy.
