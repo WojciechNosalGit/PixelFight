@@ -251,6 +251,8 @@ Dwa tryby dla jednego gracza, dostępne z menu głównego. Zwykły pojedynek i g
 - Można mieć do sześciu zapisanych kampanii naraz, także kilka tą samą postacią. Gdy jest jakiś zapis, w menu zamiast „Kampania” są „Wczytaj kampanię” (lista zapisów, od ostatnio granej) i „Nowa kampania”. Zapis znika po zdobyciu wieży, po utracie ostatniej próby albo przez „Usuń zapis”. Gdy nie ma miejsca, „Nowa kampania” prosi o usunięcie jednego.
 - **Postacie odblokowuje się po kolei**, ale tylko w kampanii. W zwykłej walce, treningu i online dostępni są wszyscy. Na start są Vaelis, Kage i Ankhar. Przejście wieży uwalnia następną postać: Vaelis → Isvara → Gorvald, Kage → Zhaira → Morgrath, Ankhar → Nekros. Orryn dochodzi po zdobyciu wieży ośmioma innymi postaciami.
 - Nagrody: poziom łatwy daje postać, normalny postać i **złotą zbroję**, a trudny postać, złotą i **mroczną**. Zbroja zmienia tylko wygląd i jest tej postaci, która zdobyła wieżę. Nagrodę widać pod trudnością i na ekranie wieży, już zdobyta jest szara. Zbroję wybiera się w wierszu „Zbroja” na ekranie wyboru; online zbroje są zawsze zwykłe.
+- Twój Cień czeka na arenie Twojej postaci. Orryn nie ma własnej, więc walczy z nim w Mieście Zaćmienia.
+- **Historia:** każda postać ma własny wstęp, rozmowy przed walką i po wygranej z każdym rywalem, rozmowę z Cieniem i zakończenie. Enter / A pokazuje następną kwestię, a Esc / B pomija całą rozmowę (na telefonie dotknięcie ekranu i przycisk „Pomiń”). Po przegranej rozmowa przed walką już się nie powtarza.
 - Gwiazdka na portrecie oznacza zdobytą Wieżę, czerwona: na poziomie trudnym.
 - Zapis leży w przeglądarce (`localStorage`, klucz `pixelfight-wieza`). Wyczyszczenie danych przeglądarki go usuwa.
 
@@ -1300,6 +1302,8 @@ Fala po ziemi i szybka scena w ruchu, 28,5 obrażeń.
 | Kto jest na start w kampanii i kto kogo uwalnia | `js/tower.js` | `CAMP_START`, `CAMP_FREE`, `KEEPER_NEED` |
 | Małe figurki na wieży i ich broń | `js/mini.js` | `drawMini`, `MINI_ARM` |
 | Na jakiej arenie walczy postać w kampanii | `js/tower.js` | `const TOWER_HOME` |
+| Teksty rozmów w kampanii | `js/story.js` | `STORY` (plik powstaje z `robocze/historia/wszystkie.md` poleceniem `node robocze/historia/do-gry.js`) |
+| Wygląd okienka rozmowy i tempo pisania | `js/talk.js` | `const Talk` |
 | Zachowanie rywala i opcje treningu | `js/training.js` | `const TRAIN_FOE`, `foe(`, `items(` |
 | Kolory złotej i mrocznej zbroi | `js/mode.js` | `STYLES[c][2]`, `STYLES[c][3]` |
 | Wygląd aren (kolory, tło, cząsteczki) | `js/arenas/*.js` | nazwa areny, np. `wisnie.js`; wspólne narzędzia w `js/stage.js` |
@@ -1506,7 +1510,7 @@ Poza tym plikiem:
 
 Pierwsza piątka jest zrobiona starszym sposobem i rozłożona po plikach z rozdziału 13.
 
-Ekran wyboru sam układa portrety w dwóch rzędach na środku. Nowa postać trafia też od razu do puli losowej postaci, którą może wybrać gracz albo bot (`draft(` w `js/select.js`). Do rywali w kampanii dołącza sama (gra losuje wtedy siedmiu z większej grupy), razem ze złotą i mroczną zbroją. Żeby dało się nią grać w kampanii, dopisz w `CAMP_FREE` w `js/tower.js`, kto ją uwalnia (Nekros, Gorvald i Morgrath mają wolne miejsce); kto już przeszedł wieżę tą postacią, dostanie nową od razu. Broń małej figurki dopisz w `MINI_ARM` w `js/mini.js`, bez tego trzyma miecz; jeśli ma własną arenę, dopisz ją w `TOWER_HOME` w `js/tower.js`, bez tego walczy na losowej.
+Ekran wyboru sam układa portrety w dwóch rzędach na środku. Nowa postać trafia też od razu do puli losowej postaci, którą może wybrać gracz albo bot (`draft(` w `js/select.js`). Do rywali w kampanii dołącza sama (gra losuje wtedy siedmiu z większej grupy), razem ze złotą i mroczną zbroją. Rozmowy dopisuje się w `js/story.js`; gdy ich brakuje, gra po prostu je pomija. Żeby dało się nią grać w kampanii, dopisz w `CAMP_FREE` w `js/tower.js`, kto ją uwalnia (Nekros, Gorvald i Morgrath mają wolne miejsce); kto już przeszedł wieżę tą postacią, dostanie nową od razu. Broń małej figurki dopisz w `MINI_ARM` w `js/mini.js`, bez tego trzyma miecz; jeśli ma własną arenę, dopisz ją w `TOWER_HOME` w `js/tower.js`, bez tego walczy na losowej.
 
 ### Jak dodać nową arenę
 

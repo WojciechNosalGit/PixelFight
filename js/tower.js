@@ -20,7 +20,7 @@ const Tower = {
     try {
       const o = JSON.parse(localStorage.getItem('pixelfight-wieza')) || {}, D = this.data; for (const c of ROSTER) { const d = o.done && o.done[c]; if (d && [0, 1, 2].includes(d.lvl) && d.time > 0) D.done[c] = { lvl: d.lvl, time: d.time, loss: d.loss | 0, gold: d.lvl > 0 || d.gold !== false }; } // zapis sprzed odblokowywania nie ma pola gold: złota zbroja z łatwej zostaje
       if (Array.isArray(o.skin)) D.skin = [0, 1].map(i => [0, 2, 3].includes(o.skin[i]) ? o.skin[i] : 0);
-      const old = o.run ? [o.run] : []; for (const r of (Array.isArray(o.saves) ? o.saves : old).slice(0, SAVES)) if (r && ROSTER.includes(r.ch) && TOWER_LEVEL[r.lvl] && Array.isArray(r.order) && r.order.length && r.order.every(c => ROSTER.includes(c) && c !== r.ch) && r.f >= 0 && r.f <= r.order.length && r.lives > 0) D.saves.push({ at: +r.at || 0, ch: r.ch, lvl: r.lvl, order: r.order, f: r.f | 0, lives: min(r.lives | 0, 5), loss: r.loss | 0, time: r.time | 0, skin: this.skins(r.ch).includes(r.skin) ? r.skin : 0 });
+      const old = o.run ? [o.run] : []; for (const r of (Array.isArray(o.saves) ? o.saves : old).slice(0, SAVES)) if (r && ROSTER.includes(r.ch) && TOWER_LEVEL[r.lvl] && Array.isArray(r.order) && r.order.length && r.order.every(c => ROSTER.includes(c) && c !== r.ch) && r.f >= 0 && r.f <= r.order.length && r.lives > 0) D.saves.push({ at: +r.at || 0, ch: r.ch, lvl: r.lvl, order: r.order, f: r.f | 0, lives: min(r.lives | 0, 5), loss: r.loss | 0, time: r.time | 0, said: Number.isInteger(r.said) ? r.said : -1, skin: this.skins(r.ch).includes(r.skin) ? r.skin : 0 });
     } catch (e) { }
   },
   save() { if (this.kept) this.run.at = Date.now(); this.write(); },
@@ -50,8 +50,20 @@ const Tower = {
   begin() { // po wyborze postaci
     const c = Game.cfg, ch = c.any[0] ? pick(ROSTER.filter(k => this.has(k))) : c.ch[0]; let order = ROSTER.filter(k => k !== ch && k !== CAMP_KEEPER); for (let k = order.length - 1; k > 0; k--) { const q = irnd(0, k); [order[k], order[q]] = [order[q], order[k]]; }
     order = ch === CAMP_KEEPER ? order.slice(0, FLOORS) : [...order.slice(0, FLOORS - 1), CAMP_KEEPER]; // strażnik wieży zawsze tuż przed szczytem
-    this.run = { ch, lvl: c.lvl[1], order, f: 0, lives: TOWER_LEVEL[c.lvl[1]].lives, loss: 0, time: 0, skin: Sel.skin(0) }; this.data.saves.push(this.run); this.save(); this.v = -1; this.show('map');
+    this.run = { ch, lvl: c.lvl[1], order, f: 0, lives: TOWER_LEVEL[c.lvl[1]].lives, loss: 0, time: 0, said: -1, skin: Sel.skin(0) }; this.data.saves.push(this.run); this.save(); const go = () => { this.v = -1; this.show('map'); }, D = STORY[ch]; if (!D) return go(); this.scene(); Talk.play(D.in.map(s => ({ ...this.say([ch, s]), solo: 1 })), go);
   },
+  // ── historia: teksty są w js/story.js, `said` = piętro, na którym rozmowa już była ──
+  say([who, s]) { const side = +(who !== this.run.ch); return { n: who === 'cien' ? 'CIEŃ' : CHARS[who].name, S: Game.f[side].S, side, s }; },
+  words(foe, part) { const D = STORY[this.run.ch], q = D && D.r[foe]; return q ? q[part].map(l => this.say(l)) : []; },
+  hold() { Game.phase = 'talk'; Game.hudT = Game.hudK = 0; for (const f of Game.f) { f.lock = true; f.set_('move'); } }, // postacie stoją i czekają
+  // spokojna scena na arenie bohatera, na wstęp i zakończenie
+  scene(other) { const c = Game.cfg, r = this.run, a = this.home(r.ch); c.ch = [r.ch, other || ROSTER.find(k => k !== r.ch)]; c.any = [false, false]; Stage.arena = max(0, a); Game.newMatch(false); Stage.theme = 0; Snd.intensity = 0; this.hold(); if (!other) Game.f[0].x = SW / 2 - 20; },
+  after() { // po wygranej: słowa rywala, a po zdobyciu wieży zakończenie
+    const r = this.run, top = r.f >= this.N, D = STORY[r.ch]; Talk.play(this.words(top ? 'cien' : r.order[r.f - 1], 1), () => {
+      if (!top || !D) return this.show(top ? 'end' : 'map'); this.scene((D.end.find(l => l[0] !== r.ch) || [])[0]); Talk.play([...D.end.map(l => this.say(l)), { ...this.say([r.ch, D.fin]), solo: 1 }], () => this.show('end'));
+    });
+  },
+  home(ch) { const a = ARENAS.findIndex(q => q.short === TOWER_HOME[ch]); return a >= 0 && Stage.ready(a) ? a : -1; }, // arena postaci, -1 = nie ma własnej
   show(s) { this.stage = s; this.t = 0; Game.demo = false; Game.mode = 'tower'; Game.sel = 0; Snd.intensity = 0; },
   get need() { return TOWER_WINS[+this.boss]; },
   level() { const k = this.run.f / (this.N - 1), q = TOWER_LEVEL[this.run.lvl]; return this.boss ? q.boss[0] : q.steps.filter(s => k >= s[0]).pop()[1]; },
@@ -59,7 +71,8 @@ const Tower = {
   alt(i) { const r = this.run; return !i ? r.skin : this.boss ? (r.skin === 3 ? 1 : 3) : 0; },
   fight() {
     const c = Game.cfg, r = this.run; c.ch = [r.ch, this.foe()]; c.any = [false, false]; c.lvl = [1, this.level()];
-    const a = this.boss ? 0 : ARENAS.findIndex(q => q.short === TOWER_HOME[this.foe()]); Stage.arena = a >= 0 && Stage.ready(a) ? a : Stage.random(); Game.newMatch(false);
+    const a = this.home(this.foe()); Stage.arena = a >= 0 ? a : this.boss ? 0 : Stage.random(); Game.newMatch(false); // Cień czeka na arenie bohatera
+    if (r.said === r.f) return; const w = this.words(this.boss ? 'cien' : this.foe(), 0); if (w.length) { this.hold(); Talk.play(w, () => { r.said = r.f; this.save(); Game.startRound(); Game.mode = 'fight'; }); }
   },
   ready() { if (!this.boss) return; const b = Game.f[1], [, pw, tough] = TOWER_LEVEL[this.run.lvl].boss; b.info = { ...b.info, title: 'WŁADCA WIEŻY', pw: b.info.pw * pw, tough: (b.info.tough || 1) * tough }; b.name = 'TWÓJ CIEŃ'; },
   over(w) {
@@ -76,7 +89,7 @@ const Tower = {
 
   items() {
     const menu = { s: 'MENU', go: () => this.menu() }, out = { s: 'ZAPISZ I WYJDŹ', go: () => this.menu() }, fresh = { s: 'NOWA KAMPANIA', go: () => this.fresh() }, r = this.run;
-    if (Game.mode === 'over') return this.won ? [{ s: 'DALEJ', go: () => this.show(r.f >= this.N ? 'end' : 'map') }] : r.lives > 0 ? [{ s: 'JESZCZE RAZ', go: () => this.fight() }, { s: 'WRÓĆ DO WIEŻY', go: () => { this.v = r.f; this.show('map'); } }, out] : [fresh, menu];
+    if (Game.mode === 'over') return this.won ? [{ s: 'DALEJ', go: () => this.after() }] : r.lives > 0 ? [{ s: 'JESZCZE RAZ', go: () => this.fight() }, { s: 'WRÓĆ DO WIEŻY', go: () => { this.v = r.f; this.show('map'); } }, out] : [fresh, menu];
     if (Game.mode === 'pause') return [{ s: 'WRÓĆ DO WALKI', go: () => Game.resume() }, { s: 'STEROWANIE', go: src => Help.open('pause', src) }, { s: 'USTAWIENIA', go: () => Game.settings('pause') }, { s: 'PEŁNY EKRAN', go: () => fullscreen() }, { s: 'PODDAJ PIĘTRO', go: () => Game.ask('STRACISZ JEDNĄ PRÓBĘ', () => this.giveUp()) }, { s: 'ZAPISZ I WYJDŹ', go: () => Game.ask('NIE STRACISZ ŻADNEJ PRÓBY', () => this.menu(), 'ZAPISAĆ I WYJŚĆ?', 'TO PIĘTRO ZACZNIESZ OD NOWA') }];
     if (this.stage === 'load') return [...this.data.saves.map(q => ({ s: CHARS[q.ch].name, go: () => this.choose(q) })), ...(this.pick ? [] : [{ s: 'USUŃ ZAPIS', go: () => this.list('del') }]), { s: 'WRÓĆ', go: () => this.back() }];
     return this.stage === 'map' ? [{ s: 'WALCZ!', go: () => this.fight() }, out] : [fresh, menu];
@@ -152,7 +165,7 @@ const Tower = {
       const row = (s, v2, y, c = WHITE) => { text(L, s, x + 86, y, GREY); text(L, v2, R, y, c, 1, 1); }, mid = (s, y, c) => text(L, s, x + w / 2, y, c, 1, .5); row('POZIOM', q.s, 66, lvc); row(end ? 'CZAS WALKI' : 'ZDOBYTE PIĘTRA', end ? this.clock(r.time) : String(r.f), 79);
       if (end) { row('PORAŻKI', String(r.loss), 92); const fl = floor(T / 14) & 1 ? GOLD[0] : GOLD[1], my = this.data.done[r.ch], up = []; if (this.freed.length) up.push(['UWOLNIONO: ' + this.freed.map(c => CHARS[c].name).join(', '), fl]); else if (!this.has(CAMP_KEEPER)) up.push([`KROK DO ORRYNA: ${this.towers} Z ${KEEPER_NEED}`, WHITE]); if (this.prize) up.push(['NOWA ZBROJA: ' + this.prize, fl]); if (!my.gold) up.push(['NA NORMALNEJ CZEKA ZŁOTA ZBROJA', GREY]); if (my.lvl < 2) up.push(['NA TRUDNEJ CZEKA MROCZNA ZBROJA', GREY]); up.slice(0, 3).forEach((u, i) => mid(u[0], 118 + i * 13, u[1])); }
     } else {
-      const boss = this.boss, foe = this.foe(), S = STYLES[foe][this.alt(1)], lv = this.level(), a = boss ? 'MIASTO ZAĆMIENIA' : (ARENAS.find(k => k.short === TOWER_HOME[foe]) || { name: 'LOSOWA ARENA' }).name;
+      const boss = this.boss, foe = this.foe(), S = STYLES[foe][this.alt(1)], lv = this.level(), a = (ARENAS.find(k => k.short === TOWER_HOME[foe]) || { name: boss ? ARENAS[0].name : 'LOSOWA ARENA' }).name;
       text(L, boss ? 'SZCZYT WIEŻY' : `PIĘTRO ${r.f + 1} Z ${N}`, x + 10, 14, GOLD.slice(0, 3), 2); this.hearts(L, x + 10, 34, r.lives, q.lives); text(L, 'PRÓBY', x + 14 + q.lives * 10, 34, GREY); text(L, q.s, R, 34, lvc, 1, 1);
       big(S, x + 12, 51); const X = x + 86; text(L, boss ? 'TWÓJ' : CHARS[foe].name, X, 51, S.en.slice(0, 3), 2); if (boss) text(L, 'CIEŃ', X, 68, S.en.slice(0, 3), 2);
       if (!boss) { const t = CHARS[foe].title.split(' '); t.forEach((s, i) => text(L, s, X, 69 + i * 9, GREY)); } else text(L, 'WŁADCA WIEŻY', X, 85, GREY);
