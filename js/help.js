@@ -11,8 +11,8 @@ const Help = {
   LISTS: [['CIOSY I KOMBINACJE', [['SERIA CIOSÓW', 'L L L'], ['SERIA Z MOCĄ', 'L L L S'], ['PODCIĘCIE', 'd + H'], ['PODBICIE W GÓRĘ', 'd + L'], ['COMBO W POWIETRZU', 'd + L u L S'], ['CIOS W SKOKU', 'u L'], ['UDERZENIE O ZIEMIĘ', 'u H'], ['FINISHER 1-4', 'S / H / L / U']]],
     ['MOCE I OBRONA', [['MOC', 'S'], ['MOC Z KIERUNKIEM', 'l / r / u / d + S'], ['SUPERATAK (PEŁNY PASEK)', 'U'], ['BLOK (TRZYMAJ)', 'B'], ['PARADA (TUŻ PRZED CIOSEM)', 'B'], ['UNIK', 'D'], ['WYRWIJ SIĘ (40 MOCY)', 'B + D']]]],
 
-  open(from, src) { this.tab = src && src.startsWith('pad') ? 1 : this.use[0]; Game.back = from; Game.mode = 'help'; },
-  close() { Game.mode = Game.back; Snd.play('ok', '', 1); },
+  open(from, src) { this.tab = src && src.startsWith('pad') ? 1 : this.use[0]; this.from = from; Game.mode = 'help'; },
+  close() { Game.mode = this.from; Snd.play('ok', '', 1); },
   set(n) { if (n === this.tab) return; this.tab = n; Snd.play('move', '', 1); },
   tick(I) {
     if (I.back) return this.close();

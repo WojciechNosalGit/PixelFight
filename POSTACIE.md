@@ -1,6 +1,6 @@
 # Postacie, mechaniki i dźwięki
 
-Zbiorczy opis wszystkich postaci w grze Pixel Fight: kim są, co robią ich ciosy, jakie dźwięki im towarzyszą i gdzie to zmienić w kodzie. Stan na 27.12.2026.
+Zbiorczy opis wszystkich postaci w grze Pixel Fight: kim są, co robią ich ciosy, jakie dźwięki im towarzyszą i gdzie to zmienić w kodzie. Stan na 28.12.2026.
 
 **Spis treści**
 
@@ -233,6 +233,37 @@ W rozpiskach postaci te cztery momenty są pominięte.
 | K.O.                                | `magia/wybuch` + `magia/wybuch-bas`                            |
 | Mało życia                        | `sygnaly/bicie-serca` (trzy uderzenia przy spadku poniżej 25 i znów poniżej 12)        |
 | Zegar                               | `sygnaly/tykanie` (10–4 s), `sygnaly/tykanie-koniec` (3–1 s) |
+
+### 3.8. Kampania i Trening
+
+Dwa tryby dla jednego gracza, dostępne z menu głównego. Zwykły pojedynek i gra online działają bez nich tak samo jak wcześniej.
+
+**Kampania.** Wspinasz się na wieżę (w kodzie `Tower`). Walczysz po kolei ze wszystkimi pozostałymi postaciami (losowa kolejność, każda na swojej arenie), a na szczycie czeka Twój Cień: mroczna wersja Twojej postaci. Zwykłe piętro to jedna runda, walka z Cieniem trwa do dwóch wygranych.
+
+| Trudność | Próby | Boty na piętrach | Twój Cień |
+|---|---|---|---|
+| Łatwa | 5 | 1–6 łatwy, 7–8 normalny | bot normalny, dostaje 95% obrażeń |
+| Normalna | 3 | 1–2 łatwy, 3–7 normalny, 8 trudny | bot trudny, siła +5%, dostaje 90% obrażeń |
+| Trudna | 2 | 1–2 normalny, 3–8 trudny | bot trudny, siła +15%, dostaje 80% obrażeń |
+
+- Przegrana albo poddanie piętra zabiera jedną próbę. Po ostatniej Wieża zaczyna się od nowa. Remis powtarza rundę i nic nie kosztuje.
+- Postęp zapisuje się sam po każdym piętrze. „Zapisz i wyjdź” (na wieży i w pauzie) wraca do menu bez utraty próby, a przerwane piętro zaczyna się od nowa.
+- Można mieć do sześciu zapisanych kampanii naraz, także kilka tą samą postacią. Gdy jest jakiś zapis, w menu zamiast „Kampania” są „Wczytaj kampanię” (lista zapisów, od ostatnio granej) i „Nowa kampania”. Zapis znika po zdobyciu wieży, po utracie ostatniej próby albo przez „Usuń zapis”. Gdy nie ma miejsca, „Nowa kampania” prosi o usunięcie jednego.
+- Nagroda za przejście: **złota zbroja** dla tej postaci, a za poziom trudny także **mroczna**. Zmienia tylko wygląd. Nagrodę za wybrany poziom widać pod trudnością i na ekranie wieży, już zdobyta jest szara. Wybiera się ją w wierszu „Zbroja” na ekranie wyboru; online zbroje są zawsze zwykłe.
+- Gwiazdka na portrecie oznacza zdobytą Wieżę, czerwona: na poziomie trudnym.
+- Zapis leży w przeglądarce (`localStorage`, klucz `pixelfight-wieza`). Wyczyszczenie danych przeglądarki go usuwa.
+
+**Trening.** Walka bez końca i bez zegara: nikt nie ginie, a życie wraca chwilę po serii. Na ekranie widać obrażenia ostatniego ciosu, całej serii i rekord, a na komputerze także ostatnio naciśnięte przyciski. W pauzie ustawia się:
+
+| Opcja | Wartości |
+|---|---|
+| Rywal | stoi, kuca, skacze, blokuje, paruje, bije, używa mocy, superatak, bot łatwy, normalny, trudny |
+| Moc | zwykła, bez końca |
+| Superatak | losowy albo jeden z trzech |
+| Zasięg ciosów | ukryty, widoczny (niebieska ramka: tu można trafić, czerwona: cios trafia) |
+| Przyciski | ukryte, widoczne |
+
+„Finishery” od razu ustawia chwilę „DOBIJ GO!”. Klawisz Backspace ustawia obie postacie od nowa.
 
 ---
 
@@ -1262,6 +1293,11 @@ Fala po ziemi i szybka scena w ruchu, 28,5 obrażeń.
 | Sceny superataku 3                                                          | `js/ults3.js`   | np. `+vaelis3`; rysunki (koń, pięść, Anubis, lis, feniks) w `Object.assign(Big`                                                   |
 | Losowanie superataku                                                        | `js/game.js`    | `ultDraw(`                                                                                                                              |
 | Kolory, hełm, broń, zbroję                                               | `js/knight.js`  | `STYLES`, `HELM`, `drawSword`, `drawKnight`                                                                                       |
+| Trudność kampanii: próby, poziomy botów, siła Cienia | `js/tower.js` | `const TOWER_LEVEL` |
+| Liczbę zapisów kampanii (lista mieści sześć) | `js/tower.js` | `const SAVES` |
+| Na jakiej arenie walczy postać w kampanii | `js/tower.js` | `const TOWER_HOME` |
+| Zachowanie rywala i opcje treningu | `js/training.js` | `const TRAIN_FOE`, `foe(`, `items(` |
+| Kolory złotej i mrocznej zbroi | `js/mode.js` | `STYLES[c][2]`, `STYLES[c][3]` |
 | Wygląd aren (kolory, tło, cząsteczki) | `js/arenas/*.js` | nazwa areny, np. `wisnie.js`; wspólne narzędzia w `js/stage.js` |
 | Ekran wyboru areny | `js/arena.js` | `const Arena` |
 | Efekty: iskry, ogień, piasek, kolory energii                               | `js/fx.js`      | `const EN`, `const Fx`                                                                                                                |
@@ -1466,7 +1502,7 @@ Poza tym plikiem:
 
 Pierwsza piątka jest zrobiona starszym sposobem i rozłożona po plikach z rozdziału 13.
 
-Ekran wyboru sam układa portrety w dwóch rzędach na środku. Nowa postać trafia też od razu do puli losowej postaci, którą może wybrać gracz albo bot (`draft(` w `js/select.js`).
+Ekran wyboru sam układa portrety w dwóch rzędach na środku. Nowa postać trafia też od razu do puli losowej postaci, którą może wybrać gracz albo bot (`draft(` w `js/select.js`). Do kampanii dołącza sama, razem ze złotą i mroczną zbroją; jeśli ma własną arenę, dopisz ją w `TOWER_HOME` w `js/tower.js`, bez tego walczy na losowej.
 
 ### Jak dodać nową arenę
 

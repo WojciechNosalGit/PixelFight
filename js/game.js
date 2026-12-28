@@ -20,15 +20,15 @@ const Game = {
 
   // ── przebieg meczu ──
   newMatch(demo) {
-    JOBS.length = 0; const c = this.cfg, ch = demo ? ROSTER.slice().sort(() => random() - .5).slice(0, 2) : c.ch, dv = demo ? ['cpu', 'cpu'] : c.dev;
-    this.demo = demo; this.f = [new Fighter(0, ch[0], 0, dv[0]), new Fighter(1, ch[1], ch[0] === ch[1] ? 1 : 0, dv[1])]; this.round = 1; this.need = demo ? 1 : c.need; Stage.theme = demo ? irnd(0, 2) : 0; Arena.on = false; if (demo) Stage.arena = Stage.random(); Stage.keep(); this.startRound(); this.mode = !demo ? 'fight' : this.mode === 'help' || this.mode === 'settings' || this.mode === 'online' ? this.mode : 'menu'; /* nowa walka w tle nie zamyka otwartego okna */ Snd.intensity = demo ? 0 : 1;
+    if (demo) Mode.leave(); JOBS.length = 0; const c = this.cfg, ch = demo ? ROSTER.slice().sort(() => random() - .5).slice(0, 2) : c.ch, dv = demo ? ['cpu', 'cpu'] : c.dev;
+    this.demo = demo; this.f = [new Fighter(0, ch[0], demo || Net.on ? 0 : Mode.alt(0), dv[0]), new Fighter(1, ch[1], demo || Net.on ? (ch[0] === ch[1] ? 1 : 0) : Mode.alt(1), dv[1])]; this.round = 1; this.need = demo ? 1 : Mode.need(); Stage.theme = demo ? irnd(0, 2) : Mode.theme(0); Mode.ready(); Arena.on = false; if (demo) Stage.arena = Stage.random(); Stage.keep(); this.startRound(); this.mode = !demo ? 'fight' : this.mode === 'help' || this.mode === 'settings' || this.mode === 'online' || (this.mode === 'confirm' && this.askFrom === 'menu') ? this.mode : 'menu'; /* nowa walka w tle nie zamyka otwartego okna */ Snd.intensity = demo ? 0 : 1;
   },
   startRound() {
     for (const f of this.f) { f.reset(); f.lock = true; f.build(); } Object.assign(this, { beats: 0, shots: [], zones: [], tweens: [], cine: null, hook: null, paint: null, ink: null, warp: null, phase: 'intro', pt: 0, clock: 90, ts: 1, tsT: 0, stop: 0, dimT: 0, dim: 0, bars: 0, hudT: 1, msg: null, sub: '', phaseBack: null });
     Fx.clear(); Cam.tgt = null; Cam.ext = 0; Cam.x = SW / 2; this.flash('#000000', 1);
-    if (this.demo) { this.phase = 'fight'; for (const f of this.f) { f.lock = false; f.power = 90; } }
+    if (this.demo) { this.phase = 'fight'; for (const f of this.f) { f.lock = false; f.power = 90; } } else Mode.start();
   },
-  endMatch(w) { this.phase = 'over'; this.pt = 0; if (!this.demo) this.hudT = 0; this.winner = w; if (!this.demo) this.sel = 0; w.lock = true; if (w.st !== 'win') w.set_('win'); if (!this.demo) this.mode = 'over'; Snd.intensity = 0; this.msg = null; Snd.fanfare(); Voice.cry(w, 'win'); Cam.tgt = { x: w.x, y: GROUND - 56, z: 1.3, roll: 0, spd: .07 }; },
+  endMatch(w) { if (Mode.over(w)) return; this.phase = 'over'; this.pt = 0; if (!this.demo) this.hudT = 0; this.winner = w; if (!this.demo) this.sel = 0; w.lock = true; if (w.st !== 'win') w.set_('win'); if (!this.demo) this.mode = 'over'; Snd.intensity = 0; this.msg = null; Snd.fanfare(); Voice.cry(w, 'win'); Cam.tgt = { x: w.x, y: GROUND - 56, z: 1.3, roll: 0, spd: .07 }; },
   pause() { if (Net.on) return; /* online nie ma pauzy */ if (this.mode === 'fight') { this.mode = 'pause'; this.sel = 0; Snd.play('ok'); } },
 
   // przycisk, który zamknął pauzę, nie może od razu wykonać ciosu
@@ -41,12 +41,12 @@ const Game = {
       if (long && p === 1) Cam.tgt = { x: a.x, y: GROUND - 46, z: 1.8, roll: 0, spd: .5 };
       if (long && (p === 16 || p === 66)) { const f = p === 16 ? a : b; f.play([[12, POSE.win, 'back']]); f.gcT = 1; f.elec ? Cine.tipBolt(f) : Cine.jets(f, 12); this.banner(f.name, 44, f.S.en, 3, 150); this.sub = f.ai ? f.info.title : f.info.name + ' - ' + f.info.title; }
       if (long && p === 58) Cam.tgt = { x: b.x, y: GROUND - 46, z: 1.8, roll: 0, spd: .16 };
-      if (p === s) { Cam.tgt = null; for (const f of this.f) f.set_('move'); this.banner(this.round === this.need * 2 - 1 && this.round > 1 ? 'RUNDA FINAŁOWA' : 'RUNDA ' + this.round, 60, GOLD, 3); Snd.play('gong'); }
+      if (p === s) { Cam.tgt = null; for (const f of this.f) f.set_('move'); this.banner(Mode.round() || (this.round === this.need * 2 - 1 && this.round > 1) ? Mode.round() || 'RUNDA FINAŁOWA' : 'RUNDA ' + this.round, 60, GOLD, 3); Snd.play('gong'); }
       if (p === s + 64) { this.banner('WALCZ!', 40, EN.fire, 5, 64); Snd.play('clash'); this.flash('#ffd080', .4); this.phase = 'fight'; this.pt = 0; for (const f of this.f) f.lock = false; }
     } else if (this.phase === 'fight') {
       const c0 = Math.ceil(this.clock), low = this.f.filter(f => f.hp > 0 && f.hp < 25 && (!f.ai || f.opp.ai)); // bicie serca: po trzy uderzenia przy spadku poniżej 25 i poniżej 12 życia, potem cisza
       for (const f of low) { const n = f.hp < 12 ? 2 : 1; if (n > f.lowHp) { f.lowHp = n; this.beats = 3; } } if (this.beats > 0 && !this.cine && p % 44 === 0) { this.beats--; Snd.play('pulse'); }
-      if (!this.cine && !this.demo && (this.clock -= 1 / 60) <= 0) { this.clock = 0; const w = a.hp === b.hp ? null : a.hp > b.hp ? a : b; this.phase = 'ko'; this.pt = 0; this.w = w; if (w) { w.wins++; } this.banner(w ? 'KONIEC CZASU' : 'REMIS', 110); for (const f of this.f) f.lock = true; Snd.play('gong'); }
+      if (!this.cine && !this.demo && !Mode.train && (this.clock -= 1 / 60) <= 0) { this.clock = 0; const w = a.hp === b.hp ? null : a.hp > b.hp ? a : b; this.phase = 'ko'; this.pt = 0; this.w = w; if (w) { w.wins++; } this.banner(w ? 'KONIEC CZASU' : 'REMIS', 110); for (const f of this.f) f.lock = true; Snd.play('gong'); }
       const c1 = Math.ceil(this.clock); if (c1 !== c0 && c1 > 0 && c1 <= 10) Snd.play(c1 <= 3 ? 'tick2' : 'tick');
       if (this.demo && p > 60 * 75) this.newMatch(true);
     } else if (this.phase === 'finish') {
@@ -55,7 +55,7 @@ const Game = {
     } else if (this.phase === 'ko') {
       if (p === 70 && this.w) { this.w.lock = true; if (this.w.grounded) this.w.set_('win'); }
       if (p === 80 && this.w) { this.w.set_('win'); this.w.elec ? Cine.tipBolt(this.w) : Cine.jets(this.w); this.banner(this.w.name + ' WYGRYWA', 90, this.w.S.en, 2); if (this.w.wins < this.need) Voice.cry(this.w, 'win'); }
-      if (p > 180) { if (this.w && this.w.wins >= this.need) this.endMatch(this.w); else { if (this.w) this.round++; Stage.theme = (this.round - 1) % 3; this.startRound(); } }
+      if (p > 180) { if (Mode.train) return this.startRound(); if (this.w && this.w.wins >= this.need) this.endMatch(this.w); else { if (this.w) this.round++; Stage.theme = Mode.theme((this.round - 1) % 3); this.startRound(); } }
     } else if (this.phase === 'over') { if (this.demo && p > 90) this.newMatch(true); if (p % 34 === 0 && this.winner.vis) { const w = this.winner; w.elec ? Fx.sparks(...w.wp(w.J.tip), w.S.en, 12, 4) : w.info.burst ? w.info.burst(...w.wp(w.J.tip), 8, 2) : w.sand ? Fx.sand(...w.wp(w.J.tip), 14, w.S.en, 2) : Fx.flame(...w.wp(w.J.tip), 8, 1, w.S.en, 5); } }
   },
 
@@ -64,7 +64,7 @@ const Game = {
   ultPool: {},
   // początek gry online: to samo ziarno i czysta pula u obu graczy dają tę samą walkę
   sync(seed) { Dice.seed(seed); this.ultPool = {}; JOBS.length = 0; this.time = this.wait = 0; Object.assign(Cam, { y: 125, z: 1.4, roll: 0, ext: 0, tgt: null }); },
-  ultDraw(f) { const k = (this.demo ? 'demo' : '') + f.side + f.char, p = this.ultPool[k] && this.ultPool[k].length ? this.ultPool[k] : this.ultPool[k] = f.info.ult.map((_, i) => i); return p.splice(Dice.irnd(0, p.length - 1), 1)[0]; },
+  ultDraw(f) { if (Mode.train && !f.side && Train.o.ult) return Train.o.ult - 1; const k = (this.demo ? 'demo' : '') + f.side + f.char, p = this.ultPool[k] && this.ultPool[k].length ? this.ultPool[k] : this.ultPool[k] = f.info.ult.map((_, i) => i); return p.splice(Dice.irnd(0, p.length - 1), 1)[0]; },
   ultStart(f, n = this.ultDraw(f)) { f.set_('move'); this.run(Cine.ultIn(f, n)); },
   finisher(a, n) { this.run(Cine.finisher(a, a.opp, n)); this.phase = 'cine'; for (const f of this.f) f.lock = true; },
   area(a, r, h) { const v = a.opp, b = v.hurt(); if (hit(r, b)) this.strike(a, v, h, [v.x, v.gx - 20], v.x >= a.x ? 1 : -1); },
@@ -151,7 +151,7 @@ const Game = {
   },
   hurt(a, v, h, dir, pt = [v.x, v.gx - 34]) {
     const chain = v.st === 'hit' || v.st === 'launched' || (FREE[v.st] && v.freeT <= COMBO_GAP); a.combo = chain && a.comboT > 0 ? a.combo + 1 : 1; Snd.combo(a.combo); a.comboT = 95; a.comboDmg = a.combo === 1 ? 0 : a.comboDmg;
-    const dmg = h.dmg * .92 * a.info.pw * (v.info.tough || 1) * (v.stone > 0 ? .5 : 1) * pow(.9, a.combo - 1), en = h.el ? a.S.en : GOLD; v.hp -= dmg; a.comboDmg += dmg; a.power = min(100, a.power + dmg * (h.el ? .4 : 1.15)); v.power = min(100, v.power + dmg * .7);
+    const dmg = h.dmg * .92 * a.info.pw * (v.info.tough || 1) * (v.stone > 0 ? .5 : 1) * pow(.9, a.combo - 1), en = h.el ? a.S.en : GOLD; v.hp -= dmg; a.comboDmg += dmg; if (Mode.train) { Train.hit(a, dmg); if (this.phase === 'fight') v.hp = max(1, v.hp); }  a.power = min(100, a.power + dmg * (h.el ? .4 : 1.15)); v.power = min(100, v.power + dmg * .7);
     const keep = h.ice && v.iced > 0 && !v.doomed ? v.iced : 0; // następny sopel nie rozbija lodu
     if (v.iced > 0 && !keep) { v.iced = 0; Fx.ice(v.x, v.gx - 30, 24, EN.frost, 5); Snd.play('ice'); } // cios rozbija lód
     const fin = this.phase === 'finish', lethal = v.hp <= 0 || fin; v.hp = max(0, v.hp);
@@ -256,7 +256,7 @@ const Game = {
     const D = 330, d = b.x - a.x; if (abs(d) > D) { const e = (abs(d) - D) / 2 * sign(d); a.x += e; b.x -= e; }
   },
   fightTick() {
-    this.time += 1; for (const j of JOBS) j.n--; for (const j of JOBS.filter(j => j.n <= 0)) { JOBS.splice(JOBS.indexOf(j), 1); j.f(); }
+    if (!this.demo) Mode.tick(); this.time += 1; for (const j of JOBS) j.n--; for (const j of JOBS.filter(j => j.n <= 0)) { JOBS.splice(JOBS.indexOf(j), 1); j.f(); }
     if (this.tsT > 0 && --this.tsT <= 0) this.ts = 1;
     for (const f of this.f) f.input();
     this.fl *= .86; this.shk *= .87; this.dim += (this.dimT - this.dim) * .12; this.barK += (this.bars - this.barK) * .13; this.hudK += (this.hudT - this.hudK) * .15;
@@ -307,6 +307,7 @@ const Game = {
     hud.clear(); this.drawHud(hud); hud.flush(); s.imageSmoothingEnabled = false; s.drawImage(hud.cv, 0, 0, 1920, 1080); Touch.draw();
   },
   drawWorld(F, B) {
+    if (Mode.train) Train.world(F);
     for (const f of this.f) if (f.slowT > 0 && f.vis && !this.cine) { const x = f.x, y = f.gx - 84, a = this.time * .05; F.disc(x, y, 6.4, EN.clock[4]); F.disc(x, y, 5.2, EN.clock[1]); F.line(x, y, x + sin(a) * 4, y - cos(a) * 4, EN.clock[4]); F.line(x, y, x + sin(a * .2) * 3, y - cos(a * .2) * 3, EN.clock[4]); }
     for (const f of this.f) if (f.vis && !this.cine) { // znaki nad głową: kryształki szronu i kropla trucizny
       const y = f.gx - 72; for (let i = 0; i < f.frost; i++) { const x = f.x + (i - (f.frost - 1) / 2) * 9; F.poly([[x, y - 5], [x + 3, y], [x, y + 5], [x - 3, y]], EN.frost[3]); F.poly([[x, y - 3], [x + 2, y], [x, y + 3], [x - 2, y]], EN.frost[1]); }
@@ -358,7 +359,7 @@ const Game = {
   },
 
   drawHud(L) {
-    const m = this.mode, T = this.time; if (m === 'menu') return this.drawMenu(L); if (m === 'help') return Help.draw(L); if (m === 'settings') return this.drawSettings(L); if (m === 'online') return Net.draw(L); if (m === 'confirm') return this.drawConfirm(L); if (m === 'select') return Sel.draw(L);
+    const m = this.mode, T = this.time; if (m === 'menu') return this.drawMenu(L); if (m === 'help') return Help.draw(L); if (m === 'settings') return this.drawSettings(L); if (m === 'online') return Net.draw(L); if (m === 'confirm') return this.drawConfirm(L); if (m === 'select') return Sel.draw(L); if (m === 'tower') return Tower.draw(L); if (m === 'pause' && Mode.train) return Train.pause(L);
     if (this.hudK > .05 && !this.ink) {
       const oy = floor((1 - this.hudK) * -40), low = floor((1 - this.hudK) * 34);
       for (const f of this.f) {
@@ -370,14 +371,15 @@ const Game = {
         L.rect(X(bx + 62, 70), y + 13, 70, 4, BLACK); const gw = round(68 * f.guard / 100); L.rect(R ? W - bx - 131 : bx + 131 - gw, y + 14, gw, 2, f.guard < 30 ? RED : f.guard >= 100 ? GOLD[1] : col('#8f98b8')); /* złoty = pełna garda, zatrzyma superatak */
         L.disc(X(14, 0), y + 8, 14, BLACK); L.disc(X(14, 0), y + 8, 13, f.S.trim[2]); L.disc(X(14, 0), y + 8, 12, DARK);
         const hm = f.S.map.map; for (let v = 0; v < hm.length; v++) for (let u = 0; u < hm[0].length; u++) { const p = f.S.pal[hm[v][u]]; if (p) L.put(R ? W - 14 - (u - 11) - 1 : 14 + u - 11, y - 2 + v, p); }
-        text(L, f.name, X(bx, 0), y + 14, WHITE, 1, R); for (let i = 0; i < this.need; i++) { const gx = X(bx + bw - 8 - i * 9, 7) + 3, gy = y + 22; L.poly([[gx - 4, gy], [gx, gy - 4], [gx + 4, gy], [gx, gy + 4]], BLACK); L.poly([[gx - 3, gy], [gx, gy - 3], [gx + 3, gy], [gx, gy + 3]], i < f.wins ? GOLD[1] : col('#3a3658')); }
+        text(L, f.name, X(bx, 0), y + 14, WHITE, 1, R); if (!Mode.train) for (let i = 0; i < this.need; i++) { const gx = X(bx + bw - 8 - i * 9, 7) + 3, gy = y + 22; L.poly([[gx - 4, gy], [gx, gy - 4], [gx + 4, gy], [gx, gy + 4]], BLACK); L.poly([[gx - 3, gy], [gx, gy - 3], [gx + 3, gy], [gx, gy + 3]], i < f.wins ? GOLD[1] : col('#3a3658')); }
         // moc
         const tc = Touch.ui, py = tc ? 38 + oy : 203 + low, my = tc ? py + 10 : py - 11, full = f.power >= 100; /* przy dotyku na dole są kciuki, więc moc jest pod życiem */ for (let i = 0; i < 5; i++) { const x = X(10 + i * 23, 21), v = clamp((f.power - i * 20) / 20, 0, 1); L.rect(x - 1, py - 1, 23, 8, BLACK); L.rect(x, py, 21, 6, DARK); const w = round(21 * v); const cc = full ? c[floor(T / 5 + i) % 3] : v >= 1 ? c[2] : c[3]; if (w) { L.rect(R ? x + 21 - w : x, py, w, 6, cc); L.rect(R ? x + 21 - w : x, py + 1, w, 1, c[v >= 1 ? 0 : 2]); } }
-        if (full && floor(T / 12) & 1 && !(tc && f.combo > 1)) text(L, 'SUPERATAK GOTOWY!', X(10, 0), my, [c[0], c[1], c[2]], 1, R); else if (f.lowT > 0) text(L, 'BRAK MOCY', X(10, 0), my, RED, 1, R);
+        if (full && !Mode.train && floor(T / 12) & 1 && !(tc && f.combo > 1)) text(L, 'SUPERATAK GOTOWY!', X(10, 0), my, [c[0], c[1], c[2]], 1, R); else if (f.lowT > 0) text(L, 'BRAK MOCY', X(10, 0), my, RED, 1, R);
         if (f.combo > 1 && f.comboT > 0) { const p = f.comboT > 88 ? 3 : 2; text(L, f.combo, X(14, 0), 50, [c[0], c[1], c[2]], p + 1, R); text(L, f.combo < 5 ? 'CIOSY' : 'CIOSÓW', X(16 + String(f.combo).length * 6 * (p + 1), 0), 62, WHITE, 1, R); text(L, 'OBRAŻENIA ' + round(f.comboDmg), X(14, 0), 78, GREY, 1, R); }
       }
-      L.disc(192, 18 + oy, 16, BLACK); L.disc(192, 18 + oy, 15, GOLD[2]); L.disc(192, 18 + oy, 13, DARK); const s = String(Math.ceil(this.clock)).padStart(2, '0'); text(L, s, 193, 11 + oy, this.clock < 11 ? RED : WHITE, 2, .5);
+      L.disc(192, 18 + oy, 16, BLACK); L.disc(192, 18 + oy, 15, GOLD[2]); L.disc(192, 18 + oy, 13, DARK); const s = String(Math.ceil(this.clock)).padStart(2, '0'); if (Mode.train) Train.infinity(L, 191.5, 18 + oy); else text(L, s, 193, 11 + oy, this.clock < 11 ? RED : WHITE, 2, .5);
     }
+    if (Mode.train && m === 'fight' && !this.ink) Train.hud(L);
     if (this.phase === 'finish' && !this.ink && this.pt > 60 && !this.cine) {
       const w = this.f.find(f => !f.doomed), n = w.dev === 'kbA' ? 'HGFY' : 'BYXA'; // moc, ciężki, lekki, superatak
       if (floor(T / 20) % 3) text(L, 'DOBIJ GO!', 192, 46, EN.fire.slice(0, 4), 3, .5);
@@ -387,54 +389,57 @@ const Game = {
     }
     if (Net.on && m === 'fight') { Net.hud(L); if (Net.asking) return this.drawConfirm(L); }
     if (m === 'pause') { text(L, 'PAUZA', 192, 46, GOLD.slice(0, 4), 5, .5); if (this.f.some(f => f.dev.startsWith('pad') && !Pads.get(+f.dev[3]))) text(L, 'PAD ODŁĄCZONY - WŁĄCZ GO I NACIŚNIJ PRZYCISK', 192, 32, RED, 1, .5); this.drawItems(L, 104); }
-    if (m === 'over' && this.pt > 20) { const w = this.winner; text(L, w.name, 192, 10, w.S.en.slice(0, 4), 4, .5); text(L, 'ZWYCIĘZCA MECZU', 192, 44, WHITE, 2, .5); if (this.pt > 50) this.drawItems(L, Touch.on ? 176 : 168); }
+    if (m === 'over' && this.pt > 20) { const w = this.winner; text(L, w.name, 192, 10, w.S.en.slice(0, 4), 4, .5); text(L, Mode.tower ? Tower.overText() : 'ZWYCIĘZCA MECZU', 192, 44, WHITE, 2, .5); if (this.pt > 50) this.drawItems(L, Touch.on ? 176 : 168); }
   },
 
   // ── menu ──
   settings(from) { this.back = from; this.backSel = this.sel; this.mode = 'settings'; this.sel = 0; },
   // pytanie przed opuszczeniem walki; zaznaczone jest NIE, żeby przypadkowe wciśnięcie niczego nie skasowało
-  ask(info, yes) { this.askInfo = info; this.askYes = yes; this.askSel = this.sel; this.mode = 'confirm'; this.sel = 1; },
-  unask() { this.mode = 'pause'; this.sel = this.askSel; },
+  ask(info, yes, head = 'OPUŚCIĆ WALKĘ?', line = 'WYNIK MECZU PRZEPADNIE') { this.askFrom = this.mode; this.askHead = head; this.askLine = line; this.askInfo = info; this.askYes = yes; this.askSel = this.sel; this.mode = 'confirm'; this.sel = 1; },
+  unask() { this.mode = this.askFrom; this.sel = this.askSel; },
   leave() { this.mode = this.back; this.sel = this.backSel; Snd.play('ok', '', 1); },
   sound() { const p = v => v ? v * 10 + '%' : 'WYŁ.'; return [{ s: 'MUZYKA', v: p(Snd.mv), n: Snd.mv, ch: d => Snd.volume('mv', d) }, { s: Voice.on ? 'EFEKTY I GŁOSY' : 'EFEKTY', v: p(Snd.sv), n: Snd.sv, ch: d => Snd.volume('sv', d) }]; },
   items() {
     const c = this.cfg;
     if (this.mode === 'menu') return [
       { s: 'ROZPOCZNIJ WALKĘ', go: src => Sel.open(src) },
-      { s: 'GRAJ ONLINE', go: () => Net.open() },
-      { s: 'USTAWIENIA', go: () => this.settings('menu') },
-      { s: 'STEROWANIE', go: src => Help.open('menu', src) }, { s: 'PEŁNY EKRAN', go: () => fullscreen() }];
+      ...(Tower.data.saves.length ? [{ s: 'WCZYTAJ KAMPANIĘ', go: src => Tower.open(src) }, { s: 'NOWA KAMPANIA', go: src => Tower.anew(src) }] : [{ s: 'KAMPANIA', go: src => Tower.open(src) }]),
+      { s: 'GRAJ ONLINE', go: () => Net.open() }, { s: 'TRENING', go: src => Train.open(src) },
+      { s: 'USTAWIENIA', go: () => this.settings('menu') }, { s: 'PEŁNY EKRAN', go: () => fullscreen() }];
     if (this.mode === 'online') return Net.items(); if (Net.asking) return Net.askItems();
-    if (this.mode === 'settings') return [...this.sound(), ...(this.back === 'menu' ? [{ s: 'WYGRANE RUNDY', v: String(c.need), ch: d => { c.need = (c.need - 1 + d + 3) % 3 + 1; Snd.save(); } }] : []), { s: 'WRÓĆ', go: () => this.leave() }];
+    if (this.mode === 'settings') return [...this.sound(), ...(this.back === 'menu' ? [{ s: 'WYGRANE RUNDY', v: String(c.need), ch: d => { c.need = (c.need - 1 + d + 3) % 3 + 1; Snd.save(); } }] : []), { s: 'STEROWANIE', go: src => Help.open('settings', src) }, { s: 'WRÓĆ', go: () => this.leave() }];
+    if (this.mode === 'pause' && Mode.kind) return Mode.tower ? Tower.items() : Train.items();
     if (this.mode === 'pause') return [{ s: 'WRÓĆ DO WALKI', go: () => this.resume() }, { s: 'STEROWANIE', go: src => Help.open('pause', src) }, { s: 'USTAWIENIA', go: () => this.settings('pause') }, { s: 'PEŁNY EKRAN', go: () => fullscreen() }, { s: 'WYBÓR POSTACI', go: () => this.ask('WRÓCISZ DO WYBORU POSTACI', () => Sel.open()) }, { s: 'ZAKOŃCZ MECZ', go: () => this.ask('WRÓCISZ DO MENU GŁÓWNEGO', () => { this.sel = 0; this.newMatch(true); }) }];
+    if (this.mode === 'tower') return Tower.items();
     if (this.mode === 'confirm') return [{ s: 'TAK', go: () => this.askYes() }, { s: 'NIE', go: () => this.unask() }];
-    if (this.mode === 'over') return this.pt < 50 ? [] : Net.on ? Net.overItems() : [{ s: 'REWANŻ', go: () => this.newMatch(false) }, { s: 'WYBÓR POSTACI', go: () => Sel.open() }, { s: 'MENU', go: () => { this.sel = 0; this.newMatch(true); } }]; return [];
+    if (this.mode === 'over') return this.pt < 50 ? [] : Mode.tower ? Tower.items() : Net.on ? Net.overItems() : [{ s: 'REWANŻ', go: () => this.newMatch(false) }, { s: 'WYBÓR POSTACI', go: () => Sel.open() }, { s: 'MENU', go: () => { this.sel = 0; this.newMatch(true); } }]; return [];
   },
   // na telefonie: siatka dużych przycisków (pauza 2 kolumny, koniec meczu 3)
-  tiles(L, y0, n, w, h, from = 0) { const it = this.items(); for (let i = from; i < it.length; i++) { const k = i - from, x = 192 - (n * (w + 6) - 6) / 2 + (k % n) * (w + 6), y = y0 + floor(k / n) * (h + 6); this.rows.push([y, y + h, x, x + w]); Touch.button(L, it[i].s, x, y, w, h, i === this.sel); } },
-  drawItems(L, y0, dy = 13) { this.rows = []; if (Touch.on) return this.mode === 'pause' ? this.tiles(L, 92, 2, 150, 30) : this.tiles(L, y0, 3, 112, 30); this.items().forEach((it, i) => { const y = y0 + i * dy, on = i === this.sel, str = it.v === undefined ? it.s : it.s + '  ← ' + it.v + ' →'; this.rows.push([y - 3, y + dy - 3]); if (on) { const w = textW(str) / 2 + 12 + sin(this.time * .15) * 2; text(L, '>', 192 - w, y, GOLD[2], 1, .5); text(L, '<', 192 + w, y, GOLD[2], 1, .5); } text(L, str, 192, y, on ? [GOLD[0], GOLD[1], GOLD[2]] : GREY, 1, .5); }); },
+  tiles(L, y0, n, w, h, from = 0) { const it = this.items(); for (let i = from; i < it.length; i++) { const k = i - from, last = it.length - from - floor(k / n) * n, c = from ? min(n, last) : n, x = 192 - (c * (w + 6) - 6) / 2 + (k % n) * (w + 6), y = y0 + floor(k / n) * (h + 6); this.rows.push([y, y + h, x, x + w]); const long = textW(it[i].s) > w - 4, q = it[i].s.split(' '); Touch.button(L, long ? q[0] : it[i].s, x, y, w, h, i === this.sel, long ? q.slice(1).join(' ') : undefined); } },
+  drawItems(L, y0, dy = 13) { this.rows = []; if (Touch.on) return this.mode === 'pause' ? this.tiles(L, 92, 2, 150, 30) : this.tiles(L, y0, min(3, this.items().length), 112, 30); this.items().forEach((it, i) => { const y = y0 + i * dy, on = i === this.sel, str = it.v === undefined ? it.s : it.s + '  ← ' + it.v + ' →'; this.rows.push([y - 3, y + dy - 3]); if (on) { const w = textW(str) / 2 + 12 + sin(this.time * .15) * 2; text(L, '>', 192 - w, y, GOLD[2], 1, .5); text(L, '<', 192 + w, y, GOLD[2], 1, .5); } text(L, str, 192, y, on ? [GOLD[0], GOLD[1], GOLD[2]] : GREY, 1, .5); }); },
   drawMenu(L) {
     const T = this.time, c1 = EN.blue, c2 = EN.fire; text(L, 'PIXEL', 184, 16, [c1[0], c1[1], c1[1], c1[2], c1[2], c1[3]], 6, 1); text(L, 'FIGHT', 200, 16, [c2[0], c2[1], c2[1], c2[2], c2[2], c2[3]], 6, 0);
     L.poly([[191, 8], [194, 14], [194, 52], [192, 62], [190, 52], [190, 14]], c1[0]); L.rect(185, 16, 14, 2, GOLD[1]); this.rows = [];
-    if (Touch.on) { const on = !this.sel; L.rect(76, 82, 232, 38, BLACK); L.rect(77, 83, 230, 36, on ? GOLD[2] : col('#3a3560')); L.rect(78, 84, 228, 34, on ? col('#5a1c30') : DARK); text(L, this.items()[0].s, 193, 94, on ? (floor(T / 14) & 1 ? EN.fire.slice(0, 3) : GOLD.slice(0, 3)) : GREY, 2, .5); this.rows.push([82, 120, 76, 308]); this.tiles(L, 130, 4, 88, 32, 1); }
+    if (Touch.on) { const on = !this.sel; L.rect(76, 82, 232, 38, BLACK); L.rect(77, 83, 230, 36, on ? GOLD[2] : col('#3a3560')); L.rect(78, 84, 228, 34, on ? col('#5a1c30') : DARK); text(L, this.items()[0].s, 193, 94, on ? (floor(T / 14) & 1 ? EN.fire.slice(0, 3) : GOLD.slice(0, 3)) : GREY, 2, .5); this.rows.push([82, 120, 76, 308]); this.tiles(L, 126, 3, 104, 28, 1); }
     else this.items().forEach((it, i) => {
-      const big = i < 1, y = big ? 88 : 118 + (i - 1) * 14, on = i === this.sel; this.rows.push(big ? [y - 5, y + 19] : [y - 3, y + 11]);
+      const big = i < 1, y = big ? 86 : 113 + (i - 1) * 12, on = i === this.sel; this.rows.push(big ? [y - 5, y + 19] : [y - 3, y + 9]);
       if (big) { L.rect(86, y - 5, 212, 23, BLACK); L.rect(87, y - 4, 210, 21, on ? GOLD[2] : col('#3a3560')); L.rect(88, y - 3, 208, 19, on ? col('#5a1c30') : DARK); text(L, it.s, 193, y, on ? (floor(T / 14) & 1 ? EN.fire.slice(0, 3) : GOLD.slice(0, 3)) : GREY, 2, .5); return; }
-      if (on) L.rect(100, y - 3, 184, 12, col('#2c2658')); if (it.v !== undefined) { text(L, it.s, 108, y, on ? GOLD[1] : GREY); text(L, '← ' + it.v + ' →', 276, y, on ? WHITE : col('#b8b4d0'), 1, 1); } else text(L, it.s, 192, y, on ? GOLD[1] : GREY, 1, .5);
+      if (on) L.rect(100, y - 2, 184, 11, col('#2c2658')); if (it.v !== undefined) { text(L, it.s, 108, y, on ? GOLD[1] : GREY); text(L, '← ' + it.v + ' →', 276, y, on ? WHITE : col('#b8b4d0'), 1, 1); } else text(L, it.s, 192, y, on ? GOLD[1] : GREY, 1, .5);
     });
-    if (Snd.blocked && Snd.music) text(L, Touch.on ? 'DOTKNIJ EKRANU, ABY WŁĄCZYĆ DŹWIĘK' : 'NACIŚNIJ COKOLWIEK, ABY WŁĄCZYĆ DŹWIĘK', 192, 178, floor(T / 30) & 1 ? WHITE : GREY, 1, .5);
-    const pc = Pads.count(); text(L, pc ? (pc > 1 ? 'WYKRYTO 2 PADY' : 'PAD WYKRYTY') : 'MASZ PADA? NACIŚNIJ NA NIM DOWOLNY PRZYCISK', 192, 191, pc ? LVCOL[0] : floor(T / 30) & 1 ? GOLD[1] : GOLD[2], 1, .5);
+    if (Snd.blocked && Snd.music) text(L, Touch.on ? 'DOTKNIJ EKRANU, ABY WŁĄCZYĆ DŹWIĘK' : 'NACIŚNIJ COKOLWIEK, ABY WŁĄCZYĆ DŹWIĘK', 192, Touch.on ? 70 : 184, floor(T / 30) & 1 ? WHITE : GREY, 1, .5);
+    const pc = Pads.count(); text(L, pc ? (pc > 1 ? 'WYKRYTO 2 PADY' : 'PAD WYKRYTY') : 'MASZ PADA? NACIŚNIJ NA NIM DOWOLNY PRZYCISK', 192, Touch.on ? 196 : 194, pc ? LVCOL[0] : floor(T / 30) & 1 ? GOLD[1] : GOLD[2], 1, .5);
     if (!Touch.on) text(L, '↑↓ WYBÓR  ←→ ZMIANA  ENTER / A = OK', 192, 205, col('#6f6a90'), 1, .5);
   },
   drawConfirm(L) {
-    L.rect(66, 46, 252, 118, BLACK); L.rect(67, 47, 250, 116, GOLD[2]); L.rect(68, 48, 248, 114, DARK); text(L, 'OPUŚCIĆ WALKĘ?', 192, 60, GOLD.slice(0, 3), 2, .5); text(L, 'WYNIK MECZU PRZEPADNIE', 192, 83, WHITE, 1, .5); text(L, this.askInfo, 192, 95, GREY, 1, .5); this.rows = [];
+    if (!Net.asking && this.askFrom === 'tower') Tower.draw(L);
+    L.rect(66, 46, 252, 118, BLACK); L.rect(67, 47, 250, 116, GOLD[2]); L.rect(68, 48, 248, 114, DARK); text(L, Net.asking ? 'OPUŚCIĆ WALKĘ?' : this.askHead, 192, 60, GOLD.slice(0, 3), 2, .5); text(L, Net.asking ? 'WYNIK MECZU PRZEPADNIE' : this.askLine, 192, 83, WHITE, 1, .5); text(L, this.askInfo, 192, 95, GREY, 1, .5); this.rows = [];
     this.items().forEach((it, i) => { const w = 100, h = 36, x = i ? 204 : 80, y = 115, on = i === this.sel; this.rows.push([y, y + h, x, x + w]); L.rect(x, y, w, h, BLACK); L.rect(x + 1, y + 1, w - 2, h - 2, on ? GOLD[2] : col('#3a3560')); L.rect(x + 2, y + 2, w - 4, h - 4, on ? col('#5a1c30') : col('#221e40')); text(L, it.s, x + w / 2, y + 11, on ? GOLD.slice(0, 3) : GREY, 2, .5); }); // duże przyciski obok siebie, żeby dało się trafić palcem
     if (!Touch.on) if (!Net.asking) text(L, '← → WYBÓR  ENTER / A = OK  ESC / B = WRÓĆ', 192, 205, col('#6f6a90'), 1, .5);
   },
   drawSettings(L) {
-    const it = this.items(), dy = Touch.on ? 32 : 17, h = it.length * dy + 14, y0 = 52; text(L, 'USTAWIENIA', 192, 20, GOLD.slice(0, 4), 3, .5); if (Touch.on) { L.rect(60, y0, 264, h, BLACK); L.rect(61, y0 + 1, 262, h - 2, GOLD[2]); L.rect(62, y0 + 2, 260, h - 4, DARK); } /* na komputerze bez okna, widać walkę w tle */ this.rows = [];
+    const it = this.items(), many = Touch.on && it.length > 4, dy = many ? 28 : Touch.on ? 32 : 17, h = it.length * dy + 14, y0 = many ? 44 : 52; text(L, 'USTAWIENIA', 192, 20, GOLD.slice(0, 4), 3, .5); if (Touch.on) { L.rect(60, y0, 264, h, BLACK); L.rect(61, y0 + 1, 262, h - 2, GOLD[2]); L.rect(62, y0 + 2, 260, h - 4, DARK); } /* na komputerze bez okna, widać walkę w tle */ this.rows = [];
     it.forEach((q, i) => {
-      const y = y0 + (Touch.on ? 18 : 11) + i * dy, on = i === this.sel, c = on ? GOLD[1] : Touch.on ? GREY : col('#b8b4d0'), e = Touch.on ? 7 : 0; this.rows.push([y - 5 - e, y + 12 + e]); if (on) L.rect(64, y - 4 - e, 256, 15 + e * 2, col('#2f2960')); if (q.v === undefined) { text(L, q.s, 192, y, c, 1, .5); return; }
+      const y = y0 + (Touch.on ? 18 : 11) + i * dy, on = i === this.sel, c = on ? GOLD[1] : Touch.on ? GREY : col('#b8b4d0'), e = many ? 5 : Touch.on ? 7 : 0; this.rows.push([y - 5 - e, y + 12 + e]); if (on) L.rect(64, y - 4 - e, 256, 15 + e * 2, col('#2f2960')); if (q.v === undefined) { text(L, q.s, 192, y, c, 1, .5); return; }
       text(L, q.s, 72, y, c); if (Touch.on) { for (const [s, x] of [['-', 236], ['+', 290]]) Touch.button(L, s, x, y - 9, 26, 25, false); text(L, q.v, 276, y, on ? WHITE : col('#b8b4d0'), 1, .5); if (q.n !== undefined) for (let k = 0; k < 10; k++) L.rect(166 + k * 6, y, 5, 7, k < q.n ? GOLD[2] : col('#35305a')); return; } text(L, '← ' + q.v + ' →', 312, y, on ? WHITE : col('#b8b4d0'), 1, 1); if (q.n !== undefined) L.rect(189, y - 1, 61, 9, BLACK); if (q.n !== undefined) for (let k = 0; k < 10; k++) L.rect(190 + k * 6, y, 5, 7, k < q.n ? (on ? GOLD[1] : GOLD[2]) : col('#35305a'));
     });
     text(L, 'DŹWIĘKI: HELTON YAN, BETO BEZERRA (CC BY 4.0)', 192, Touch.on ? 203 : 188, col('#8a84b0'), 1, .5); // wymaga tego licencja, szczegóły w LICENCJE.md
@@ -442,8 +447,8 @@ const Game = {
   },
   menuTick(I) {
     const it = this.items(), n = it.length; if (this.mode === 'help') return Help.tick(I); if (!n) return; this.sel = min(this.sel, n - 1);
-    const mute = this.demo; this.demo = false; if ((this.mode === 'confirm' || Net.asking) && (I.l || I.r)) I.d = 1; if (I.u || I.d) { this.sel = (this.sel + (I.d ? 1 : -1) + n) % n; Snd.play('move'); } this.demo = mute;
-    const q = it[this.sel]; if (q.ch && (I.l || I.r || I.ok)) { q.ch(I.l ? -1 : 1); } else if (q.go && I.ok) { q.go(I.src); Snd.play('ok', '', 1); } else if (I.back && Net.asking) { Net.asking = false; Snd.play('ok', '', 1); } else if (I.back && this.mode === 'settings') this.leave(); else if (I.back && this.mode === 'confirm') { this.unask(); Snd.play('ok', '', 1); } else if (I.back && this.mode === 'pause') this.resume();
+    const mute = this.demo; this.demo = false; if ((this.mode === 'confirm' || Net.asking) && (I.l || I.r)) I.d = 1; if (this.mode === 'tower' && Tower.stage === 'load') Tower.nav(I); else if (this.mode === 'tower' && (I.l || I.r)) I[I.l ? 'u' : 'd'] = 1; if (I.u || I.d) { this.sel = (this.sel + (I.d ? 1 : -1) + n) % n; Snd.play('move'); } this.demo = mute;
+    const q = it[this.sel]; if (q.ch && (I.l || I.r || I.ok)) { q.ch(I.l ? -1 : 1); } else if (q.go && I.ok) { q.go(I.src); Snd.play('ok', '', 1); } else if (I.back && Net.asking) { Net.asking = false; Snd.play('ok', '', 1); } else if (I.back && this.mode === 'settings') this.leave(); else if (I.back && this.mode === 'confirm') { this.unask(); Snd.play('ok', '', 1); } else if (I.back && this.mode === 'pause') this.resume(); else if (I.back && this.mode === 'tower') { Tower.back(); Snd.play('ok', '', 1); }
   },
   // pierwszy przycisk naciśnięty na nowym padzie
   padJoined(n) { const c = this.cfg; Snd.play('ok'); if (Touch.on) return; /* pada przejmuje Touch.tick */ if (this.mode === 'menu' && !c.touched) c.dev = Pads.count() > 1 ? ['pad0', 'pad1'] : ['pad' + n, 'kbA']; },
@@ -453,7 +458,7 @@ const Game = {
     if (this.mode === 'fight' && Net.on) { if (Net.asking) this.menuTick(I); else if (I.start) Net.ask(); }
     else if (this.mode === 'fight') { if (I.start) this.pause(); else { for (const f of this.f) if (f.dev.startsWith('pad') && !Pads.get(+f.dev[3])) this.pause(); } }
     else if (this.mode === 'select') Sel.tick(); else if (this.mode === 'online') Net.tick(I); else this.menuTick(I);
-    const act = this.mode === 'fight' || this.mode === 'over' || this.mode === 'select' || (this.demo && (this.mode === 'menu' || this.mode === 'help' || this.mode === 'settings' || this.mode === 'online')); if (act) { if (Net.on && (this.mode === 'fight' || this.mode === 'over')) Net.step(); else this.fightTick(); } else this.time++;
+    const act = this.mode === 'fight' || this.mode === 'over' || this.mode === 'select' || (this.demo && (this.mode === 'menu' || this.mode === 'help' || this.mode === 'settings' || this.mode === 'online' || this.mode === 'confirm')); if (act) { if (Net.on && (this.mode === 'fight' || this.mode === 'over')) Net.step(); else this.fightTick(); } else this.time++;
     Keys.hit.clear(); Touch.hit.clear();
   }
 };
@@ -464,7 +469,7 @@ function fullscreen() { document.fullscreenElement ? document.exitFullscreen() :
 // Mysz w menu
 const mrow = e => { const r = screen_.getBoundingClientRect(), y = (e.clientY - r.top) / r.height * H, x = (e.clientX - r.left) / r.width * W; return (Game.rows || []).findIndex(q => y >= q[0] && y < q[1] && (q.length < 3 || x >= q[2] && x < q[3])); };
 screen_.addEventListener('mousemove', e => { if (Game.mode === 'select') return Sel.hover(e); if ((Game.mode !== 'fight' || Net.asking) && Game.mode !== 'help') { const i = mrow(e); if (i >= 0) Game.sel = i; } });
-screen_.addEventListener('click', e => { Snd.init(); if ((Game.mode === 'fight' && !Net.asking) || (Touch.on && (!Touch.tap || Touch.upright))) return; if (Game.mode === 'select') return Sel.click(e); const r = screen_.getBoundingClientRect(), left = (e.clientX - r.left) / r.width < (Touch.on ? .74 : .5); if (Game.mode === 'help') return Help.click(e); const i = mrow(e); if (i >= 0) { Game.sel = i; const q = Game.items()[i]; Game.menuTick(q && q.ch && left ? { l: 1 } : { ok: 1 }); } });
+screen_.addEventListener('click', e => { Snd.init(); if ((Game.mode === 'fight' && !Net.asking) || (Touch.on && (!Touch.tap || Touch.upright))) return; if (Game.mode === 'select') return Sel.click(e); const r = screen_.getBoundingClientRect(), left = (e.clientX - r.left) / r.width < (Touch.on ? .74 : .5); if (Game.mode === 'help') return Help.click(e); const i = mrow(e); if (i >= 0) { Game.sel = i; const q = Game.items()[i]; Game.menuTick(q && q.ch && left && !(Touch.on && Game.mode === 'pause') ? { l: 1 } : { ok: 1 }); } });
 
 try { const n = JSON.parse(localStorage.getItem('pixelfight-nazwy')); if (Array.isArray(n)) n.slice(0, 2).forEach((s, i) => { if (typeof s === 'string' && s.trim()) Game.cfg.names[i] = s.slice(0, 10); }); } catch (e) { }
 Snd.load(); Game.newMatch(true); Snd.init(); // zagra od razu, jeśli przeglądarka pozwala

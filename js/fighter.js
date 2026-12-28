@@ -8,7 +8,7 @@ const BREAK_COST = 40; // moc za wyrwanie się (blok + unik)
 class Fighter {
   constructor(side, char, alt, dev) {
     this.side = side; this.char = char; this.S = STYLES[char][alt]; this.info = CHARS[char]; this.dev = dev;
-    this.name = dev === 'cpu' ? this.info.name + (alt ? ' II' : '') : Game.cfg.names[side]; // bot nazywa się jak jego postać
+    this.name = dev === 'cpu' ? this.info.name + (alt === 1 ? ' II' : '') : Game.cfg.names[side]; // bot nazywa się jak jego postać
     this.buf = new PartBuf(); this.wins = 0; this.ai = dev === 'cpu' ? { t: 0, held: {} } : null;
     this.ghosts = []; this.pool = []; this.reset();
   }
@@ -306,6 +306,7 @@ class Fighter {
     switch (this.char) { case 'vaelis': return d < 72 && o.y < -20 ? .4 : 0; case 'nekros': return d > 100 && !mine('hunt') ? .14 : 0; case 'ankhar': return d > 85 && d < 245 && o.grounded ? .13 : 0; case 'kage': return d < 85 && !mine('clone') ? .09 : 0; default: return d > 90 && !mine('bomb') ? .13 : 0; }
   }
   think() {
+    if (Mode.train && this.side) { const r = Train.foe(this); if (r) return r; }
     const a = this.ai, o = this.opp, L = Game.demo ? 1 : Game.cfg.lvl[this.side], d = abs(o.x - this.x), fw = o.x > this.x ? 'r' : 'l', bk = fw === 'r' ? 'l' : 'r', out = {};
     if (Game.phase === 'finish') { if (!this.doomed) { a.f = (a.f || 0) + 1; if (a.f > 70) { a.f = 0; return { [Dice.pick(['S', 'H', 'L', 'U'])]: 1 }; } } return {}; }
     if (!PINNED[this.st]) a.esc = 0; else if (!a.esc && this.power >= BREAK_COST && this.power < 100 && o.combo >= 2 && (this.x < 90 || this.x > SW - 90)) { a.esc = 1; if (Dice.chance([.1, .25, .45][L])) return { B: 1, D: 1 }; } // bot w rogu

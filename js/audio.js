@@ -57,7 +57,7 @@ const Snd = {
     for (const s of [0, 3, 6, 8, 10, 12]) { this.tone(110, 40, .3, 'sine', 1, .1 + s * b, this.mus); this.noise(1500, 500, .12, .4, .6, 'bandpass', .1 + s * b, this.mus); }
     this.next = this.ctx.currentTime + 3.4; this.step = 0;
   },
-  track() { return Game.mode === 'select' ? 'select' : !this.intensity ? 'menu' : Game.round > 1 && Game.round === Game.need * 2 - 1 ? 'final' : 'fight'; },
+  track() { return Game.mode === 'select' ? 'select' : !this.intensity ? 'menu' : (Game.round > 1 && Game.round === Game.need * 2 - 1) || (Mode.tower && Tower.boss) ? 'final' : 'fight'; },
   // Mroczna pętla: bas, arpeggio, bębny (16 kroków × 8 taktów); 'final' = szybciej, wyżej i gęściej
   seq() {
     const c = this.ctx; if (!c || !this.music) { if (c) this.next = c.currentTime + .1; return; }
