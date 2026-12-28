@@ -12,14 +12,14 @@ const Mode = {
   leave() { if (!this.kind) return; const c = Game.cfg, ch = c.ch[0], any = c.any[0]; Object.assign(c, this.keep); c.ch[0] = ch; c.any[0] = any; this.kind = ''; this.keep = null; },
   select() { const c = Game.cfg; if (this.tower) { c.any[1] = true; if (!Tower.has(c.ch[0])) c.ch[0] = ROSTER.find(k => Tower.has(k)); } Sel.open(); },
   // ── zaczepy wołane przez grę ──
-  need() { return this.tower ? Tower.boss ? 2 : 1 : this.train ? 1 : Game.cfg.need; },
+  need() { return this.tower ? Tower.need : this.train ? 1 : Game.cfg.need; },
   theme(t) { return this.tower ? Tower.boss ? 2 : Tower.run.f % 3 : t; },
   alt(i) { return this.tower ? Tower.alt(i) : Sel.alt(i); },
   ready() { if (this.tower) Tower.ready(); }, // zaraz po ustawieniu wojowników
   start() { if (this.train) Train.start(); }, // każdy początek rundy
   // koniec meczu; true = tryb zajął się nim sam
   over(w) { if (this.train) { Game.startRound(); return true; } if (this.tower) Tower.over(w); return false; },
-  round() { return this.tower && !Tower.boss ? 'PIĘTRO ' + (Tower.run.f + 1) : ''; },
+  round() { return this.tower && !Tower.boss && Game.round === 1 ? 'PIĘTRO ' + (Tower.run.f + 1) : ''; },
   tick() { if (this.train) Train.tick(); else if (this.tower && Game.mode === 'fight') Tower.run.time++; },
   picked() { if (this.tower) Tower.begin(); else Arena.open(); } // po wyborze postaci
 };

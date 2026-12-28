@@ -8,6 +8,7 @@ const TOWER_HOME = { vaelis: 'MIASTO', kage: 'WIŚNIE', ankhar: 'GROBOWIEC', mor
 // Kto jest dostępny w kampanii: trójka od początku, dalej każdy uwalnia swojego więźnia, a Orryn przychodzi po ośmiu zdobytych wieżach.
 // Nowa postać: dopisz ją tutaj przy kimś, kto jeszcze nikogo nie uwalnia
 const CAMP_START = ['vaelis', 'kage', 'ankhar'], CAMP_FREE = { vaelis: 'isvara', isvara: 'gorvald', kage: 'zhaira', zhaira: 'morgrath', ankhar: 'nekros' }, CAMP_KEEPER = 'orryn', KEEPER_NEED = 8;
+const TOWER_WINS = [2, 3]; // do ilu wygranych rund: zwykłe piętro, Cień na szczycie
 const FLOORS = 8; // ilu rywali przed szczytem
 const SAVES = 6; // ile kampanii można mieć zapisanych naraz
 const mixCol = (a, b, k) => (255 << 24 | lerp(a >> 16 & 255, b >> 16 & 255, k) << 16 | lerp(a >> 8 & 255, b >> 8 & 255, k) << 8 | lerp(a & 255, b & 255, k)) >>> 0;
@@ -52,6 +53,7 @@ const Tower = {
     this.run = { ch, lvl: c.lvl[1], order, f: 0, lives: TOWER_LEVEL[c.lvl[1]].lives, loss: 0, time: 0, skin: Sel.skin(0) }; this.data.saves.push(this.run); this.save(); this.v = -1; this.show('map');
   },
   show(s) { this.stage = s; this.t = 0; Game.demo = false; Game.mode = 'tower'; Game.sel = 0; Snd.intensity = 0; },
+  get need() { return TOWER_WINS[+this.boss]; },
   level() { const k = this.run.f / (this.N - 1), q = TOWER_LEVEL[this.run.lvl]; return this.boss ? q.boss[0] : q.steps.filter(s => k >= s[0]).pop()[1]; },
   foe(i = this.run.f) { return i < this.run.order.length ? this.run.order[i] : this.run.ch; },
   alt(i) { const r = this.run; return !i ? r.skin : this.boss ? (r.skin === 3 ? 1 : 3) : 0; },
@@ -154,7 +156,7 @@ const Tower = {
       text(L, boss ? 'SZCZYT WIEŻY' : `PIĘTRO ${r.f + 1} Z ${N}`, x + 10, 14, GOLD.slice(0, 3), 2); this.hearts(L, x + 10, 34, r.lives, q.lives); text(L, 'PRÓBY', x + 14 + q.lives * 10, 34, GREY); text(L, q.s, R, 34, lvc, 1, 1);
       big(S, x + 12, 51); const X = x + 86; text(L, boss ? 'TWÓJ' : CHARS[foe].name, X, 51, S.en.slice(0, 3), 2); if (boss) text(L, 'CIEŃ', X, 68, S.en.slice(0, 3), 2);
       if (!boss) { const t = CHARS[foe].title.split(' '); t.forEach((s, i) => text(L, s, X, 69 + i * 9, GREY)); } else text(L, 'WŁADCA WIEŻY', X, 85, GREY);
-      text(L, 'BOT', X, 97, GREY); text(L, LEVELS[lv], X + 24, 97, LVCOL[lv]); if (boss) text(L, 'DO 2 WYGRANYCH', X, 108, WHITE); else text(L, '1 RUNDA', X, 108, WHITE);
+      text(L, 'BOT', X, 97, GREY); text(L, LEVELS[lv], X + 24, 97, LVCOL[lv]); text(L, `DO ${this.need} WYGRANYCH`, X, 108, WHITE);
       text(L, a, x + 10, 127, col('#b8b4d0')); text(L, this.clock(r.time), R, 127, GREY, 1, 1); this.reward(L, x + 10, R, 139, r.ch, r.lvl);
     }
     Game.rows = []; const n = it.length, h = n > 2 ? 17 : 21, y0 = 205 - (n > 2 ? n * (h + 1) : h * 2 + 2); if (n < 3 && it.length === 2) it.forEach((b, i) => { const y = y0 - 2 + i * (h + 2); this.button(L, b.s, x + 8, y, w - 16, h, i); }); else it.forEach((b, i) => this.button(L, b.s, x + 8, y0 - 1 + i * (h + 1), w - 16, h, i));

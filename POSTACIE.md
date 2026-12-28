@@ -238,7 +238,7 @@ W rozpiskach postaci te cztery momenty są pominięte.
 
 Dwa tryby dla jednego gracza, dostępne z menu głównego. Zwykły pojedynek i gra online działają bez nich tak samo jak wcześniej.
 
-**Kampania.** Wspinasz się na wieżę (w kodzie `Tower`). Walczysz po kolei z ośmioma rywalami (losowa kolejność, każdy na swojej arenie, ostatni zawsze Orryn, strażnik wieży), a na szczycie czeka Twój Cień: mroczna wersja Twojej postaci. Zwykłe piętro to jedna runda, walka z Cieniem trwa do dwóch wygranych.
+**Kampania.** Wspinasz się na wieżę (w kodzie `Tower`). Walczysz po kolei z ośmioma rywalami (losowa kolejność, każdy na swojej arenie, ostatni zawsze Orryn, strażnik wieży), a na szczycie czeka Twój Cień: mroczna wersja Twojej postaci. Walka na piętrze trwa do dwóch wygranych rund, a z Cieniem do trzech.
 
 | Trudność | Próby | Boty na piętrach | Twój Cień |
 |---|---|---|---|
@@ -1296,6 +1296,7 @@ Fala po ziemi i szybka scena w ruchu, 28,5 obrażeń.
 | Kolory, hełm, broń, zbroję                                               | `js/knight.js`  | `STYLES`, `HELM`, `drawSword`, `drawKnight`                                                                                       |
 | Trudność kampanii: próby, poziomy botów, siła Cienia | `js/tower.js` | `const TOWER_LEVEL` |
 | Liczbę zapisów kampanii (lista mieści sześć) | `js/tower.js` | `const SAVES` |
+| Do ilu wygranych trwają walki w kampanii | `js/tower.js` | `TOWER_WINS` |
 | Kto jest na start w kampanii i kto kogo uwalnia | `js/tower.js` | `CAMP_START`, `CAMP_FREE`, `KEEPER_NEED` |
 | Małe figurki na wieży i ich broń | `js/mini.js` | `drawMini`, `MINI_ARM` |
 | Na jakiej arenie walczy postać w kampanii | `js/tower.js` | `const TOWER_HOME` |
